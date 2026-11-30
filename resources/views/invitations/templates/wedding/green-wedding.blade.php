@@ -139,6 +139,13 @@
     <div class="gw-cover" id="gw-cover" role="dialog" aria-modal="true" aria-label="{{ trim('លិខិតអញ្ជើញ '.$w->coupleTitle) }}">
       <div class="gw-frame">
         {!! $curtain('gw-cover-top', true) !!}
+        {{-- the floral foot along the bottom edge (phone + desktop): white ranunculus heads
+             (assets/head-flowers/foot-flower.webp, from foot-flower.png) mixed with a white rose, an open five-petal bloom and
+             a leafy sprig (foot-rose / foot-bloom / foot-sprig.webp: flower-1, flower-2, flower-3 recoloured from pink to
+             white), in a new random arrangement on every load, built
+             by the JS — bigger towards the corners, smaller under the button, a back row and a front row — growing up
+             into place from the middle outward, then swaying; a tap wiggles one (rustle) --}}
+        <div class="gw-foot" data-foot="{{ collect(['foot-flower', 'foot-rose', 'foot-bloom', 'foot-sprig'])->map(fn ($f) => $gwAsset("images/invitations/assets/head-flowers/{$f}.webp"))->implode('|') }}" aria-hidden="true"></div>
         <div class="gw-cover-body">
           {!! $khTitle !!}
           @if ($eyebrow)<p class="gw-eyebrow">{{ $eyebrow }}</p>@endif
