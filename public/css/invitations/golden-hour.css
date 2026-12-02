@@ -51,7 +51,7 @@ html.gh-locked, html.gh-locked body{ overflow:hidden; }
 
 /* ───────────── 0 · cover ───────────── */
 .gh-gate{ position:fixed; inset:0; z-index:80; display:grid; place-items:end center; overflow:hidden; perspective:1600px; background:#0c0806; }
-.gh-door{ position:absolute; top:0; bottom:0; width:50%; overflow:hidden; transform-style:preserve-3d; will-change:transform; transition:transform 1.5s var(--gh-ease), filter 1.5s ease; }
+.gh-door{ position:absolute; top:0; bottom:0; width:50%; overflow:hidden; transform-style:preserve-3d; will-change:transform; transition:transform 2.1s cubic-bezier(.76,0,.16,1), filter 1.6s ease, opacity .9s ease 1.3s; backface-visibility:hidden; }
 .gh-door.l{ left:0; transform-origin:0 50%; }
 .gh-door.r{ right:0; transform-origin:100% 50%; }
 .gh-door-img{ position:absolute; top:0; bottom:0; width:200%; }
@@ -64,6 +64,22 @@ html.gh-locked, html.gh-locked body{ overflow:hidden; }
 .gh-door.l::after{ content:""; position:absolute; top:0; right:0; bottom:0; width:2px; background:linear-gradient(transparent, #fff3d6, transparent); opacity:0; transition:opacity .4s ease; }
 .gh-gate.is-seam .gh-door.l::after{ opacity:1; }
 
+/* thin golden frame around the whole cover, with a light that travels along it and a soft gradient glow */
+/* modern classic: slim outer line with travelling light, a hairline inside it, and bold gold corner brackets with a diamond */
+.gh-gate::before{ content:""; position:absolute; inset:12px; z-index:3; padding:1px; border-radius:2px; pointer-events:none;
+  background:conic-gradient(from var(--gh-a), rgba(138,90,30,.45), #fff1c2 8%, rgba(184,129,47,.6) 20%, rgba(107,68,18,.3) 45%, #fff1c2 58%, rgba(184,129,47,.6) 72%, rgba(138,90,30,.45));
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude;
+  filter:drop-shadow(0 0 5px rgba(247,226,166,.5));
+  animation:gh-frame-in 1.4s ease 1s both, gh-spin 7s linear 1s infinite; transition:opacity .6s ease; }
+.gh-gate::after{ content:""; position:absolute; inset:12px; z-index:3; pointer-events:none; outline:1px solid rgba(240,200,120,.3); outline-offset:-7px;
+  --c:linear-gradient(135deg, #fff1c2, #c28d3a 60%, #8a5a1e);
+  background:
+    var(--c) 0 0 / 34px 3px no-repeat, var(--c) 0 0 / 3px 34px no-repeat,
+    var(--c) 100% 0 / 34px 3px no-repeat, var(--c) 100% 0 / 3px 34px no-repeat,
+    var(--c) 0 100% / 34px 3px no-repeat, var(--c) 0 100% / 3px 34px no-repeat,
+    var(--c) 100% 100% / 34px 3px no-repeat, var(--c) 100% 100% / 3px 34px no-repeat;
+  filter:drop-shadow(0 0 6px rgba(247,226,166,.45)); animation:gh-frame-in 1.6s ease 1.2s both; transition:opacity .6s ease; }
+.gh-gate.is-opening::before, .gh-gate.is-opening::after{ opacity:0 !important; animation:none; }
 .gh-gate-shade{ position:absolute; inset:0; pointer-events:none;
   background:
     linear-gradient(180deg, rgba(12,8,6,.55) 0%, rgba(12,8,6,0) 28%, rgba(12,8,6,0) 45%, rgba(12,8,6,.82) 78%, rgba(12,8,6,.95) 100%),
@@ -78,37 +94,64 @@ html.gh-locked, html.gh-locked body{ overflow:hidden; }
 @keyframes gh-leak{ from{ transform:translate3d(-6%, 0, 0) rotate(0deg); } to{ transform:translate3d(8%, 4%, 0) rotate(8deg); } }
 
 .gh-gate-in{ position:relative; z-index:2; width:min(100%, 560px); padding:0 22px max(34px, env(safe-area-inset-bottom)); text-align:center; transition:opacity .7s ease, transform .9s var(--gh-ease), filter .7s ease; }
-.gh-gate-kicker{ margin:0 0 .3rem; overflow:hidden; }
+.gh-gate-kicker{ margin:0 0 .9rem; overflow:hidden; }
 .gh-gate-kicker span{ display:inline-block; font-size:.9rem; letter-spacing:.02em; color:var(--gh-accent); animation:gh-up 1s var(--gh-ease) .2s both; }
-.gh-gate-headline{ font-size:clamp(1.7rem, 7vw, 2.3rem); color:#fff4df; animation:gh-blur-in 1.4s var(--gh-ease) .45s both; }
-.gh-gate-title{ max-height:28vh; margin:.4rem auto; animation:gh-blur-in 1.6s var(--gh-ease) .7s both; }
-.gh-gate-names{ margin:.2rem 0 .4rem; font-family:var(--gh-script-font); font-weight:400; font-size:clamp(3rem, 15vw, 5.2rem); line-height:1.05; color:#fff; text-shadow:0 4px 30px rgba(0,0,0,.45); }
-.gh-gate-names .gh-name{ display:block; }
+.gh-gate-headline{ margin-bottom:2.2rem; font-size:clamp(1.7rem, 7vw, 2.3rem); color:#fff4df; animation:gh-blur-in 1.4s var(--gh-ease) .45s both; }
+.gh-gate-title{ max-height:28vh; margin:.9rem auto 2.2rem; animation:gh-blur-in 1.6s var(--gh-ease) .7s both; }
+.gh-gate-names{ position:fixed; top:50%; left:50%; width:min(100%, 560px); transform:translate(-50%, -50%); margin:0; font-family:var(--gh-script-font); font-weight:400; font-size:clamp(2.5rem, 12.5vw, 4.3rem); line-height:1.05; color:#fff; text-shadow:0 4px 30px rgba(0,0,0,.45); }
+/* a golden frame around the names, with a light travelling along its edge */
+/* under the names: a double gold line (frame style) with a light gliding along it and a diamond in the middle */
+.gh-gate-names::after{ content:""; position:absolute; left:50%; top:calc(100% + .7rem); width:min(70%, 280px); height:7px; transform:translateX(-50%); pointer-events:none;
+  background:
+    linear-gradient(90deg, transparent, #fff6cf, transparent) -100% 0 / 40% 1px no-repeat,
+    linear-gradient(90deg, transparent, #fff6cf, transparent) -100% 100% / 40% 1px no-repeat,
+    linear-gradient(90deg, transparent, #c28d3a 25%, #f7e2a6 50%, #c28d3a 75%, transparent) 0 0 / 100% 1px no-repeat,
+    linear-gradient(90deg, transparent, #c28d3a 25%, #f7e2a6 50%, #c28d3a 75%, transparent) 0 100% / 100% 1px no-repeat;
+  filter:drop-shadow(0 0 6px rgba(247,226,166,.55));
+  animation:gh-frame-in 1.2s var(--gh-ease) 1.6s both, gh-line-glide 3s ease-in-out 2.8s infinite; }
+.gh-gate-names::before{ content:""; position:absolute; left:50%; top:calc(100% + .7rem + 3.5px); width:9px; height:9px; margin:-4.5px 0 0 -4.5px; transform:rotate(45deg); pointer-events:none;
+  background:#f7e2a6; box-shadow:0 0 10px rgba(247,226,166,.8), 0 0 0 3px #0c0806, 0 0 0 4px #c28d3a;
+  animation:gh-frame-in 1.2s var(--gh-ease) 1.8s both; }
+@keyframes gh-frame-in{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes gh-line-glide{ from{ background-position:-100% 0, -100% 100%, 0 0, 0 100%; } to{ background-position:200% 0, 200% 100%, 0 0, 0 100%; } }
+.gh-gate-names .gh-name{ display:block; width:fit-content; margin-inline:auto; }
+/* staggered: groom shifts left, bride shifts right */
+.gh-gate-names .gh-name:first-child{ transform:translateX(-40%); }
+.gh-gate-names .gh-name:last-child{ transform:translateX(40%); }
+.gh-gate-names .gh-name:only-child{ transform:none; }
 .gh-gate-names .gh-name.gh-kh{ font-size:.62em; line-height:1.6; }
 .gh-gate-names .gh-amp{ display:block; font-family:var(--gh-serif); font-style:italic; font-size:.42em; color:var(--gh-accent); animation:gh-pop 1s var(--gh-ease) 1.5s both; }
 .gh-ch{ display:inline-block; white-space:pre; animation:gh-letter 1.1s var(--gh-ease) both; animation-delay:calc(.75s + var(--i) * .07s); }
 @keyframes gh-letter{ from{ opacity:0; transform:translateY(.55em) rotate(8deg); filter:blur(8px); } to{ opacity:1; transform:none; filter:none; } }
-.gh-gate-date{ display:flex; justify-content:center; align-items:center; gap:14px; margin:.2rem 0 1rem; font-family:var(--gh-serif); font-size:1.15rem; letter-spacing:.2em; color:#fff3df; animation:gh-up 1s var(--gh-ease) 2s both; }
+.gh-gate-date{ display:flex; justify-content:center; align-items:center; gap:16px; margin:.2rem 0 1rem; font-family:"Cinzel","Noto Serif Khmer",serif; font-size:1.4rem; font-weight:600; letter-spacing:.16em; color:#f6dc9f; text-shadow:0 2px 14px rgba(0,0,0,.55), 0 0 18px rgba(240,190,100,.35); animation:gh-up 1s var(--gh-ease) 2s both; }
 .gh-gate-date i{ width:5px; height:5px; border-radius:50%; background:var(--gh-accent); }
-.gh-gate-guest{ margin:0 auto 1.3rem; animation:gh-up 1s var(--gh-ease) 2.25s both; }
+.gh-gate-guest{ margin:0 auto 2.8rem; animation:gh-up 1s var(--gh-ease) 2.25s both; }
 .gh-gate-to{ margin:0; font-size:.85rem; color:var(--gh-soft); }
 .gh-gate-name{ margin:.1rem 0 0; font-family:var(--gh-serif); font-size:1.5rem; font-weight:600; color:#fff; }
 .gh-gate-name.gh-kh{ font-size:1.25rem; }
 
 /* the Open button: a glowing pill with two pulsing rings and a shimmer */
 .gh-open{ position:relative; display:inline-grid; place-items:center; padding:0; border:0; background:none; animation:gh-up 1s var(--gh-ease) 2.5s both; -webkit-tap-highlight-color:transparent; }
-.gh-open-face{ position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:2px; overflow:hidden; padding:14px 36px 12px; border-radius:999px;
-  background:linear-gradient(135deg, color-mix(in srgb, var(--gh-accent) 92%, #fff), var(--gh-accent) 55%, color-mix(in srgb, var(--gh-accent) 70%, #5a3412));
-  color:#1d130a; box-shadow:0 10px 40px -6px color-mix(in srgb, var(--gh-accent) 70%, transparent), inset 0 1px 0 rgba(255,255,255,.5);
+@property --gh-a{ syntax:"<angle>"; inherits:false; initial-value:0deg; }
+.gh-open-face{ position:relative; z-index:1; display:flex; flex-direction:column; align-items:center; gap:2px; overflow:hidden; padding:9px 38px 8px; border-radius:14px;
+  background:radial-gradient(120% 140% at 50% 0%, #3a2713, #17100a 70%);
+  color:#f6dc9f; outline:1px solid rgba(240,200,120,.55); outline-offset:-5px;
+  box-shadow:0 10px 40px -8px color-mix(in srgb, var(--gh-accent) 65%, transparent), inset 0 0 22px rgba(240,190,100,.18);
   transition:transform .35s var(--gh-ease), box-shadow .35s ease; }
-.gh-open-face svg{ width:22px; height:22px; animation:gh-bob 2.4s ease-in-out infinite; }
+/* golden frame with a light travelling around the edge */
+.gh-open-face::before{ content:""; position:absolute; inset:0; padding:2px; border-radius:inherit; pointer-events:none;
+  background:conic-gradient(from var(--gh-a), #8a5a1e, #f7e2a6 12%, #b8812f 25%, #6b4412 45%, #f7e2a6 62%, #b8812f 78%, #8a5a1e);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor; mask-composite:exclude;
+  animation:gh-spin 4s linear infinite; }
+@keyframes gh-spin{ to{ --gh-a:360deg; } }
+.gh-open-face svg{ width:20px; height:20px; animation:gh-bob 2.4s ease-in-out infinite; }
 .gh-open-face span{ font-size:1.05rem; font-weight:600; }
-.gh-open-face small{ font-family:var(--gh-serif); font-size:.78rem; font-style:italic; letter-spacing:.14em; opacity:.8; }
-.gh-open-face::after{ content:""; position:absolute; top:0; bottom:0; left:-60%; width:40%; background:linear-gradient(100deg, transparent, rgba(255,255,255,.65), transparent); transform:skewX(-20deg); animation:gh-sweep 3.2s ease-in-out 3.5s infinite; }
+.gh-open-face small{ font-family:var(--gh-serif); font-size:.78rem; font-style:italic; letter-spacing:.14em; opacity:.85; color:#d9b56c; }
+.gh-open-face::after{ content:""; position:absolute; top:0; bottom:0; left:-60%; width:40%; background:linear-gradient(100deg, transparent, rgba(255,226,150,.45), transparent); transform:skewX(-20deg); animation:gh-sweep 3.2s ease-in-out 3.5s infinite; }
 .gh-open:hover .gh-open-face, .gh-open:focus-visible .gh-open-face{ transform:translateY(-2px) scale(1.03); }
 .gh-open:focus-visible{ outline:none; }
-.gh-open:focus-visible .gh-open-face{ box-shadow:0 0 0 3px #fff, 0 10px 40px -6px var(--gh-accent); }
-.gh-open-ring{ position:absolute; inset:0; border-radius:999px; border:1.5px solid var(--gh-accent); animation:gh-ring 2.6s ease-out 3.2s infinite; }
+.gh-open:focus-visible .gh-open-face{ box-shadow:0 0 0 3px #f7e2a6, 0 10px 40px -6px var(--gh-accent); }
+.gh-open-ring{ position:absolute; inset:0; border-radius:14px; border:1.5px solid var(--gh-accent); animation:gh-ring 2.6s ease-out 3.2s infinite; }
 .gh-open-ring.two{ animation-delay:4.5s; }
 .gh-gate.is-pressed .gh-open-face{ transform:scale(.92); }
 .gh-gate.is-pressed .gh-open-ring{ animation:gh-ring .7s ease-out both; }
@@ -116,17 +159,18 @@ html.gh-locked, html.gh-locked body{ overflow:hidden; }
 @keyframes gh-sweep{ 0%{ left:-60%; } 40%,100%{ left:130%; } }
 @keyframes gh-bob{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-3px); } }
 
-.gh-flash{ position:absolute; inset:0; z-index:3; pointer-events:none; opacity:0; background:radial-gradient(circle at 50% 50%, #fff7e6 0%, rgba(255,226,170,.75) 25%, transparent 65%); }
+.gh-flash{ position:absolute; inset:0; z-index:3; pointer-events:none; opacity:0; background:linear-gradient(90deg, transparent 18%, rgba(255,226,170,.35) 40%, rgba(255,246,222,.9) 50%, rgba(255,226,170,.35) 60%, transparent 82%); mix-blend-mode:screen; transform-origin:50% 50%; }
 
 /* opening: the text lifts away, a seam of light, the doors swing open, a flash, then the cover is gone */
 .gh-gate.is-opening .gh-gate-in{ opacity:0; transform:translateY(-30px) scale(.97); filter:blur(6px); }
 .gh-gate.is-opening .gh-gate-shade{ opacity:.4; }
-.gh-gate.is-doors .gh-door.l{ transform:rotateY(78deg) translateX(-8%); filter:brightness(.55); }
-.gh-gate.is-doors .gh-door.r{ transform:rotateY(-78deg) translateX(8%); filter:brightness(.55); }
-.gh-gate.is-doors .gh-flash{ animation:gh-flash 1.3s ease-out both; }
-.gh-gate.is-doors{ background:transparent; transition:background .8s ease .3s; }
-.gh-gate.is-gone{ opacity:0; visibility:hidden; transition:opacity .6s ease, visibility 0s .6s; }
-@keyframes gh-flash{ 0%{ opacity:0; } 25%{ opacity:1; } 100%{ opacity:0; } }
+/* premium window opening: both leaves slide apart and swing slightly outward, a soft beam of golden light widens from the seam */
+.gh-gate.is-doors .gh-door.l{ transform:translate3d(-104%,0,0) rotateY(24deg); filter:brightness(.7); opacity:0; }
+.gh-gate.is-doors .gh-door.r{ transform:translate3d(104%,0,0) rotateY(-24deg); filter:brightness(.7); opacity:0; }
+.gh-gate.is-doors .gh-flash{ animation:gh-flash 2.2s cubic-bezier(.4,0,.2,1) both; }
+.gh-gate.is-doors{ background:transparent; transition:background .5s ease; }
+.gh-gate.is-gone{ opacity:0; visibility:hidden; transition:opacity .7s ease, visibility 0s .7s; }
+@keyframes gh-flash{ 0%{ opacity:0; transform:scaleX(.04); } 30%{ opacity:.95; } 100%{ opacity:0; transform:scaleX(1.5); } }
 
 @keyframes gh-up{ from{ opacity:0; transform:translateY(22px); } to{ opacity:1; transform:none; } }
 @keyframes gh-blur-in{ from{ opacity:0; filter:blur(14px); transform:scale(1.06); letter-spacing:.08em; } to{ opacity:1; filter:none; transform:none; } }
@@ -140,8 +184,16 @@ html.gh-locked, html.gh-locked body{ overflow:hidden; }
 .gh:not(.is-open) .gh-page{ visibility:hidden; }
 .gh-sec{ position:relative; width:min(100%, 620px); margin:0 auto; padding:72px 18px; text-align:center; }
 .gh-sec.gh-wide{ width:min(100%, 1040px); }
+.gh-deco{ display:flex; align-items:center; justify-content:center; gap:14px; margin:-30px auto 26px; color:var(--gh-accent); }
+.gh-deco svg{ flex:none; filter:drop-shadow(0 0 8px color-mix(in srgb, var(--gh-accent) 55%, transparent)); animation:gh-deco-float 4.5s ease-in-out infinite; }
+.gh-deco-l, .gh-deco-r{ flex:0 1 80px; height:1px; background:linear-gradient(90deg, transparent, var(--gh-accent)); }
+.gh-deco-r{ background:linear-gradient(270deg, transparent, var(--gh-accent)); }
+@keyframes gh-deco-float{ 0%,100%{ transform:translateY(0) rotate(-3deg); } 50%{ transform:translateY(-5px) rotate(3deg); } }
+@media (prefers-reduced-motion:reduce){ .gh-deco svg{ animation:none; } }
 .gh-head{ margin:0 auto 30px; }
 .gh-head .gh-script{ margin-top:.15rem; }
+/* Khmer section title in the same elegant, flowing style as the English script under it */
+.gh-head .gh-eyebrow{ font-family:var(--gh-kh-display); font-size:1.15rem; font-weight:400; letter-spacing:0; line-height:1.7; text-shadow:0 0 14px color-mix(in srgb, var(--gh-accent) 35%, transparent); }
 .gh-head-line{ display:block; width:90px; height:1px; margin:14px auto 0; background:linear-gradient(90deg, transparent, var(--gh-accent), transparent); transform:scaleX(0); transition:transform 1.2s var(--gh-ease) .35s; }
 .gh-head.is-in .gh-head-line{ transform:scaleX(1); }
 .gh-card{ position:relative; padding:34px 24px; border:1px solid var(--gh-line); border-radius:22px; background:var(--gh-card); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); box-shadow:0 30px 60px -40px rgba(0,0,0,.7); }
@@ -172,6 +224,21 @@ html.gh-locked, html.gh-locked body{ overflow:hidden; }
 .gh-hero-empty{ display:grid; place-items:center; height:100%; font-family:var(--gh-script-font); font-size:6rem; color:var(--gh-accent); background:radial-gradient(circle, #3a2a1c, var(--gh-bg)); }
 .gh-hero-grad{ position:absolute; inset:0; background:linear-gradient(180deg, rgba(21,16,12,0) 35%, rgba(21,16,12,.6) 65%, var(--gh-bg) 100%); }
 .gh-hero-text{ position:relative; z-index:1; padding:0 22px 40px; text-align:center; }
+.gh-hero-title{ position:absolute; z-index:2; top:0; left:0; right:0; margin:0; padding:44px 22px 70px; text-align:center; background:linear-gradient(180deg, rgba(21,16,12,.72), rgba(21,16,12,0)); font-family:var(--gh-kh-display); font-size:clamp(1.3rem, 5.6vw, 1.8rem); line-height:1.6; font-weight:400; letter-spacing:0; color:#f6dc9f; text-shadow:0 2px 14px rgba(0,0,0,.6), 0 0 18px rgba(240,190,100,.35); }
+/* line-art heart that "booms" between the couple's faces */
+.gh-lovebeat{ position:absolute; z-index:2; top:var(--gh-lb-top, 50%); left:var(--gh-lb-left, 50%); font-size:16px; width:4em; height:4em; margin:-2em 0 0 -2em; display:grid; place-items:center; color:var(--gh-accent); pointer-events:none; }
+.gh-lb-heart{ position:relative; width:100%; height:auto; overflow:visible; filter:drop-shadow(0 0 8px color-mix(in srgb, var(--gh-accent) 80%, transparent)) drop-shadow(0 2px 6px rgba(0,0,0,.35)); animation:gh-boom 1.5s ease-in-out infinite; transform-origin:50% 55%; }
+.gh-lb-ring{ position:absolute; inset:.5em; border:1px solid var(--gh-accent); border-radius:50%; opacity:0; animation:gh-lb-ring 1.5s ease-out infinite; }
+.gh-lb-ring.r2{ animation-delay:.3s; }
+.gh-lb-mini{ position:absolute; left:50%; top:50%; font-size:.75em; line-height:1; color:var(--gh-accent); opacity:0; text-shadow:0 0 6px var(--gh-accent); animation:gh-lb-float 3s ease-out infinite; }
+.gh-lb-mini.m1{ --x:-2.1em; --y:-2.5em; animation-delay:0s; }
+.gh-lb-mini.m2{ --x:1.9em; --y:-2.9em; animation-delay:.8s; font-size:.6em; }
+.gh-lb-mini.m3{ --x:-1.1em; --y:-3.7em; animation-delay:1.6s; font-size:.55em; }
+.gh-lb-mini.m4{ --x:2.5em; --y:-1.6em; animation-delay:2.2s; }
+@keyframes gh-boom{ 0%,100%{ transform:scale(1); } 12%{ transform:scale(1.28); } 26%{ transform:scale(1); } 40%{ transform:scale(1.16); } 55%{ transform:scale(1); } }
+@keyframes gh-lb-ring{ 0%{ transform:scale(.7); opacity:.8; } 100%{ transform:scale(2.4); opacity:0; } }
+@keyframes gh-lb-float{ 0%{ transform:translate(-50%,-50%) scale(.4); opacity:0; } 20%{ opacity:.9; } 100%{ transform:translate(calc(-50% + var(--x)), calc(-50% + var(--y))) scale(1); opacity:0; } }
+@media (prefers-reduced-motion:reduce){ .gh-lb-heart, .gh-lb-ring, .gh-lb-mini{ animation:none; } .gh-lb-ring, .gh-lb-mini{ display:none; } }
 .gh-hero-in{ opacity:0; }
 .gh.is-open .gh-hero-in{ animation:gh-up 1.1s var(--gh-ease) both; animation-delay:calc(.9s + var(--d) * .18s); }
 .gh-hero-names{ margin:.2rem 0; font-family:var(--gh-script-font); font-weight:400; font-size:clamp(3rem, 13vw, 5.5rem); line-height:1.1; color:#fff; text-shadow:0 4px 30px rgba(0,0,0,.4); }
@@ -229,9 +296,21 @@ html.gh-locked, html.gh-locked body{ overflow:hidden; }
 
 /* ───────────── 4 · quote ───────────── */
 .gh-quote{ padding-block:60px; }
-.gh-quote-mark{ display:block; height:.6em; font-family:var(--gh-serif); font-size:6rem; line-height:1; color:var(--gh-accent); }
-.gh-quote-text{ margin:0 0 14px; font-family:var(--gh-serif); font-size:1.35rem; line-height:1.85; font-style:italic; color:#fff3e0; }
-.gh-quote .gh-script{ font-size:1.9rem; color:var(--gh-accent); }
+.gh-quote-frame{ position:relative; margin:0 auto; max-width:440px; padding:34px 22px 28px; border:1px solid color-mix(in srgb, var(--gh-accent) 28%, transparent); border-radius:14px; background:rgba(255,244,228,.03); }
+.gh-qc{ position:absolute; width:12px; height:12px; border:1px solid var(--gh-accent); opacity:.8; }
+.gh-qc.tl{ top:6px; left:6px; border-width:1px 0 0 1px; border-top-left-radius:6px; }
+.gh-qc.tr{ top:6px; right:6px; border-width:1px 1px 0 0; border-top-right-radius:6px; }
+.gh-qc.bl{ bottom:6px; left:6px; border-width:0 0 1px 1px; border-bottom-left-radius:6px; }
+.gh-qc.br{ bottom:6px; right:6px; border-width:0 1px 1px 0; border-bottom-right-radius:6px; }
+.gh-quote-mark{ display:block; margin:0 auto 12px; font-size:1.9rem; line-height:1; color:var(--gh-accent); filter:drop-shadow(0 0 10px color-mix(in srgb, var(--gh-accent) 60%, transparent)); }
+.gh-quote-mark svg{ display:block; margin:0 auto; animation:gh-heartbeat 1.6s ease-in-out infinite; transform-origin:center; }
+@keyframes gh-heartbeat{ 0%,100%{ transform:scale(1); } 14%{ transform:scale(1.22); } 28%{ transform:scale(1); } 42%{ transform:scale(1.15); } 56%{ transform:scale(1); } }
+@media (prefers-reduced-motion:reduce){ .gh-quote-mark svg{ animation:none; } }
+.gh-quote-text{ margin:0 0 18px; font-family:"Battambang","Noto Serif Khmer","Cormorant Garamond",serif; font-size:1.12rem; line-height:2.05; font-style:normal; font-weight:400; letter-spacing:0; color:#fff3e0; }
+.gh-quote-rule{ display:flex; align-items:center; justify-content:center; gap:12px; margin:0 auto 10px; width:70%; color:var(--gh-accent); font-size:.8rem; }
+.gh-quote-rule span{ flex:1; height:1px; background:linear-gradient(90deg, transparent, var(--gh-accent)); }
+.gh-quote-rule span:last-child{ background:linear-gradient(270deg, transparent, var(--gh-accent)); }
+.gh-quote .gh-script{ font-family:"Pinyon Script","Moulpali",cursive; font-size:2.1rem; color:var(--gh-accent); }
 
 /* ───────────── 5 · calendar + countdown ───────────── */
 .gh-cal-title{ margin:0; font-family:var(--gh-kh-display); font-size:1.3rem; color:var(--gh-accent); }
@@ -267,6 +346,12 @@ html.gh-locked, html.gh-locked body{ overflow:hidden; }
 .gh-story-item.is-reached .gh-story-dot{ transform:scale(1); }
 .gh-story-card{ width:calc(50% - 26px); padding:12px 12px 16px; border:1px solid var(--gh-line); border-radius:18px; background:var(--gh-card); text-align:left; }
 .gh-story-item.r .gh-story-card{ text-align:right; }
+/* 2nd, 4th… cards: different look (warm gold-wine glass, polaroid photo) and pulled up ~30% to interleave with the left ones */
+.gh-story-item + .gh-story-item{ margin-top:calc(-1 * clamp(115px, 50%, 190px)); }
+.gh-story-item.r .gh-story-card{ border-color:color-mix(in srgb, var(--gh-accent) 55%, transparent); background:linear-gradient(160deg, rgba(138,51,70,.28), rgba(255,244,228,.04)); box-shadow:0 18px 40px -24px rgba(138,51,70,.8), inset 0 1px 0 rgba(255,225,170,.18); border-radius:26px 8px 26px 8px; }
+.gh-story-item.r .gh-story-photo{ aspect-ratio:1; padding:6px 6px 22px; border-radius:4px; background:#f7efe2; transform:rotate(2deg); box-shadow:0 10px 22px -10px rgba(0,0,0,.7); }
+.gh-story-item.r .gh-story-photo img{ border-radius:2px; }
+.gh-story-item.r .gh-story-title{ color:#f6dc9f; }
 .gh-story-photo{ aspect-ratio:4/3; overflow:hidden; margin-bottom:10px; border-radius:12px; }
 .gh-story-photo img{ width:100%; height:115%; object-fit:cover; }
 .gh-story-when{ margin:0; font-family:var(--gh-serif); font-style:italic; font-size:.92rem; color:var(--gh-accent); }
@@ -352,13 +437,14 @@ html.gh-locked, html.gh-locked body{ overflow:hidden; }
 .gh-opt{ position:relative; display:flex; align-items:center; justify-content:center; gap:10px; padding:14px 16px; border-radius:16px; border:1px solid var(--gh-line); background:transparent; transition:background .3s ease, color .3s ease, transform .25s var(--gh-ease); }
 .gh-opt span{ color:var(--gh-accent); font-size:1.1rem; transition:transform .3s ease; }
 .gh-opt:hover{ transform:translateY(-2px); }
-.gh-opt[aria-checked="true"]{ background:var(--gh-accent); color:#1d130a; }
-.gh-opt[aria-checked="true"] span{ color:#1d130a; transform:scale(1.3); }
+.gh-opt[aria-checked="true"]{ background:linear-gradient(135deg, #8a3346 0%, #5a1b2b 100%); border-color:#d9b56c; color:#fbe6b8; box-shadow:0 10px 28px -12px rgba(150,45,70,.9), inset 0 1px 0 rgba(255,225,170,.25); }
+.gh-opt[aria-checked="true"] span{ color:#f6dc9f; transform:scale(1.3); filter:drop-shadow(0 0 6px rgba(246,220,159,.6)); }
 .gh-rsvp-form{ display:flex; flex-direction:column; max-height:0; overflow:hidden; opacity:0; transition:max-height .6s var(--gh-ease), opacity .5s ease; }
 .gh-rsvp-form.show{ max-height:320px; opacity:1; }
 .gh-rsvp-form textarea{ width:100%; margin-top:14px; padding:12px 14px; border-radius:14px; border:1px solid var(--gh-line); background:rgba(0,0,0,.25); color:var(--gh-ink); font:inherit; resize:vertical; }
 .gh-rsvp-form textarea:focus{ outline:none; border-color:var(--gh-accent); }
-.gh-rsvp-form .gh-btn{ align-self:center; margin-bottom:6px; }
+.gh-rsvp-form .gh-btn{ align-self:center; margin-bottom:6px; padding:13px 34px; color:#fbe6b8; background:linear-gradient(135deg, #8a3346 0%, #5a1b2b 100%); box-shadow:inset 0 0 0 1px #d9b56c, 0 12px 28px -12px rgba(150,45,70,.9); }
+.gh-rsvp-form .gh-btn::after{ background:linear-gradient(100deg, transparent, rgba(255,225,170,.4), transparent); }
 .gh-thanks{ margin:0; max-height:0; opacity:0; overflow:hidden; color:var(--gh-accent); transition:max-height .6s ease, opacity .5s ease, margin .5s ease; }
 .gh-thanks.show{ max-height:200px; opacity:1; margin-top:16px; }
 .gh-burst{ position:fixed; z-index:95; pointer-events:none; font-size:var(--s, 16px); color:var(--c, var(--gh-accent)); animation:gh-burst 1.2s cubic-bezier(.15,.7,.3,1) forwards; }
@@ -459,6 +545,7 @@ html.gh-locked, html.gh-locked body{ overflow:hidden; }
   .gh-story-dot{ left:14px; }
   .gh-story-item.l,.gh-story-item.r{ justify-content:flex-end; }
   .gh-story-card{ width:calc(100% - 40px); }
+  .gh-story-item + .gh-story-item{ margin-top:0; }
   .gh-story-item.r .gh-story-card{ text-align:left; }
   .gh-count-cell b{ font-size:1.7rem; }
 }
@@ -471,3 +558,7 @@ html.gh-locked, html.gh-locked body{ overflow:hidden; }
   .gh-marquee-track,.gh-reel-track{ animation:none !important; }
   .gh-dust{ display:none; }
 }
+
+/* bigger beating heart on tablet / computer view */
+@media (min-width:768px){ .gh-lovebeat{ font-size:26px; } }
+@media (min-width:1200px){ .gh-lovebeat{ font-size:36px; } }

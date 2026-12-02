@@ -208,29 +208,15 @@
 
   {{-- ===================== PAGE ===================== --}}
   <main class="eu-page" id="eu-page">
-    {{-- hero: the couple in an arched window --}}
-    <section class="eu-sec eu-hero" id="eu-hero">
-      <p class="eu-eyebrow ik-r" data-ik="up">{{ $eventYear ? 'Le mariage · '.$eventYear : 'Le mariage' }}</p>
-      @if ($w->cover)
-        <div class="eu-window ik-r" data-ik="zoom">
-          <div class="eu-window-in"><img src="{{ $w->cover }}" alt="{{ $w->coupleTitle }}" id="eu-hero-img"></div>
-        </div>
-      @endif
-      @if ($w->headline !== '')<p class="eu-hero-head ik-r{{ $kh($w->headline) }}" data-ik="up">{{ $w->headline }}</p>@endif
-      @if ($w->titleImage)
-        <img class="eu-title-img ik-r" data-ik="blur" src="{{ $w->titleImage }}" alt="{{ $w->coupleTitle }}">
-      @else
-        <h2 class="eu-names ik-r{{ $kh($w->coupleTitle) }}" data-ik="blur" id="eu-hero-names">{{ $w->coupleTitle }}</h2>
-      @endif
-      @if ($showLatin)<p class="eu-latin ik-r" data-ik="up">{{ $latin }}</p>@endif
-      <div class="ik-r eu-flour-wrap" data-ik="up">{!! $flourish !!}</div>
-      @if ($w->dateKhmer)<p class="eu-hero-date ik-r" data-ik="up">{{ $w->dateKhmer }}</p>@endif
-    </section>
-
     {{-- the invitation: letterpress card + wax seal --}}
-    <section class="eu-sec">
+    <section class="eu-sec eu-sec--top">
+      <h2 class="eu-top-title eu-kh ik-r" data-ik="up">សិរីមង្គលអាពាហ៍ពិពាហ៍</h2>
       <div class="eu-card eu-invite ik-r" data-ik="fold" data-eu-seal>
-        {!! $seal('eu-seal--top') !!}
+        {{-- the couple's initials in the same gilded Rococo oval as the cover --}}
+        <div class="eu-mono" style="--eu-frame:url('{{ $ovalFrame }}')" aria-hidden="true">
+          <span class="eu-mono-in"><b class="{{ trim($kh($w->initials)) }}">{{ $w->initials }}</b></span>
+          <img src="{{ $ovalFrame }}" alt="" decoding="async">
+        </div>
         @if ($w->groomParents || $w->brideParents)
           <div class="eu-parents">
             @if ($w->groomParents)<div><span class="eu-small">ខាងកូនប្រុស</span>@foreach ($w->groomParents as $p)<p>{{ $p }}</p>@endforeach</div>@endif
@@ -261,17 +247,17 @@
       <section class="eu-sec">
         <p class="eu-eyebrow ik-r" data-ik="up">Les mariés</p>
         <h3 class="eu-h ik-r" data-ik="up">កូនកំលោះ &amp; កូនក្រមុំ</h3>
-        <div class="eu-cameos">
-          @foreach ([[$w->groomPhoto, $w->groom, 'កូនកំលោះ', 'left'], [$w->bridePhoto, $w->bride, 'កូនក្រមុំ', 'right']] as [$photo, $name, $role, $dir])
+        {{-- torn-paper photos, tilted and overlapping; each name sits beside the OTHER photo --}}
+        <div class="eu-pair">
+          @foreach ([['g', $w->groomPhoto, $w->groom, 'កូនប្រុសនាម'], ['b', $w->bridePhoto, $w->bride, 'កូនស្រីនាម']] as [$k, $photo, $name, $role])
             @if ($photo)
-              <figure class="eu-cameo ik-r" data-ik="{{ $dir }}">
-                <button type="button" class="eu-cameo-frame" data-ik-photo data-group="couple" data-full="{{ $photo }}" data-cap="{{ $name }}" aria-label="{{ $name }}">
+              <figure class="eu-torn {{ $k }} ik-r" data-ik="{{ $k === 'g' ? 'left' : 'right' }}">
+                <button type="button" class="eu-torn-in" data-ik-photo data-group="couple" data-g="{{ $loop->index }}" data-full="{{ $photo }}" data-cap="{{ $name }}" aria-label="{{ $name }}">
                   <img src="{{ $photo }}" alt="" loading="lazy">
                 </button>
-                <figcaption><small>{{ $role }}</small><span class="{{ trim($kh($name)) }}">{{ $name }}</span></figcaption>
               </figure>
+              <p class="eu-pn {{ $k }} ik-r" data-ik="up"><small>{{ $role }}</small><span class="{{ trim($kh($name)) }}">{{ $name }}</span></p>
             @endif
-            @if ($loop->first && $w->groomPhoto && $w->bridePhoto)<span class="eu-amp ik-r" data-ik="pop" aria-hidden="true">&amp;</span>@endif
           @endforeach
         </div>
       </section>
@@ -281,36 +267,10 @@
     @if ($w->message !== '')
       <section class="eu-sec">
         <blockquote class="eu-quote">
-          <span class="eu-guil" aria-hidden="true">«</span>
+          <span class="eu-guil" aria-hidden="true"><svg viewBox="0 0 48 48"><defs><linearGradient id="eu-qg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1dca0"/><stop offset=".5" stop-color="#bf9a58"/><stop offset="1" stop-color="#8d6f3a"/></linearGradient></defs><path class="eu-heart" fill="url(#eu-qg)" d="M24 40.5S8 31 8 19.5C8 14 12.2 10 17 10c3 0 5.8 1.6 7 4.2C25.2 11.6 28 10 31 10c4.800 0 9 4 9 9.500C40 31 24 40.500 24 40.500z"/></svg></span>
           <p class="ik-r{{ $kh($w->message) }}" data-ik="words">{{ $w->message }}</p>
-          <span class="eu-guil end" aria-hidden="true">»</span>
           @if ($w->coupleTitle)<footer class="ik-r{{ $kh($w->coupleTitle) }}" data-ik="up">— {{ $w->coupleTitle }}</footer>@endif
         </blockquote>
-      </section>
-    @endif
-
-    {{-- save the date --}}
-    @if ($w->calendar)
-      <section class="eu-sec">
-        <p class="eu-eyebrow ik-r" data-ik="up">Réservez la date</p>
-        <h3 class="eu-h ik-r" data-ik="up">សូមចំណាំថ្ងៃ</h3>
-        <div class="eu-card eu-cal-card ik-r" data-ik="zoom">
-          <p class="eu-cal-title">{{ $w->calendar['title'] }}</p>
-          <div class="eu-cal">
-            @foreach (W::KH_DAYS_SHORT as $d)<span class="eu-cal-dn">{{ $d }}</span>@endforeach
-            @foreach ($w->calendar['cells'] as $c)
-              <span class="{{ $c === $w->calendar['day'] ? 'on' : '' }}">@if ($c === $w->calendar['day'])<svg class="eu-cal-ring" viewBox="0 0 50 50" aria-hidden="true"><path class="eu-ln" pathLength="1" d="M25 4C38 3 47 13 46 26 45 39 34 47 22 46 10 45 3 35 4 23 6 12 16 5 30 6"/></svg>@endif{{ $c ? W::khDigits($c) : '' }}</span>
-            @endforeach
-          </div>
-          @if ($w->timeKhmer)<p class="eu-time">{{ $w->timeKhmer }}</p>@endif
-          @if ($w->showCountdown)
-            <div class="eu-count" id="eu-count" data-target="{{ $w->isoDate }}">
-              @foreach (['d' => 'ថ្ងៃ', 'h' => 'ម៉ោង', 'm' => 'នាទី', 's' => 'វិនាទី'] as $u => $l)
-                <div class="eu-tile"><b data-u="{{ $u }}">០០</b><span>{{ $l }}</span></div>
-              @endforeach
-            </div>
-          @endif
-        </div>
       </section>
     @endif
 
@@ -351,6 +311,31 @@
               </div>
             </div>
           @endforeach
+        </div>
+      </section>
+    @endif
+
+    {{-- save the date --}}
+    @if ($w->calendar)
+      <section class="eu-sec">
+        <p class="eu-eyebrow ik-r" data-ik="up">Réservez la date</p>
+        <h3 class="eu-h ik-r" data-ik="up">សូមចំណាំថ្ងៃ</h3>
+        <div class="eu-card eu-cal-card ik-r" data-ik="zoom">
+          <p class="eu-cal-title">{{ $w->calendar['title'] }}</p>
+          <div class="eu-cal">
+            @foreach (W::KH_DAYS_SHORT as $d)<span class="eu-cal-dn">{{ $d }}</span>@endforeach
+            @foreach ($w->calendar['cells'] as $c)
+              <span class="{{ $c === $w->calendar['day'] ? 'on' : '' }}">@if ($c === $w->calendar['day'])<svg class="eu-cal-ring" viewBox="0 0 50 50" aria-hidden="true"><path class="eu-ln" pathLength="1" d="M25 4C38 3 47 13 46 26 45 39 34 47 22 46 10 45 3 35 4 23 6 12 16 5 30 6"/></svg>@endif{{ $c ? W::khDigits($c) : '' }}</span>
+            @endforeach
+          </div>
+          @if ($w->timeKhmer)<p class="eu-time">{{ $w->timeKhmer }}</p>@endif
+          @if ($w->showCountdown)
+            <div class="eu-count" id="eu-count" data-target="{{ $w->isoDate }}">
+              @foreach (['d' => 'ថ្ងៃ', 'h' => 'ម៉ោង', 'm' => 'នាទី', 's' => 'វិនាទី'] as $u => $l)
+                <div class="eu-tile"><b data-u="{{ $u }}">០០</b><span>{{ $l }}</span></div>
+              @endforeach
+            </div>
+          @endif
         </div>
       </section>
     @endif
@@ -512,7 +497,7 @@
     {{-- finale --}}
     <section class="eu-sec eu-finale">
       @if ($w->background)
-        <div class="eu-window eu-window--end ik-r" data-ik="zoom"><div class="eu-window-in"><img src="{{ $w->background }}" alt="" loading="lazy"></div></div>
+        <div class="eu-window eu-window--end ik-r" data-ik="zoom"><div class="eu-window-paper"><div class="eu-window-in"><img src="{{ $w->background }}" alt="" loading="lazy"></div></div></div>
       @endif
       <div class="ik-r eu-flour-wrap" data-ik="up">{!! $flourish !!}</div>
       <p class="eu-closing ik-r{{ $kh($w->closingLine) }}" data-ik="blur">{{ $w->closingLine }}</p>
@@ -531,7 +516,7 @@
     </x-invitation-footer>
   </main>
 
-  <x-flower-drop color="#e9c4bd" shape="rose" leaf-color="#9fb38a" density=".55" />
+  <x-flower-drop color="#e9c4bd" shape="rose" leaf-color="#9fb38a" density=".55" size=".55" />
   <x-invite-kit :w="$w" :sfx="['whoosh' => 'whoosh.wav', 'rustle' => 'rustle.wav']" wait />
 </div>
 <script src="{{ $euAsset('js/invitations/european-wedding.js') }}"></script>
