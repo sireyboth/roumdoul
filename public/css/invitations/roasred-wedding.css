@@ -1,0 +1,856 @@
+/* Blossom Swing — resources/views/invitations/templates/wedding/roasred-wedding.blade.php (JS: public/js/invitations/roasred-wedding.js) */
+.rr{
+  --rr-paper:#3a0b10; --rr-blush:#3a0b10; --rr-ink:#f6e6c8; --rr-soft:#d6b98c; --rr-sage:#8ea58d;
+  --rr-script:"Great Vibes","Moulpali",cursive;
+  --rr-serif:"Cormorant Garamond","Noto Serif Khmer",serif;
+  --ik-ink:var(--rr-ink); --ik-paper:var(--rr-paper); --ik-cap-font:var(--rr-serif); --ik-font:"Kantumruy Pro",sans-serif;
+  position:relative; min-height:100vh; overflow-x:clip;
+  background:#2a0509;
+  color:var(--rr-ink); font-family:"Kantumruy Pro",sans-serif; line-height:1.85; text-align:center;
+}
+.rr *{ box-sizing:border-box; }
+.rr img{ display:block; max-width:100%; }
+.rr button{ font:inherit; color:inherit; }
+.rr.js .rr-page{ visibility:hidden; }
+.rr.is-open .rr-page{ visibility:visible; }
+.rr-soft{ color:var(--rr-soft); }
+.rr-accent{ color:var(--rr-accent); }
+
+/* ───────── the swinging garland ───────── */
+.rr-swing{ position:relative; width:100%; pointer-events:auto; touch-action:pan-y; user-select:none; -webkit-user-select:none; }
+/* every bone (and the bones nested in it) covers the same box, so transform-origin % are picture coordinates */
+.rr-bone, .rr-petal{ position:absolute; inset:0; }
+.rr-swing.is-live .rr-bone{ will-change:transform; }
+.rr-petal img{ width:100%; height:100%; -webkit-user-drag:none; pointer-events:none; }
+.rr.rr-bud .rr-petal{ opacity:0; }   /* folded until the swing engine blooms them (it writes opacity inline) */
+
+/* ───────── red damask background (bg-roasred.jpg): one static layer, no drift, so the pattern stays crisp ───────── */
+.rr-smoke{ position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; }
+.rr-smoke i{ position:absolute; inset:0; background:var(--rr-smoke-tall) center/cover no-repeat; }
+.rr-smoke i + i{ display:none; }
+@keyframes rr-smoke-a{
+  0%{ transform:translate3d(-2%, -1.5%, 0) scale(1.02) rotate(-1deg); }
+  100%{ transform:translate3d(2.5%, 2%, 0) scale(1.1) rotate(1.5deg); }
+}
+@keyframes rr-smoke-b{
+  0%{ transform:rotate(180deg) translate3d(3%, 2%, 0) scale(1.12); opacity:.18; }
+  50%{ opacity:.5; }
+  100%{ transform:rotate(182deg) translate3d(-2%, -2.5%, 0) scale(1.03); opacity:.3; }
+}
+.rr-smoke--cover, .rr-smoke--frame{ position:absolute; }
+.rr-smoke--frame{ display:none; }
+.rr-swing--top{ z-index:3; margin-bottom:-8%; }
+.rr-swing--bottom{ z-index:3; margin-top:-6%; }
+
+/* ───────── cover ───────── */
+.rr-cover{ position:fixed; inset:0; z-index:80; display:flex; justify-content:center; background:var(--rr-blush);
+  transition:opacity .9s ease .5s, visibility 0s 1.4s; }
+.rr-cover::before{ content:""; position:absolute; inset:0; z-index:1; background:radial-gradient(70% 42% at 50% 50%, rgba(255,255,255,.85), transparent 75%); pointer-events:none; }
+.rr-frame{ position:relative; z-index:2; display:flex; flex-direction:column; justify-content:space-between; width:min(100vw, 520px); height:100%; min-height:100svh;
+  overflow:hidden; }
+@media (min-width:560px){
+  .rr-frame{ background:var(--rr-paper); box-shadow:0 0 0 1px rgba(208,102,140,.08), 0 30px 80px -30px rgba(120,60,80,.35); }
+  .rr-smoke--frame{ display:block; }
+  .rr-smoke--frame i{ background-image:var(--rr-smoke-tall); }
+}
+.rr-cover-top, .rr-cover-bottom{ flex:none; transition:transform 1.25s cubic-bezier(.6,0,.3,1); }
+/* the garlands reach a little past the frame's top / bottom edge, so a piece tilting never opens a gap at the edge */
+.rr-frame > .rr-swing--top, .rr-hero > .rr-swing--top{ margin:-6% 0 0; }
+.rr-frame > .rr-swing--bottom, .rr-cover-fade > .rr-swing--bottom, .rr-hero > .rr-swing--bottom{ margin:0 0 -7%; }
+.rr-cover-fade{ display:contents; }   /* phones: no box, the bouquet is a flex item of the frame as before */
+.rr-dk-side{ display:none; }          /* desktop-only side blooms */
+.rr-band{ display:none; }             /* desktop-only flower bands (head + foot), filled by the JS */
+.rr-cover-body{ position:relative; z-index:4; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; padding:0 26px; min-height:0;
+  transition:opacity .6s ease, transform .9s cubic-bezier(.6,0,.3,1); }
+.rr-cover-body > *{ animation:rr-rise 1.1s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--d, 0) * 120ms + .3s); }
+.rr-cover-body > :nth-child(2){ --d:1; } .rr-cover-body > :nth-child(3){ --d:2; } .rr-cover-body > :nth-child(4){ --d:3; }
+.rr-cover-body > :nth-child(5){ --d:4; } .rr-cover-body > :nth-child(6){ --d:5; } .rr-cover-body > :nth-child(7){ --d:6; }
+@keyframes rr-rise{ from{ opacity:0; transform:translateY(22px); filter:blur(4px); } }
+.rr-cover.is-opening .rr-cover-top{ transform:translateY(-115%); }
+.rr-cover.is-opening .rr-cover-bottom{ transform:translateY(115%); }
+/* opening: the words float up and away one after another (the frame stays: it flies to the hero) */
+.rr-cover.is-opening .rr-cover-body > *{ animation:rr-leave .75s cubic-bezier(.5,0,.2,1) forwards; animation-delay:calc(var(--d, 0) * 55ms); }
+.rr-cover.is-opening .rr-cover-body > .rr-nf{ animation:none; }
+@keyframes rr-leave{ from{ opacity:1; transform:none; } to{ opacity:0; transform:translateY(-34px) scale(.96); } }
+
+/* ───────── opening effect «blossom burst» (built in JS, lives on <body> above the cover) ─────────
+   gold rings from the button → a pink-white light blooming out of it to fill the screen → a spiral of petals and
+   leaves flying toward the camera → the light fades to the page. Transform + opacity only. */
+.rr-fx{ position:fixed; inset:0; z-index:94; pointer-events:none; overflow:hidden; }
+.rr-fx i{ position:absolute; left:0; top:0; display:block; will-change:transform, opacity; }
+.rr-fx-ring{ width:70px; height:70px; margin:-35px 0 0 -35px; border-radius:50%; border:1.5px solid #d9b36c;
+  box-shadow:0 0 12px rgba(217,179,108,.45), inset 0 0 10px rgba(255,255,255,.6); }
+.rr-fx-glow{ width:100px; height:100px; margin:-50px 0 0 -50px; border-radius:50%;
+  background:radial-gradient(circle, #fff 0%, #fff8fa 38%, #ffe3ec 62%, color-mix(in srgb, var(--rr-accent) 30%, #fff) 100%); }
+.rr-fx-petal{ width:var(--s); height:calc(var(--s) * 1.3); margin:calc(var(--s) * -.65) 0 0 calc(var(--s) * -.5);
+  border-radius:50% 0 50% 50%; opacity:0;
+  background:radial-gradient(120% 90% at 30% 20%, #fff 0%, color-mix(in srgb, var(--rr-accent) 45%, #ffe1ea) 45%, var(--rr-accent) 100%);
+  box-shadow:inset -2px -3px 6px rgba(140,30,80,.18); }
+/* second act «flower wall»: watercolour blooms covering the screen, then parting from the centre */
+.rr-wall{ position:fixed; inset:0; z-index:97; pointer-events:none; overflow:hidden; }
+.rr-wall-wash{ position:absolute; inset:0; display:block;
+  background:radial-gradient(circle at 50% 45%, #6a0f1b, #4a0912 70%, #2a0509); }
+.rr-wall-flower{ position:absolute; display:block; max-width:none; will-change:transform, opacity;
+  filter:drop-shadow(0 8px 12px rgba(40,0,6,.4)); }
+.rr-fx-petal.leaf{ border-radius:0 100% 0 100%; background:linear-gradient(135deg, #cfe0c8, #8ea58d 60%, #6d8a6c); }
+.rr-cover.is-gone{ opacity:0; visibility:hidden; pointer-events:none; }
+
+.rr-eyebrow{ margin:0; font-family:var(--rr-serif); font-size:1rem; font-style:italic; color:var(--rr-soft); }
+.rr-arch{ position:relative; display:block; padding:0; border:0; background:#f3dfe3; overflow:hidden; border-radius:999px 999px 18px 18px;
+  box-shadow:0 0 0 5px #fff, 0 0 0 6px rgba(208,102,140,.35), 0 22px 40px -20px rgba(120,60,80,.55); }
+.rr-arch img{ width:100%; height:100%; object-fit:cover; }
+/* ───────── Khmer title: bent text with a flowing gold / champagne / rose-gold gradient ───────── */
+.rr-kh-title{ position:relative; width:min(84vw, 380px); aspect-ratio:400/130; margin:4px 0 0; }
+.rr-kh-title svg{ display:block; width:100%; height:100%; overflow:visible; filter:drop-shadow(0 2px 6px rgba(0,0,0,.45)); }
+.rr-kh-title-t{ font-family:"Moulpali","Noto Serif Khmer",serif; font-size:31px; }
+@keyframes rr-shine{ 0%{ background-position:130% 0; } 45%,100%{ background-position:-30% 0; } }
+.rr-kh-title + .rr-eyebrow{ margin-top:-2px; }
+/* cover: the free height is shared out evenly (auto margins) — the same air above the title (under the head garland),
+   between the title and the frame, and under the button — so it stays balanced on every screen height */
+.rr-cover-body{ justify-content:flex-start; padding-top:1svh; }
+.rr-cover-body > .rr-kh-title{ margin-top:auto; }
+.rr-cover-body > .rr-nf{ margin-top:auto; }
+.rr-cover-body > .rr-open{ margin-bottom:auto; }
+/* short screens: a smaller frame and title, so the air around them (and the button above the bouquet) is kept */
+@media (max-height:780px){
+  .rr-cover-body .rr-nf{ width:min(66vw, 280px, 28svh); }
+  .rr-cover-body .rr-kh-title{ width:min(76vw, 320px); }
+  .rr-cover-body .rr-guest{ margin-top:4px; padding:4px 26px; }
+  .rr-cover-body .rr-open{ margin-top:10px; }
+}
+@media (min-width:560px) and (max-height:780px){ .rr-frame{ width:min(100vw, 460px); } }
+
+/* ───────── floral gold frame (assets/img-frame/3.webp) with the names + date inside — no photo ─────────
+   The inside of the gold octagon is ~18–84% across and ~15–75% down the art; .rr-nf-in sits there.
+   Sizes inside use container units, so the names always fit the frame at any width. */
+.rr-nf{ position:relative; width:min(70vw, 300px, 30svh); aspect-ratio:1200/1914; margin:4px 0; container-type:inline-size; }
+.rr-nf-art{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; user-select:none;
+  filter:drop-shadow(0 14px 18px rgba(150,70,100,.18)); animation:rr-nf-float 7s ease-in-out infinite; }
+@keyframes rr-nf-float{
+  0%,100%{ transform:translateY(0) rotate(0deg) scale(1); }
+  33%{ transform:translateY(-1.2%) rotate(-.8deg) scale(1.012); }
+  66%{ transform:translateY(.6%) rotate(.6deg) scale(.996); }
+}
+.rr-nf-in{ position:absolute; top:32%; bottom:28%; left:29%; right:29%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2cqw; }
+.rr-nf .rr-names{ flex-direction:column; align-items:center; gap:0; font-size:12.5cqw; line-height:1.05; }
+.rr-nf .rr-names .rr-amp{ font-size:.6em; line-height:1; }
+.rr-nf .rr-names .ik-kh{ font-size:.55em; line-height:1.7; }
+.rr-nf .rr-date{ font-size:max(.8rem, 4.1cqw); line-height:1.6; padding-top:1.5cqw; border-top:1px solid color-mix(in srgb, var(--rr-accent) 35%, transparent); }
+.rr-nf .rr-title-img{ max-height:30cqw; max-width:100%; }
+.rr-nf-box{ position:absolute; inset:0; display:block; }   /* only this (the art) flies on opening */
+/* first section = the invitation in the garland panel; its lines rise one after another once the transition is over */
+.rr-invite{ width:min(100%, 460px); margin:0 auto; padding:0 20px; }
+.rr-invite .rr-parents{ width:100%; margin-bottom:6px; }
+.rr-invite .rr-h{ margin:4px 0 6px; }
+.rr-invite .rr-guest-name{ margin:0; }
+.rr-invite .rr-reception{ margin:0; }
+.rr-invite-couple{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:0 .3em; margin:2px 0 0;
+  font-family:var(--rr-script); font-size:clamp(2rem, 9vw, 2.6rem); line-height:1.3; color:var(--rr-accent); }
+.rr-invite-couple .ik-kh{ font-family:"Moulpali","Kantumruy Pro",cursive !important; font-size:.6em; line-height:2; }
+/* the couple's names get room of their own; the date block sits lower and reads larger */
+.rr-invite .rr-invite-couple{ margin:3.2svh 0 2.4svh; }
+.rr-invite .rr-when{ width:86%; margin-top:1.4svh; padding-top:2.2svh; }
+.rr-invite .rr-when p{ line-height:1.75; }
+.rr-invite .rr-when p:first-child{ font-size:clamp(1.12rem, 4.8vw, 1.3rem); font-weight:500; color:var(--rr-ink); }
+.rr-invite .rr-when p.rr-soft{ font-size:clamp(1rem, 4.2vw, 1.12rem); }
+.rr-invite .rr-when p.rr-accent{ font-size:clamp(1.06rem, 4.5vw, 1.2rem); font-weight:500; margin-top:2px; }
+.rr.js:not(.rr-landed) .rr-first .rr-hero-body > *{ opacity:0; }
+.rr.rr-landed .rr-first .rr-hero-body > *{ animation:rr-rise 1s cubic-bezier(.2,.8,.2,1) both; }
+.rr.rr-landed .rr-first .rr-hero-body > :nth-child(2){ animation-delay:.14s; }
+.rr.rr-landed .rr-first .rr-hero-body > :nth-child(3){ animation-delay:.28s; }
+.rr.rr-landed .rr-first .rr-hero-body > :nth-child(4){ animation-delay:.42s; }
+.rr.rr-landed .rr-first .rr-hero-body > :nth-child(5){ animation-delay:.56s; }
+.rr.rr-landed .rr-first .rr-hero-body > :nth-child(6){ animation-delay:.7s; }
+.rr.rr-landed .rr-first .rr-hero-body > :nth-child(7){ animation-delay:.84s; }
+.rr.rr-landed .rr-first .rr-hero-body > :nth-child(8){ animation-delay:.98s; }
+/* the rings rise in with the rest, then keep floating */
+.rr.rr-landed .rr-first .rr-hero-body > .rr-rings{ animation:rr-rise 1s cubic-bezier(.2,.8,.2,1) both .14s, rr-ring-float 6s ease-in-out infinite 1.2s; }
+/* the title sits right under the pinned head garland; the rest of the invitation is centred in the space below it
+   (auto margins: the same air between the title and the parents as under the date) */
+.rr-hero.rr-first{ justify-content:flex-start; padding-top:calc(min(100vw, 520px) * .2); padding-bottom:28px; }
+.rr-first .rr-hero-body{ flex:1; }
+.rr-invite > .rr-kh-title{ margin:0 0 auto; }
+.rr-invite > :last-child{ margin-bottom:auto; }
+/* gold wedding rings (assets/img-frame/ring.webp) centred between the title and the parents — the same air above and
+   below them; a gentle float and a glint of light passing over the gold */
+.rr-rings{ position:relative; width:clamp(120px, 34%, 170px); aspect-ratio:640/469; margin:12px 0 auto;
+  filter:drop-shadow(0 10px 14px rgba(150,100,40,.25)); animation:rr-ring-float 6s ease-in-out infinite; }
+.rr-rings img{ width:100%; height:100%; }
+.rr-rings::after{ content:""; position:absolute; inset:0; pointer-events:none;
+  -webkit-mask:var(--rr-rings) center/100% 100% no-repeat; mask:var(--rr-rings) center/100% 100% no-repeat;
+  background:linear-gradient(115deg, transparent 38%, rgba(255,250,230,.9) 50%, transparent 62%) 0 0/260% 100% no-repeat;
+  animation:rr-shine 4.2s ease-in-out infinite 2.2s; }
+@keyframes rr-ring-float{ 0%,100%{ transform:translateY(0) rotate(-2deg); } 50%{ transform:translateY(-5px) rotate(2deg); } }
+/* parents' names: a comfortable reading size on phones, a little larger on wide screens */
+.rr-invite .rr-parents{ font-size:clamp(1.02rem, 4.3vw, 1.15rem); line-height:1.9; gap:16px; }
+.rr-invite .rr-parents small{ font-size:clamp(.86rem, 3.5vw, .95rem); margin-bottom:2px; color:var(--rr-accent); }
+/* the cover's frame floats up above the light until the flower wall takes it in (a fixed copy made in JS) */
+.rr-float-frame{ position:fixed; z-index:96; pointer-events:none; }
+.rr-float-frame img{ width:100%; height:100%; display:block; }
+/* cover: the words inside the frame float away while the frame itself takes off */
+.rr-cover.is-opening .rr-nf-in{ animation:rr-leave .6s cubic-bezier(.5,0,.2,1) forwards; }
+.rr-names{ display:flex; flex-wrap:wrap; align-items:baseline; justify-content:center; gap:0 .3em; margin:0; font-family:var(--rr-script); font-weight:400;
+  font-size:clamp(2.3rem, 10vw, 3.1rem); line-height:1.25; color:var(--rr-accent); }
+.rr-names .ik-kh{ font-family:"Moulpali","Kantumruy Pro",cursive !important; font-size:.62em; line-height:1.9; }
+.rr-amp{ font-family:var(--rr-script); font-style:normal; font-size:.7em; color:var(--rr-sage); }
+.rr-title-img{ max-height:90px; width:auto; }
+.rr-date{ margin:0; font-family:var(--rr-serif); font-size:1.05rem; letter-spacing:0; }
+.rr-guest{ display:grid; margin-top:8px; padding:8px 26px; border-top:1px solid rgba(208,102,140,.3); border-bottom:1px solid rgba(208,102,140,.3); }
+.rr-guest small{ color:var(--rr-soft); font-size:.8rem; }
+.rr-guest b{ font-family:var(--rr-serif); font-size:1.25rem; font-weight:600; }
+/* ───────── buttons: pink watercolour body inside a double gold hairline (the frame's double gold lines) ─────────
+   rings: gold line · paper gap · gold line, all box-shadows (so they follow the shape, keep focus rings and shadows);
+   a light sweeps across now and then; a springy press. .ghost = paper body, same gold rings, rose text. */
+.rr{ --rr-gold:#d9b36c; --rr-gold-deep:#b98f45; }
+.rr-btn{ position:relative; isolation:isolate; overflow:hidden; display:inline-flex; gap:9px; align-items:center; justify-content:center;
+  margin:18px 6px 6px; padding:13px 30px; border:0; border-radius:16px;
+  background:
+    radial-gradient(120% 90% at 20% 0%, rgba(255,255,255,.45), transparent 55%),
+    linear-gradient(135deg, color-mix(in srgb, var(--rr-accent) 55%, #ffd3e2) 0%, var(--rr-accent) 55%, color-mix(in srgb, var(--rr-accent) 78%, #5a1530) 100%);
+  color:#fff !important; font:600 1rem/1.5 "Kantumruy Pro",sans-serif; text-decoration:none; cursor:pointer; letter-spacing:0;
+  text-shadow:0 1px 2px rgba(110,20,60,.35);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.55), inset 0 -10px 18px -10px rgba(110,20,60,.45),
+    0 0 0 1.5px var(--rr-gold), 0 0 0 4.5px rgba(255,251,249,.96), 0 0 0 5.5px var(--rr-gold-deep),
+    0 16px 28px -14px color-mix(in srgb, var(--rr-accent) 85%, #000);
+  transition:transform .35s cubic-bezier(.34,1.6,.5,1), box-shadow .35s ease, filter .35s ease; }
+.rr-btn::before{ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%) 0 0/250% 100% no-repeat;
+  animation:rr-btn-shine 4.8s ease-in-out infinite; }
+@keyframes rr-btn-shine{ 0%{ background-position:140% 0; } 40%,100%{ background-position:-40% 0; } }
+.rr-btn:hover{ transform:translateY(-2px); filter:saturate(1.08) brightness(1.03); }
+.rr-btn:active{ transform:translateY(0) scale(.95); transition-duration:.12s; }
+.rr-btn:focus-visible{ outline:2px solid var(--rr-gold-deep); outline-offset:8px; }
+.rr-btn svg{ width:18px; height:18px; fill:currentColor; filter:drop-shadow(0 1px 1px rgba(110,20,60,.3)); }
+.rr-btn.ghost{ background:linear-gradient(180deg, #fff, #fff6f8); color:var(--rr-accent) !important; text-shadow:none;
+  box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--rr-accent) 22%, transparent),
+    0 0 0 1.5px var(--rr-gold), 0 0 0 4.5px rgba(255,251,249,.96), 0 0 0 5.5px var(--rr-gold-deep),
+    0 12px 22px -16px rgba(120,60,80,.55); }
+.rr-btn.ghost::before{ background-image:linear-gradient(105deg, transparent 35%, color-mix(in srgb, var(--rr-accent) 14%, transparent) 50%, transparent 65%); }
+/* the open button: gold rings ripple outward from it */
+.rr-open{ overflow:visible; padding:14px 34px; font-size:1.05rem; }
+.rr-open::before{ border-radius:inherit; }
+/* dark-red damask body + gold rings, like the guest plate and the page background */
+.rr .rr-open{
+  background:
+    radial-gradient(120% 90% at 20% 0%, rgba(255,214,150,.22), transparent 55%),
+    linear-gradient(135deg, #7a1420 0%, #5a0c16 55%, #3a060e 100%);
+  color:#f6d98f !important; text-shadow:0 1px 3px rgba(0,0,0,.55);
+  box-shadow:
+    inset 0 1px 0 rgba(255,225,160,.4), inset 0 -10px 18px -10px rgba(0,0,0,.55),
+    0 0 0 1.5px #e3c070, 0 0 0 4.5px rgba(42,5,9,.9), 0 0 0 5.5px #c99a4a,
+    0 16px 28px -14px rgba(0,0,0,.8); }
+.rr .rr-open::before{ background-image:linear-gradient(105deg, transparent 35%, rgba(255,223,150,.3) 50%, transparent 65%); }
+.rr .rr-open svg{ filter:drop-shadow(0 1px 2px rgba(0,0,0,.5)); }
+.rr-open::after{ content:""; position:absolute; inset:-6px; z-index:-2; border-radius:21px; pointer-events:none;
+  border:1px solid var(--rr-gold); opacity:0; animation:rr-ring 2.6s ease-out infinite 1.6s; }
+@keyframes rr-ring{ 0%{ transform:scale(1); opacity:.9; } 80%,100%{ transform:scale(1.25, 1.6); opacity:0; } }
+.rr-open svg{ animation:rr-beat 1.6s ease-in-out infinite; }
+@keyframes rr-beat{ 0%,100%{ transform:scale(1); } 15%{ transform:scale(1.25); } 30%{ transform:scale(1); } 45%{ transform:scale(1.15); } }
+
+/* falling petals: only once the invitation is open */
+.rr .rr-flowers{ transition:opacity 1.4s ease .4s; }
+.rr:not(.is-open) .rr-flowers{ opacity:0; }
+
+/* ───────── hero + finale (the frame on the page) ───────── */
+/* hero + finale are paper panels like the cover frame: the bouquet stands on the panel's bottom edge and the garland
+   hangs from its top edge, so the flat cuts of the art always sit on a real edge */
+.rr-hero{ position:relative; isolation:isolate; display:flex; flex-direction:column; justify-content:space-between; width:min(100%, 520px); min-height:100svh; margin:0 auto;
+  background:var(--rr-paper); overflow:hidden; box-shadow:0 18px 40px -28px rgba(120,60,80,.45); }
+.rr-hero{ justify-content:center; padding:calc(min(100vw, 520px) * .24) 0 calc(min(100vw, 520px) * .26); }
+.rr-hero > .rr-smoke--panel{ position:absolute; z-index:-1; }
+
+/* ───────── pinned garlands: head garland at the top of the screen, bouquet at the bottom (after opening) ─────────
+   same width as the page column; the art's flat cuts sit past the screen edges. They keep swinging and take taps. */
+.rr-sticky{ position:fixed; left:50%; z-index:25; width:min(100%, 520px); transform:translateX(-50%); pointer-events:none; }
+.rr-sticky-top{ top:0; }
+.rr-sticky-bottom{ bottom:0; }
+.rr-sticky-top .rr-swing{ margin:-6% 0 0; }
+.rr-sticky-bottom .rr-swing{ margin:0 0 -7%; }
+.rr:not(.is-open) .rr-sticky{ visibility:hidden; }
+/* the last lines of the page (footer) can scroll clear of the bouquet */
+.rr-page{ padding-bottom:calc(min(100vw, 520px) * .26); }
+.rr-hero > .rr-smoke--panel i{ background-image:var(--rr-smoke-tall); }
+.rr-hero::before{ content:""; position:absolute; inset:0; z-index:-1; background:radial-gradient(70% 38% at 50% 50%, rgba(255,255,255,.85), transparent 80%); pointer-events:none; }
+@media (min-width:560px){
+  .rr-hero{ border-radius:0 0 30px 30px; box-shadow:0 0 0 1px rgba(208,102,140,.08), 0 30px 70px -34px rgba(120,60,80,.45); }
+  .rr-finale{ border-radius:30px 30px 0 0; }
+}
+.rr-hero-body{ position:relative; z-index:4; display:flex; flex-direction:column; align-items:center; gap:8px; padding:0 24px; }
+/* the finale is as tall as its content (not a full screen): photo, closing line, button, a little air around them */
+.rr-hero.rr-finale{ min-height:0; margin-top:26px; padding:36px 0 40px; }
+.rr-finale-frame{ position:relative; width:min(60vw, 260px); margin-bottom:30px; }
+.rr-finale-photo{ width:100%; aspect-ratio:4/5; }
+/* the flowers-3 bouquet on the arch's bottom corners: left as drawn, right mirrored; they meet under the photo */
+.rr-arch-fl{ position:absolute; bottom:-7%; width:34%; z-index:2; pointer-events:none; animation:rr-fl-sway 7s ease-in-out infinite; }
+.rr-arch-fl img{ width:100%; max-width:none; filter:drop-shadow(0 6px 8px rgba(40,0,6,.4)); }
+/* tucked onto the corners: about a fifth of each bouquet past the frame's side, the rest over the photo's bottom edge */
+.rr-arch-fl.l{ left:-11%; transform-origin:30% 90%; }
+.rr-arch-fl.l img{ scale:-1 1; rotate:6deg; }
+.rr-arch-fl.r{ right:-11%; transform-origin:70% 90%; animation-name:rr-fl-sway-r; animation-delay:-3.5s; }
+.rr-arch-fl.r img{ rotate:-6deg; }
+.rr-closing{ margin:12px 0 0; font-family:var(--rr-script); font-size:clamp(2.2rem, 9vw, 3rem); line-height:1.3; color:var(--rr-accent); }
+.rr-closing.ik-kh{ font-family:"Moulpali","Kantumruy Pro",cursive !important; font-size:1.6rem; }
+
+/* ───────── sections ───────── */
+.rr-page{ position:relative; z-index:1; }
+.rr-sec{ width:min(100%, 560px); margin:0 auto; padding:26px 18px; }   /* ~52px between two sections */
+.rr-h{ display:grid; margin:0 0 20px; font-family:var(--rr-serif); font-weight:600; font-size:1.15rem; color:var(--rr-ink); }
+.rr-h .en{ font-family:var(--rr-script); font-weight:400; font-size:2.4rem; line-height:1.2; color:var(--rr-accent); }
+.rr-h::after{ content:""; justify-self:center; width:90px; height:12px; margin-top:6px;
+  background:
+    radial-gradient(circle, var(--rr-accent) 0 2.4px, transparent 3px) center/12px 12px no-repeat,
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--rr-accent) 45%, transparent) 30% 42%, transparent 44% 56%, color-mix(in srgb, var(--rr-accent) 45%, transparent) 58% 70%, transparent) center/100% 1px no-repeat; }
+.rr-card{ position:relative; padding:30px 22px; border-radius:22px; background:rgba(255,255,255,.88);
+  box-shadow:0 0 0 1px rgba(208,102,140,.12), 0 20px 40px -26px rgba(120,60,80,.45); }
+/* the head flowers hang FROM the card's top edge (the art is cut flat along its top, so the card's edge hides the cut,
+   like the screen edge on the cover); the card clips it. padding % is of the width, like the garland's height */
+.rr-crowned{ overflow:hidden; padding-top:30px; }
+.rr-crown{ position:absolute !important; left:0; top:0; width:100% !important; margin:0 !important; transform:translateY(-7%); }
+.rr-parents{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:18px; font-size:.92rem; }
+.rr-parents small{ display:block; color:var(--rr-soft); }
+.rr-parents p{ margin:0; }
+.rr-guest-name{ margin:0 0 10px; font-family:var(--rr-serif); font-size:1.7rem; font-weight:600; color:var(--rr-accent); }
+.rr-reception{ margin:0 0 14px; }
+.rr-when{ padding-top:12px; border-top:1px dashed rgba(208,102,140,.35); }
+.rr-when p{ margin:0; }
+.ik-r:not(.is-in) [data-ik-words] .ik-w{ opacity:0; transform:translateY(.6em); filter:blur(3px); }
+
+.rr-couple{ display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:18px; }
+.rr-couple figure{ margin:0; }
+.rr-couple .rr-arch{ width:100%; aspect-ratio:3/4; cursor:zoom-in; }
+/* oval portrait: gradient pink → gold hairline, a white gap, the photo; flowers on the outer bottom corner */
+.rr-oval{ position:relative; width:100%; padding:0 4% 6%; }
+.rr-oval-ring{ position:relative; aspect-ratio:3/4; padding:2.5px; border-radius:50%;
+  background:linear-gradient(160deg, color-mix(in srgb, var(--rr-accent) 80%, #fff), var(--rr-gold) 35%, #fff3d6 50%, var(--rr-gold-deep) 65%, color-mix(in srgb, var(--rr-accent) 70%, #fff));
+  box-shadow:0 22px 36px -22px rgba(150,60,95,.55); }
+.rr-oval-photo{ display:block; width:100%; height:100%; padding:0; border:5px solid #fff; border-radius:50%; overflow:hidden;
+  background:#f3dfe3; cursor:zoom-in; box-shadow:inset 0 0 0 1px rgba(217,179,108,.35); }
+.rr-oval-photo img{ width:100%; height:100%; object-fit:cover; transition:transform .8s ease; }
+.rr-oval-photo:hover img{ transform:scale(1.05); }
+/* the flowers-3 bouquet (flower-3.webp) tucked on the oval's outer bottom corner, mirrored so its tall sprigs point
+   outward (not over the photo); the bride's side is the mirror image (whole layer flipped).
+   Base angles use `rotate` / `scale`, so the sway keyframes (transform) add to them instead of replacing them. */
+.rr-oval-fl{ position:absolute; inset:0; pointer-events:none; }
+.rr-oval.is-right .rr-oval-fl{ transform:scaleX(-1); }
+.rr-oval-fl img{ position:absolute; max-width:none; filter:drop-shadow(0 6px 8px rgba(40,0,6,.4)); }
+/* centred under the oval, overlapping its bottom edge a little; the oval keeps room below for it (padding-bottom) */
+.rr-oval{ padding-bottom:16%; }
+.rr-oval-fl .b1{ left:50%; bottom:-4%; width:44%; translate:-50% 0; scale:-1 1; transform-origin:50% 90%; animation:rr-fl-sway 6.5s ease-in-out infinite; }
+.rr-oval.is-right .rr-oval-fl .b1{ animation-delay:-2.5s; }
+@keyframes rr-fl-sway{ 0%,100%{ transform:rotate(0deg); } 50%{ transform:rotate(-3deg) scale(1.02); } }
+@keyframes rr-fl-sway-r{ 0%,100%{ transform:rotate(0deg); } 50%{ transform:rotate(3deg) scale(1.02); } }
+.rr-couple figcaption{ display:grid; margin-top:12px; }
+.rr-couple small{ color:var(--rr-soft); }
+.rr-couple b{ font-family:var(--rr-serif); font-size:1.3rem; }
+
+/* the couple's note: a glass letter card with a dashed gold inner edge and flowers on two corners */
+.rr-sec--tight{ padding-top:26px; padding-bottom:26px; }
+.rr-sec:has(+ .rr-sec--tight){ padding-bottom:20px; }     /* the section above doesn't add its own big gap */
+.rr-sec--tight + .rr-sec{ padding-top:30px; }             /* nor the one below */
+/* the RSVP card follows the guest notes closely (~28px between them, not two full section gaps) */
+.rr-sec.rr-sec--rsvp{ padding-top:14px; }
+.rr-sec:has(+ .rr-sec--rsvp){ padding-bottom:14px; }
+.rr-note{ margin:18px 8px; padding:26px 26px 24px; font-family:var(--rr-serif); font-size:1.22rem; line-height:1.95; }
+.rr-note > p{ margin:0; }
+.rr-note > p.ik-kh{ font-size:1.06rem; }
+.rr-note > .rr-note-mark{ display:block; height:34px; margin:-6px 0 2px; font-family:var(--rr-script); font-size:4.2rem; line-height:1; color:var(--rr-accent); }
+.rr-glass.rr-note{ background-image:linear-gradient(150deg, rgba(255,255,255,.66), rgba(255,255,255,.32) 55%, rgba(255,240,245,.45)); }
+.rr-glass.rr-note::after{ inset:8px; border-radius:14px; border:1px dashed color-mix(in srgb, var(--rr-gold) 70%, transparent);
+  background:radial-gradient(120% 60% at 15% 0%, rgba(255,255,255,.45), transparent 55%); }
+/* the flowers-3 bouquet on two corners: hanging upside down from the top-left, standing on the bottom-right */
+.rr-glass > .rr-note-fl{ position:absolute; z-index:2; width:92px; pointer-events:none; animation:rr-fl-sway 7s ease-in-out infinite; }
+.rr-note-fl img{ width:100%; filter:drop-shadow(0 6px 8px rgba(40,0,6,.4)); }
+.rr-note-fl.tl{ left:-34px; top:-38px; transform-origin:20% 10%; }
+.rr-note-fl.tl img{ scale:-1 -1; rotate:-8deg; }
+.rr-note-fl.br{ right:-30px; bottom:-30px; transform-origin:80% 90%; animation-name:rr-fl-sway-r; animation-delay:-3.5s; }
+.rr-note-fl.br img{ rotate:-6deg; }
+.rr-note{ padding-top:44px; padding-bottom:40px; }
+.rr-quote{ position:relative; margin:0; padding:20px 10px; font-family:var(--rr-serif); font-size:1.3rem; font-style:italic; line-height:1.9; }
+.rr-quote::before{ content:"“"; display:block; font-family:var(--rr-script); font-size:4rem; line-height:.6; color:var(--rr-accent); }
+
+/* white frosted glass with a pink → gold gradient hairline (used by the save-the-date calendar) */
+.rr-glass{ background:linear-gradient(150deg, rgba(255,255,255,.62), rgba(255,255,255,.28) 55%, rgba(255,240,245,.4));
+  -webkit-backdrop-filter:blur(16px) saturate(1.35); backdrop-filter:blur(16px) saturate(1.35);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9), inset 0 -1px 0 rgba(255,255,255,.35),
+    0 24px 46px -28px rgba(150,60,95,.5), 0 6px 16px -10px rgba(185,143,69,.25); }
+.rr-glass::before{ content:""; position:absolute; inset:0; border-radius:inherit; padding:1.6px; pointer-events:none;
+  background:linear-gradient(135deg, color-mix(in srgb, var(--rr-accent) 85%, #fff), var(--rr-gold) 30%, #fff3d6 48%, var(--rr-gold-deep) 62%, color-mix(in srgb, var(--rr-accent) 70%, #fff) 100%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+.rr-glass::after{ content:""; position:absolute; inset:0; border-radius:inherit; pointer-events:none;
+  background:radial-gradient(120% 60% at 15% 0%, rgba(255,255,255,.55), transparent 55%); }
+.rr-glass > *{ position:relative; z-index:1; }
+.rr-glass .rr-count div{ background:rgba(255,255,255,.42); box-shadow:inset 0 0 0 1px rgba(217,179,108,.45), inset 0 1px 0 rgba(255,255,255,.9);
+  -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+.rr-cal-title{ margin:0 0 10px; font-family:var(--rr-serif); font-size:1.3rem; font-weight:600; }
+.rr-cal{ display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; max-width:340px; margin:0 auto; }
+.rr-cal span{ aspect-ratio:1; display:grid; place-items:center; font-size:.92rem; }
+.rr-cal .on{ position:relative; color:#fff; font-weight:700; }
+.rr-cal .on::before{ content:""; position:absolute; inset:-2px; z-index:-1;
+  background:var(--rr-accent); -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E") center/contain no-repeat;
+  animation:rr-beat 2s ease-in-out infinite; }
+.rr-cal .on{ isolation:isolate; }
+.rr-count{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-top:20px; }
+.rr-count div{ padding:10px 4px; border-radius:14px; background:var(--rr-blush); }
+.rr-count b{ display:block; font-family:var(--rr-serif); font-size:1.9rem; line-height:1.2; color:var(--rr-accent); }
+.rr-count b.flip{ animation:rr-flip .5s ease; }
+.rr-count span{ font-size:.8rem; color:var(--rr-soft); }
+@keyframes rr-flip{ from{ transform:rotateX(90deg); opacity:.3; } }
+
+.rr-story{ position:relative; margin:0; padding:0 0 0 26px; list-style:none; text-align:left; }
+.rr-story::before{ content:""; position:absolute; left:8px; top:8px; bottom:8px; width:1.5px; background:linear-gradient(var(--rr-accent), var(--rr-sage)); opacity:.5; }
+.rr-story li{ position:relative; margin-bottom:22px; padding:16px 18px; border-radius:16px; background:rgba(255,255,255,.85); box-shadow:0 12px 26px -22px rgba(120,60,80,.6); }
+/* timeline points: little hearts — they pop in with their card, then beat softly (one after another down the line)
+   with a pink ripple spreading from each beat */
+.rr-story .rr-dot{ position:absolute; left:-29px; top:50%; width:24px; height:24px; margin-top:-12px; display:grid; place-items:center; }   /* on the line, level with the card's middle */
+.rr-story .rr-dot img{ position:relative; z-index:1; width:170%; height:auto; max-width:none; display:block; filter:drop-shadow(0 2px 4px rgba(0,0,0,.45));
+  transform:scale(0); transition:transform .6s cubic-bezier(.3,1.8,.5,1) .25s; }
+.rr-story li.is-in .rr-dot img{ transform:scale(1); animation:rr-flower-spin 7s ease-in-out infinite; animation-delay:calc(.9s + var(--n, 0) * .35s); }
+.rr-story .rr-dot::before{ content:""; position:absolute; inset:2px; border-radius:50%; background:color-mix(in srgb, var(--rr-accent) 45%, transparent);
+  opacity:0; }
+.rr-story li.is-in .rr-dot::before{ animation:rr-heart-ripple 2.4s ease-out infinite; animation-delay:calc(.9s + var(--n, 0) * .35s); }
+@keyframes rr-flower-spin{ 0%,100%{ transform:scale(1) rotate(-12deg); } 50%{ transform:scale(1.12) rotate(14deg); } }
+@keyframes rr-heart-ripple{ 0%{ transform:scale(.6); opacity:.7; } 45%,100%{ transform:scale(2.2); opacity:0; } }
+.rr-story b{ font-family:var(--rr-serif); font-size:1.15rem; margin-right:8px; }
+.rr-story small{ color:var(--rr-soft); }
+.rr-story p{ margin:6px 0 0; }
+
+.rr-sched{ margin:0; padding:0; list-style:none; }
+.rr-sched li{ position:relative; display:grid; grid-template-columns:34px 104px 1fr; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px dashed rgba(208,102,140,.3); text-align:left; }
+/* the blossom badge: pink flower on white, inside a gold → rose ring; it pops in with its row, then breathes softly */
+.rr-sched-ic{ position:relative; z-index:1; display:grid; place-items:center; width:34px; height:34px; border-radius:50%;
+  background:#fff; box-shadow:0 0 0 1.5px var(--rr-gold), 0 0 0 4px #fffaf8, 0 0 0 5px color-mix(in srgb, var(--rr-accent) 45%, transparent), 0 6px 12px -6px rgba(150,60,95,.5);
+  transform:scale(0); transition:transform .6s cubic-bezier(.3,1.8,.5,1) calc(.2s + var(--n, 0) * .08s); }
+.rr-sched li.is-in .rr-sched-ic{ transform:scale(1); }
+.rr-sched-ic img{ width:78%; height:auto; max-width:none; display:block; filter:drop-shadow(0 1px 3px rgba(0,0,0,.4)); transform-origin:50% 50%; }
+.rr-sched li.is-in .rr-sched-ic img{ animation:rr-flower-spin 7s ease-in-out infinite; animation-delay:calc(1s + var(--n, 0) * .4s); }
+@keyframes rr-sched-bloom{ 0%,100%{ transform:rotate(0deg) scale(1); } 50%{ transform:rotate(36deg) scale(1.08); } }
+/* the thin line joining the badges: from the first badge's middle down to the last one's */
+.rr-sched li::before{ content:""; position:absolute; left:calc(4px + 17px); top:0; bottom:-1px; width:1.5px; margin-left:-.75px;
+  background:linear-gradient(var(--rr-accent), var(--rr-gold)); opacity:.4; }
+.rr-sched li:first-child::before{ top:50%; }
+.rr-sched li:last-child::before{ bottom:50%; }
+.rr-sched li:only-child::before{ display:none; }
+/* time and detail: the same font and size (the time only bolder and rose), so the rows read as one even line */
+.rr-sched b, .rr-sched span{ font-family:"Kantumruy Pro",sans-serif; font-size:1.05rem; line-height:1.6; }
+.rr-sched b{ font-weight:600; color:var(--rr-accent); text-align:left; white-space:nowrap; }
+/* every row shares one set of columns (subgrid): the time column is exactly as wide as the longest time, so all times
+   start right after the badges and all details start on one line, using the full width of the page */
+@supports (grid-template-columns:subgrid){
+  .rr-sched{ display:grid; grid-template-columns:34px max-content minmax(0, 1fr); column-gap:16px; }
+  .rr .rr-sched li{ grid-column:1 / -1; grid-template-columns:subgrid; column-gap:16px; }
+}
+.rr-sched-img{ display:block; width:100%; padding:0; border:0; background:none; border-radius:16px; overflow:hidden; cursor:zoom-in; }
+
+.rr-gal{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+/* gallery photos sit on a thin white glass mat; a line of round dots (pink → gold, drawn as SVG by the JS so the dots
+   stay round on any size) runs through the mat and slowly marches round the photo */
+.rr-gal{ gap:14px; }
+.rr-gal button{ position:relative; aspect-ratio:4/5; padding:7px; border:0; border-radius:18px; cursor:zoom-in;
+  background:rgba(255,255,255,.72); box-shadow:0 14px 26px -18px rgba(150,60,95,.55); }
+.rr-gal button.wide{ grid-column:span 2; aspect-ratio:16/11; border-radius:25px; }
+.rr-gal img{ width:100%; height:100%; object-fit:cover; border-radius:12px; transition:transform .8s ease; }
+.rr-gal button.wide img{ border-radius:19px; }
+.rr-gal button:hover img{ transform:scale(1.03); }
+.rr-dots{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
+.rr-dots path{ fill:none; stroke-width:2.4; stroke-linecap:round; stroke-dasharray:0 7; }   /* dots stay still; the colours flow (SVG <animate> on the gradient) */
+
+.rr-venue{ margin:0; font-family:var(--rr-serif); font-size:1.4rem; font-weight:600; }
+.rr-map{ width:100%; aspect-ratio:16/10; margin-top:14px; border:0; border-radius:14px; }
+
+.rr-swatches{ display:flex; flex-wrap:wrap; justify-content:center; gap:16px; margin:16px 0 8px; padding:0; list-style:none; }
+.rr-swatches li{ font-size:.85rem; }
+.rr-swatches i{ display:block; width:52px; height:52px; margin:0 auto 6px; border-radius:50% 50% 50% 8px; background:var(--c);
+  box-shadow:0 0 0 3px #fff, 0 6px 14px -4px rgba(0,0,0,.3); transform:rotate(-45deg); }
+.rr-notes{ display:grid; gap:10px; margin-top:12px; }
+.rr-notes p{ margin:0; padding:12px 16px; border-radius:14px; background:rgba(20,4,6,.55); border:1px solid rgba(214,185,140,.35); color:var(--rr-ink); }
+.rr-notes small{ display:block; color:var(--rr-soft); }
+
+.rr-opts{ display:grid; gap:14px; margin-top:16px; padding:0 5px; }
+.rr-opts button{ padding:12px; border:0; border-radius:14px; background:linear-gradient(180deg, #fff, #fff6f8); color:var(--rr-ink); cursor:pointer;
+  box-shadow:0 0 0 1px var(--rr-gold), 0 0 0 3.5px #fff, 0 0 0 4.5px color-mix(in srgb, var(--rr-gold) 60%, transparent);
+  transition:background .3s, color .3s, transform .3s cubic-bezier(.34,1.6,.5,1); }
+.rr-opts button:active{ transform:scale(.97); }
+.rr-opts [aria-checked="true"]{ color:#fff; text-shadow:0 1px 2px rgba(110,20,60,.35);
+  background:linear-gradient(135deg, color-mix(in srgb, var(--rr-accent) 55%, #ffd3e2), var(--rr-accent) 55%, color-mix(in srgb, var(--rr-accent) 78%, #5a1530)); }
+.rr-form{ display:none; } .rr-form.show{ display:block; }
+.rr-form textarea{ width:100%; margin-top:10px; padding:10px 12px; border-radius:12px; border:1px solid rgba(208,102,140,.35); background:#fff; font:inherit; resize:vertical; }
+
+.rr-qr{ width:220px; margin:14px auto; border-radius:12px; box-shadow:0 0 0 6px #fff, 0 14px 30px -16px rgba(0,0,0,.4); }
+.rr-pre{ white-space:pre-line; }
+.rr-row{ display:flex; flex-wrap:wrap; gap:0 10px; justify-content:center; }
+
+.rr-contacts{ display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; }
+.rr-contacts a{ display:grid; padding:14px; border-radius:16px; background:rgba(255,255,255,.85); color:inherit; text-decoration:none; box-shadow:0 12px 26px -22px rgba(120,60,80,.6); }
+.rr-contacts small{ color:var(--rr-soft); }
+.rr-contacts span{ color:var(--rr-accent); }
+.rr-letter p{ margin:0; white-space:pre-line; }
+
+@media (prefers-reduced-motion: reduce){
+  .rr-smoke i{ animation:none !important; }
+  .rr-cover-body > *, .rr-open::after, .rr-open svg, .rr-btn::before, .rr-cal .on::before, .rr-nf-art, .rr.rr-landed .rr-first .rr-hero-body > *, .rr-kh-title, .rr-kh-title::after, .rr-rings, .rr-rings::after, .rr-oval-fl img, .rr-note-fl, .rr-arch-fl, .rr-story .rr-dot img, .rr-story .rr-dot::before{ animation:none !important; }
+  .rr-story .rr-dot img{ transform:none; transition:none; }
+  .rr-sched-ic{ transform:none; transition:none; } .rr-sched-ic img{ animation:none !important; }
+  .rr.js .rr-first .rr-hero-body > *{ opacity:1 !important; }
+  .rr.rr-bud .rr-petal{ opacity:1; }
+  .rr-cover-top, .rr-cover-bottom{ transition:none; }
+}
+
+/* ═════════════════ DESKTOP — wide, landscape screens (computers) ═════════════════
+   Same query as khmer-traditional-wedding. Everything for the landscape layout lives in this block, so the phone layout
+   above is never touched. The garlands keep their own proportions (--rr-cw on the cover, --rr-gw on the page), the
+   bouquet's flat-cut ends fade out (mask) because it no longer reaches a screen edge, and the content spreads into
+   two-column panels: cover = name frame | title + guest + open; first section = invitation | couple + date. */
+@media (min-width:900px) and (min-aspect-ratio:5/4){
+  .rr{ --rr-cw:min(54vw, 88svh); --rr-gw:clamp(480px, 40vw, 680px); --rr-panel:min(100% - 48px, 1180px);
+    --rr-fade:linear-gradient(90deg, transparent 0, #000 13%, #000 87%, transparent 100%); }
+
+  /* ── cover: one wide stage, garlands centred top + bottom, two columns between them ── */
+  .rr .rr-frame{ width:100%; background:transparent; box-shadow:none; }
+  .rr-smoke--frame{ display:block; }
+  .rr-smoke--frame i, .rr-hero > .rr-smoke--panel i{ background-image:var(--rr-smoke-wide); }
+  .rr-frame > .rr-swing--top{ align-self:center; width:var(--rr-cw); margin:calc(var(--rr-cw) * -.06) 0 0; }
+  .rr-cover-fade{ display:block; position:relative; z-index:3; flex:none; align-self:center; width:var(--rr-cw);
+    padding-top:calc(var(--rr-cw) * .08); margin:calc(var(--rr-cw) * -.08) 0 calc(var(--rr-cw) * -.07);
+    -webkit-mask:var(--rr-fade); mask:var(--rr-fade); }
+  .rr .rr-cover-fade > .rr-swing--bottom{ margin:0; }
+  .rr-cover::before{ background:radial-gradient(60% 50% at 50% 50%, rgba(255,255,255,.85), transparent 75%); }
+
+  .rr .rr-cover-body{ display:grid; grid-template-columns:auto minmax(0, 470px); grid-template-rows:1fr auto auto auto auto 1fr;
+    column-gap:clamp(40px, 6vw, 110px); align-items:center; justify-content:center; padding:0 5vw; }
+  .rr .rr-cover-body > *{ grid-column:2; justify-self:center; margin:0; }
+  .rr .rr-cover-body > .rr-nf{ grid-column:1; grid-row:1 / -1; width:min(30vw, 32svh); }
+  .rr .rr-cover-body > .rr-kh-title{ grid-row:2; width:min(32vw, 440px); }
+  .rr .rr-cover-body > .rr-eyebrow{ grid-row:3; margin-top:6px; font-size:1.15rem; }
+  .rr .rr-cover-body > .rr-guest{ grid-row:4; margin-top:clamp(18px, 4svh, 40px); padding:10px 40px; }
+  .rr .rr-cover-body > .rr-open{ grid-row:5; margin-top:clamp(22px, 4.5svh, 44px); }
+  .rr-cover-body .rr-guest small{ font-size:.9rem; }
+  .rr-cover-body .rr-guest b{ font-size:1.6rem; }
+
+  /* watercolour blooms swaying on the left and right edges of the cover */
+  .rr-dk-side{ display:block; position:absolute; z-index:2; top:50%; width:clamp(170px, 17vw, 280px); aspect-ratio:.8;
+    pointer-events:none; animation:rr-fl-sway 8s ease-in-out infinite; transition:opacity .6s ease, translate 1.1s cubic-bezier(.6,0,.3,1); }
+  .rr-dk-side img{ position:absolute; filter:drop-shadow(0 10px 14px rgba(150,50,90,.22)); }
+  .rr-dk-side .f1{ width:78%; top:22%; } .rr-dk-side .f2{ width:52%; top:0; } .rr-dk-side .f3{ width:46%; top:62%; }
+  .rr-dk-side.l{ left:-4%; margin-top:-12%; transform-origin:0 50%; }
+  .rr-dk-side.l .f1{ left:-18%; } .rr-dk-side.l .f2{ left:30%; } .rr-dk-side.l .f3{ left:22%; }
+  .rr-dk-side.r{ right:-4%; margin-top:-8%; transform-origin:100% 50%; animation-name:rr-fl-sway-r; animation-delay:-4s; }
+  .rr-dk-side.r img{ transform:scaleX(-1); }
+  .rr-dk-side.r .f1{ right:-18%; } .rr-dk-side.r .f2{ right:30%; } .rr-dk-side.r .f3{ right:22%; }
+  .rr-cover.is-opening .rr-dk-side{ opacity:0; }
+  .rr-cover.is-opening .rr-dk-side.l{ translate:-60% 0; }
+  .rr-cover.is-opening .rr-dk-side.r{ translate:60% 0; }
+
+  /* ── full-width flower bands along the top + bottom edge (random flower-1…3, built in the JS) ──
+     a zero-height strip on each edge; the flowers hang past it. Pinned on the page (under the garlands, z 24 < 25),
+     inside the frame on the cover (under its garlands). They grow in from the edge, outward from the middle (--d),
+     then sway (--sw, --sd, --sa); a tap wiggles one. The entrance uses `translate`, the sway `transform`. */
+  .rr-band{ display:block; position:fixed; left:0; right:0; height:0; z-index:24; pointer-events:none; }
+  .rr-band--top{ top:0; }
+  .rr-band--bottom{ bottom:0; }
+  .rr:not(.is-open) > .rr-band{ visibility:hidden; }
+  .rr-frame > .rr-band{ position:absolute; z-index:2; transition:translate 1.25s cubic-bezier(.6,0,.3,1); }
+  .rr-cover.is-opening .rr-band--top{ translate:0 -320px; }
+  .rr-cover.is-opening .rr-band--bottom{ translate:0 320px; }
+  .rr-band-fl{ position:absolute; display:block; pointer-events:auto; cursor:pointer;
+    transform-origin:50% 0; animation:rr-band-in 1.1s cubic-bezier(.25,1.4,.5,1) both var(--d, 0s), rr-band-sway var(--sw, 7s) ease-in-out infinite var(--sd, 0s); }
+  .rr-band--bottom .rr-band-fl{ transform-origin:50% 100%; }
+  .rr-band-fl.is-back{ z-index:0; }
+  .rr-band-fl:not(.is-back){ z-index:1; }
+  .rr-band-fl img{ display:block; width:100%; max-width:none; filter:drop-shadow(0 8px 12px rgba(150,50,90,.22)); }
+  .rr-band-fl.is-tap img{ animation:rr-band-tap .8s cubic-bezier(.3,1.6,.5,1); }
+  /* the page bands wait for the page to be revealed (the flower wall parting), then grow in */
+  .rr.js:not(.rr-landed) > .rr-band .rr-band-fl{ animation:none; opacity:0; }
+  @keyframes rr-band-in{ from{ opacity:0; translate:0 -55%; } }
+  .rr-band--bottom .rr-band-fl{ animation-name:rr-band-in-up, rr-band-sway; }
+  @keyframes rr-band-in-up{ from{ opacity:0; translate:0 55%; } }
+  @keyframes rr-band-sway{ 0%,100%{ transform:rotate(calc(var(--sa, 2deg) * -1)); } 50%{ transform:rotate(var(--sa, 2deg)); } }
+  @keyframes rr-band-tap{ 0%{ transform:none; } 25%{ transform:rotate(-7deg) scale(1.05); } 55%{ transform:rotate(5deg); } 80%{ transform:rotate(-2deg); } 100%{ transform:none; } }
+
+  /* ── pinned garlands on the page: a smaller head garland + bouquet (ends faded), so the wide page reads freely ── */
+  .rr-sticky{ width:var(--rr-gw); }
+  .rr-sticky-bottom{ padding-top:calc(var(--rr-gw) * .08); -webkit-mask:var(--rr-fade); mask:var(--rr-fade); }
+  .rr-page{ padding-bottom:calc(var(--rr-gw) * .26); }
+
+  /* ── first section: a wide paper panel; invitation text on the left, rings + couple + date on the right ── */
+  .rr-hero{ width:var(--rr-panel); padding:calc(var(--rr-gw) * .24) 0 calc(var(--rr-gw) * .26); }
+  .rr-hero.rr-first{ padding-top:calc(var(--rr-gw) * .22); padding-bottom:calc(var(--rr-gw) * .27); }
+  .rr .rr-invite{ display:grid; width:min(100%, 1060px); padding:0 48px; column-gap:clamp(32px, 4vw, 64px); row-gap:6px;
+    grid-template-columns:minmax(0, 1fr) 1px minmax(0, 1fr); align-content:center; align-items:center;
+    grid-template-areas:
+      "title title title"
+      "parents line rings"
+      "h line couple"
+      "guest line couple"
+      "reception line when"; }
+  .rr-invite::before{ content:""; grid-area:2 / 2 / 6 / 3; align-self:stretch; margin:10px 0;
+    background:linear-gradient(transparent, color-mix(in srgb, var(--rr-accent) 45%, transparent) 20% 80%, transparent); }
+  .rr.js:not(.rr-landed) .rr-invite::before{ opacity:0; }
+  .rr.rr-landed .rr-invite::before{ animation:rr-rise 1s ease both .3s; }
+  .rr .rr-invite > *{ margin:0; justify-self:center; }
+  .rr .rr-invite > .rr-kh-title{ grid-area:title; width:min(38vw, 500px); margin:0 0 clamp(14px, 3svh, 34px); }
+  .rr .rr-invite > .rr-parents{ grid-area:parents; width:100%; align-self:end; font-size:1.12rem; }
+  .rr .rr-invite > .rr-h{ grid-area:h; margin:14px 0 2px; }
+  .rr .rr-invite > .rr-guest-name{ grid-area:guest; font-size:2.1rem; }
+  .rr .rr-invite > .rr-reception{ grid-area:reception; align-self:start; max-width:440px; }
+  .rr .rr-invite > .rr-rings{ grid-area:rings; width:150px; align-self:end; margin-bottom:6px; }
+  .rr .rr-invite > .rr-invite-couple{ grid-area:couple; font-size:clamp(2.8rem, 4vw, 3.6rem); }
+  .rr .rr-invite > .rr-when{ grid-area:when; width:100%; max-width:420px; align-self:start; margin:0; padding-top:14px; }
+  .rr .rr-invite .rr-when p:first-child{ font-size:1.35rem; }
+  .rr .rr-invite .rr-when p.rr-soft{ font-size:1.1rem; }
+  .rr .rr-invite .rr-when p.rr-accent{ font-size:1.25rem; }
+
+  /* ── sections: wider, laid out across ── */
+  .rr-sec{ width:min(100%, 1100px); padding:44px 40px; }
+  .rr-h{ font-size:1.3rem; margin-bottom:28px; }
+  .rr-h .en{ font-size:3.2rem; }
+  .rr .rr-couple{ grid-template-columns:1fr 1fr; gap:clamp(40px, 6vw, 90px); max-width:760px; margin:0 auto; }
+  .rr-couple b{ font-size:1.6rem; }
+  .rr-note{ max-width:820px; margin:18px auto; padding:34px 48px 30px; font-size:1.36rem; }
+  .rr-note > p.ik-kh{ font-size:1.14rem; }
+  .rr-glass > .rr-note-fl{ width:130px; }
+  .rr-note-fl.tl{ left:-50px; top:-52px; } .rr-note-fl.br{ right:-46px; bottom:-44px; }
+
+  /* save the date: calendar | countdown */
+  .rr-card:has(> .rr-cal){ max-width:880px; margin:0 auto; padding:36px 44px; }
+  .rr-card:has(> .rr-count){ display:grid; grid-template-columns:1fr 1fr; column-gap:48px; align-items:center; }
+  .rr-card:has(> .rr-count) > .rr-cal-title{ grid-column:1; }
+  .rr-card:has(> .rr-count) > .rr-cal{ grid-column:1; width:100%; }
+  .rr-card:has(> .rr-count) > .rr-count{ grid-column:2; grid-row:1 / 3; grid-template-columns:1fr 1fr; gap:14px; margin:0; }
+  .rr-count div{ padding:18px 6px; }
+  .rr-count b{ font-size:2.6rem; }
+  .rr-count span{ font-size:.92rem; }
+
+  /* story: a timeline down the middle, chapters alternating left / right */
+  .rr .rr-story{ max-width:980px; margin:0 auto; padding:0; }
+  .rr .rr-story::before{ left:50%; margin-left:-.75px; }
+  .rr .rr-story li{ width:calc(50% - 44px); margin-bottom:18px; }
+  .rr .rr-story li:nth-child(odd){ margin-right:auto; text-align:right; }
+  .rr .rr-story li:nth-child(even){ margin-left:auto; }
+  .rr .rr-story li:nth-child(odd) .rr-dot{ left:auto; right:-56px; }
+  .rr .rr-story li:nth-child(even) .rr-dot{ left:-56px; }
+
+  .rr-sched{ max-width:620px; margin:0 auto; }
+  .rr-sched li{ grid-template-columns:34px 130px 1fr; gap:20px; padding:14px 8px; }
+  .rr-sched b, .rr-sched span{ font-size:1.15rem; }
+  .rr .rr-sched li{ column-gap:24px; }
+  .rr-sched li::before{ left:calc(8px + 17px); }
+  .rr-sched-img{ max-width:880px; margin:0 auto; }
+
+  /* gallery: four across; every fifth photo a wide one over two columns */
+  .rr .rr-gal{ grid-template-columns:repeat(4, minmax(0, 1fr)); grid-auto-rows:clamp(220px, 21vw, 300px); grid-auto-flow:dense; gap:18px; }
+  .rr .rr-gal button, .rr .rr-gal button.wide{ aspect-ratio:auto; }
+
+  /* venue: name + address + button | map */
+  .rr-card:has(> .rr-venue, > .rr-map){ max-width:960px; margin:0 auto; }
+  .rr-card:has(> .rr-map){ display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1.35fr); column-gap:36px; align-content:center; padding:30px; }
+  .rr-card:has(> .rr-map) > *{ grid-column:1; }
+  .rr-card:has(> .rr-map) > .rr-map{ grid-column:2; grid-row:1 / span 6; margin:0; height:100%; min-height:300px; aspect-ratio:auto; }
+  .rr-card:has(> .rr-map) > .rr-venue{ align-self:end; }
+  .rr-card:has(> .rr-map) > .rr-btn{ justify-self:center; align-self:start; }
+
+  /* guest notes: dress code card | the notes */
+  .rr-sec--guests:has(> .rr-card){ display:grid; grid-template-columns:minmax(0, 1.4fr) minmax(0, 1fr); gap:0 24px; align-items:start; }
+  .rr-sec--guests > .rr-h{ grid-column:1 / -1; }
+  .rr-sec--guests:has(> .rr-card) > .rr-notes{ margin-top:0; }
+  .rr-sec--guests:not(:has(> .rr-card)) > .rr-notes{ max-width:640px; margin:0 auto; }
+  .rr-notes p{ padding:16px 20px; }
+
+  /* RSVP card keeps a card width, so its hanging crown keeps its size (padding % would follow the wide section) */
+  .rr-crowned{ max-width:620px; margin:0 auto; padding-top:36px; padding-left:40px; padding-right:40px; }
+  .rr-opts{ grid-template-columns:1fr 1fr; }
+
+  /* gift: QR | message + account + buttons */
+  .rr-card:has(> .rr-qr){ display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:40px; align-items:center; align-content:center;
+    max-width:820px; margin:0 auto; padding:34px 40px; }
+  .rr-card:has(> .rr-qr) > *{ grid-column:2; margin:0; }
+  .rr-card:has(> .rr-qr) > .rr-qr{ grid-column:1; grid-row:1 / span 4; margin:6px; width:240px; }
+  .rr-card:has(> .rr-qr) > .rr-row{ margin-top:4px; }
+
+  .rr .rr-contacts{ max-width:920px; margin:0 auto; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:16px; }
+  .rr-contacts a{ padding:18px; }
+  .rr-letter{ max-width:820px; margin:0 auto; padding:36px 48px; }
+
+  /* finale: photo | closing line + button, in a wide panel */
+  .rr-hero.rr-finale{ padding:56px 0 60px; }
+  .rr-finale .rr-hero-body:has(> .rr-finale-frame){ display:grid; grid-template-columns:auto auto; justify-content:center; align-items:center;
+    column-gap:clamp(60px, 7vw, 110px); }
+  .rr-finale .rr-hero-body > .rr-finale-frame{ grid-row:1 / span 2; width:clamp(240px, 22vw, 320px); }
+  .rr-finale .rr-hero-body:has(> .rr-finale-frame) > .rr-closing{ align-self:end; margin:0; }
+  .rr-finale .rr-hero-body:has(> .rr-finale-frame) > .rr-btn{ align-self:start; justify-self:center; }
+  .rr-closing{ font-size:clamp(3rem, 4.4vw, 4rem); }
+  .rr-closing.ik-kh{ font-size:2rem; }
+}
+@media (min-width:900px) and (min-aspect-ratio:5/4) and (prefers-reduced-motion: reduce){
+  .rr-dk-side, .rr.rr-landed .rr-invite::before, .rr-band-fl, .rr-band-fl img{ animation:none !important; transition:none; }
+  .rr.js:not(.rr-landed) > .rr-band .rr-band-fl{ opacity:1; }
+  .rr.js .rr-invite::before{ opacity:1 !important; }
+}
+
+/* ───────── dark burgundy + gold theme: cards become dark glass so the light text stays readable ───────── */
+.rr-card{ background:rgba(58,11,16,.72); box-shadow:inset 0 0 0 1px rgba(226,189,107,.35); }
+.rr-glass, .rr-glass.rr-note{ background:linear-gradient(150deg, rgba(90,18,26,.7), rgba(58,11,16,.55) 55%, rgba(70,14,20,.65)); }
+.rr-glass .rr-count div, .rr-count div{ background:rgba(255,255,255,.07); box-shadow:inset 0 0 0 1px rgba(226,189,107,.4); }
+.rr-opts button{ background:rgba(255,255,255,.08); color:var(--rr-ink); }
+.rr-cover::before{ background:radial-gradient(70% 42% at 50% 50%, rgba(120,25,35,.45), transparent 75%); }
+.rr-kh-title img{ filter:brightness(0) invert(1) sepia(1) saturate(2.6) hue-rotate(-8deg) brightness(.95) drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
+
+/* ───────── cover: the guest name sits on the red + gold plate (img-frame/rosered-frame.webp) ───────── */
+.rr .rr-guest, .rr-cover-body .rr-guest, .rr .rr-cover-body > .rr-guest{
+  flex:none; width:min(74vw, 290px, 40svh); height:auto; min-height:0; aspect-ratio:1196/492; margin:6px auto 0; padding:0 17%; border:0; transform:translateY(-3.5svh); position:relative;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; overflow:visible;
+  background:url("/images/invitations/assets/img-frame/rosered-frame.webp") center/100% 100% no-repeat; }
+.rr .rr-guest small{ position:absolute; left:0; right:0; bottom:100%; margin-bottom:.15rem; color:#f0d28a; font-size:1.1rem; line-height:1.7; white-space:nowrap; }
+.rr .rr-guest b{ color:#fff3d6; font-size:clamp(1rem, 5.2vw, 1.3rem); line-height:1.7; max-width:100%; overflow-wrap:anywhere; text-shadow:0 1px 3px rgba(0,0,0,.45); }
+@media (min-width:900px){
+  .rr .rr-cover-body > .rr-guest{ width:min(30vw, 400px); }
+  .rr-cover-body .rr-guest small{ font-size:1.3rem; }
+  .rr-cover-body .rr-guest b{ font-size:1.5rem; }
+}
+
+/* ───────── cover names frame: round gold frame (img-frame/frame-roasred.webp); the opening is ~30–70% across and ~28–72% down ───────── */
+.rr-nf{ aspect-ratio:1200/1914; }
+.rr-nf-art{ filter:drop-shadow(0 10px 16px rgba(0,0,0,.35)); }
+.rr-nf-in{ top:32%; bottom:28%; left:29%; right:29%; gap:1.5cqw; }
+.rr-nf .rr-names{ font-size:11cqw; }
+.rr-nf .rr-date{ font-size:max(.72rem, 3.4cqw); padding-top:1cqw; }
+
+/* names block on the cover: no frame, just the names + date */
+.rr-nf, .rr-cover-body .rr-nf, .rr .rr-cover-body > .rr-nf{ width:min(86vw, 380px); aspect-ratio:auto; }
+.rr-nf-in{ position:static; display:flex; flex-direction:column; align-items:center; gap:2cqw; }
+.rr-nf .rr-names{ font-size:16cqw; }
+.rr-nf .rr-date{ font-size:max(.85rem, 4.2cqw); padding-top:2cqw; }
+
+/* ───────── first section: groom + bride in the gold oval frame (img-frame/wedding-frame.png, 793×1151) ───────── */
+.rr-fpair{ display:flex; justify-content:center; gap:4px; width:100%; margin:10px 0 auto; transform:translateY(0); }
+.rr-fframe{ position:relative; width:min(44%, 190px); aspect-ratio:793/1151; filter:drop-shadow(0 8px 12px rgba(0,0,0,.35)); }
+.rr-fframe-photo{ position:absolute; left:14.6%; top:23%; width:70.5%; height:64%; object-fit:cover; border-radius:50%; }
+.rr-fframe-art{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; user-select:none; }
+@media (min-width:900px){
+  .rr .rr-invite > .rr-fpair{ grid-area:rings; align-self:center; width:100%; margin:0 0 6px; transform:none; }
+  .rr-fframe{ width:min(46%, 200px); }
+}
+
+/* cover: no head garland / bottom bouquet (and no desktop flower bands) — just the title, names and «open» */
+.rr-cover .rr-cover-top, .rr-cover .rr-cover-fade, .rr-cover .rr-band{ display:none !important; }
+
+/* ───────── romdoul flower heading along the top of the screen (img-frame/romdoul.png), built by roasred-wedding.js ───────── */
+.rr-fall{ --rr-u:clamp(56px, 11vw, 128px); position:fixed; left:0; right:0; top:0; height:calc(var(--rr-u) * 1.2); z-index:30; overflow:visible;
+  pointer-events:none; transition:opacity .8s ease; }
+.rr-fall.on-cover{ z-index:85; }
+.rr-fall.is-off{ opacity:0; }
+.rr-fl{ position:absolute; top:calc(var(--rr-u) * var(--s) * var(--top)); width:calc(var(--rr-u) * var(--s)); aspect-ratio:240/216; margin-left:calc(var(--rr-u) * var(--s) * -.5);
+  animation:rr-bloom 1.6s cubic-bezier(.2,.9,.25,1) var(--d,0s) both; }
+.rr-fl img{ display:block; width:100%; height:auto; transform:rotate(var(--r0,0deg)); filter:drop-shadow(0 5px 7px rgba(40,0,6,.3));
+  animation:rr-sway var(--sd,9s) ease-in-out infinite alternate; }
+@keyframes rr-bloom{ from{ opacity:0; transform:translateY(-30%) scale(.1); } 55%{ opacity:1; transform:translateY(2%) scale(1.07); } to{ opacity:1; transform:none; } }
+@keyframes rr-sway{ from{ transform:rotate(calc(var(--r0,0deg) - var(--r1,6deg))) translateY(0); } to{ transform:rotate(calc(var(--r0,0deg) + var(--r1,6deg))) translateY(calc(var(--rr-u) * var(--sy,.02))); } }
+@media (prefers-reduced-motion:reduce){ .rr-fl, .rr-fl img{ animation:none; } }
+
+/* ───────── romdoul flowers popping up along the left / right / bottom margins (roasred-wedding.js) ───────── */
+.rr-pop{ position:fixed; inset:0; z-index:29; overflow:hidden; pointer-events:none; contain:strict; transition:opacity .7s ease; }
+.rr-pop.on-cover{ z-index:84; }
+.rr-pop.is-off{ opacity:0; }
+.rr-pp{ position:absolute; aspect-ratio:240/216; margin:-5% 0 0 -5%; will-change:transform, opacity;
+  animation:rr-pop var(--life,9s) cubic-bezier(.3,.6,.3,1) forwards; }
+.rr-pp img{ display:block; width:100%; height:auto; filter:drop-shadow(0 6px 8px rgba(40,0,6,.3)); }
+@keyframes rr-pop{
+  0%{ transform:translate3d(0,6px,0) scale(.05) rotate(calc(var(--r0,0deg) - 70deg)); opacity:0; }
+  10%{ opacity:1; }
+  18%{ transform:translate3d(calc(var(--dx,0px) * .15),calc(var(--dy,0px) * .15),0) scale(1.14) rotate(calc(var(--r0,0deg) + 6deg)); }
+  28%{ transform:translate3d(calc(var(--dx,0px) * .25),calc(var(--dy,0px) * .25),0) scale(.97) rotate(var(--r0,0deg)); }
+  36%{ transform:translate3d(calc(var(--dx,0px) * .32),calc(var(--dy,0px) * .32),0) scale(1) rotate(var(--r0,0deg)); opacity:1; }
+  76%{ transform:translate3d(calc(var(--dx,0px) * .85),calc(var(--dy,0px) * .85),0) scale(1) rotate(calc(var(--r0,0deg) + var(--r1,0deg) * .85)); opacity:1; }
+  100%{ transform:translate3d(var(--dx,0px),var(--dy,0px),0) scale(.3) rotate(calc(var(--r0,0deg) + var(--r1,0deg))); opacity:0; }
+}
+@media (prefers-reduced-motion:reduce){ .rr-pop{ display:none; } }
+
+/* cover (phones): the couple's names sit a little higher, more room between them and the guest plate */
+@media (max-width:899px){ .rr-cover-body > .rr-nf{ transform:translateY(-8svh); } }
+
+/* footer frame: the same flower row hung from the bottom edge (corners + a centred cluster) */
+.rr-fall-b{ top:auto; bottom:0; }
+.rr-fall-b .rr-fl{ top:auto; bottom:calc(var(--rr-u) * var(--s) * var(--top)); }
+.rr-fall-b .rr-fl img{ filter:drop-shadow(0 -4px 7px rgba(40,0,6,.3)); }
+.rr-fall-b .rr-fl{ animation-name:rr-bloom-b; }   /* grows up from the bottom edge */
+@keyframes rr-bloom-b{ from{ opacity:0; transform:translateY(30%) scale(.1); } 55%{ opacity:1; transform:translateY(-2%) scale(1.07); } to{ opacity:1; transform:none; } }
+
+/* ───────── random corner clusters of romdoul flowers (big, medium, small, tiny) around the ovals / note card / arch ───────── */
+.rr .rr-cl{ position:relative; display:block; width:100%; aspect-ratio:1; }
+.rr .rr-cl > img.fl{ position:absolute; max-width:none; height:auto; translate:-50% -50%; scale:none; filter:drop-shadow(0 4px 6px rgba(40,0,6,.4)); }
+.rr .rr-oval-fl .rr-cl{ position:absolute; left:50%; bottom:-8%; width:62%; translate:-50% 0; }
+.rr .rr-note-fl{ width:130px; }
+.rr .rr-glass > .rr-note-fl{ width:150px; }
+@media (min-width:900px){ .rr .rr-glass > .rr-note-fl{ width:210px; } }
+.rr .rr-arch-fl{ width:44%; }
+
+/* ───────── our story: dark-red glass cards with a thin gold edge, like the guest plate and the note card ───────── */
+.rr .rr-story::before{ background:linear-gradient(#e3c070, #8c6a2b); opacity:.7; }
+.rr .rr-story li{
+  background:
+    radial-gradient(120% 90% at 15% 0%, rgba(255,214,150,.14), transparent 55%),
+    linear-gradient(145deg, rgba(110,16,30,.82), rgba(52,6,12,.9));
+  border:1px solid rgba(227,192,112,.55);
+  box-shadow:inset 0 1px 0 rgba(255,225,160,.25), 0 0 0 3px rgba(42,5,9,.55), 0 0 0 4px rgba(201,154,74,.35), 0 14px 26px -16px rgba(0,0,0,.8);
+  -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); }
+.rr .rr-story b{ color:#f6d98f; text-shadow:0 1px 3px rgba(0,0,0,.5); }
+.rr .rr-story small{ color:#e3c9cc; opacity:.85; }
+.rr .rr-story p{ color:#fff3e6; line-height:1.8; }
+
+.rr .rr-story .rr-dot::before{ background:rgba(241,199,91,.3); }
+
+/* ───────── cute dragonflies buzzing across the screen (roasred-wedding.js) ───────── */
+.rr-dfs{ position:fixed; inset:0; z-index:40; pointer-events:none; overflow:hidden; }
+.rr-df{ position:absolute; left:0; top:0; will-change:transform, opacity; }
+.rr-df-in{ width:100%; height:100%; filter:drop-shadow(0 4px 4px rgba(30,0,5,.3)); }
+.rr-df-w{ transform-box:view-box; animation:rr-wing-l .16s ease-in-out infinite alternate; }
+.rr-df-w.l1, .rr-df-w.l2{ transform-origin:29px 29px; }
+.rr-df-w.r1, .rr-df-w.r2{ transform-origin:31px 29px; animation-name:rr-wing-r; }
+.rr-df-w.l2, .rr-df-w.r2{ animation-delay:-.08s; }
+@keyframes rr-wing-l{ from{ transform:rotate(-11deg); } to{ transform:rotate(9deg); } }
+@keyframes rr-wing-r{ from{ transform:rotate(11deg); } to{ transform:rotate(-9deg); } }
+@media (prefers-reduced-motion:reduce){ .rr-df-w{ animation:none; } }
+
+/* ───────── story timeline: gold ribbons joining one frame to the next (roasred-wedding.js) ───────── */
+.rr .rr-story::before{ display:none; }
+.rr .rr-story{ isolation:isolate; }
+.rr .rr-story li{ margin-bottom:56px; }
+.rr .rr-story li:last-of-type{ margin-bottom:0; }
+.rr .rr-story-path{ position:absolute; left:0; top:0; overflow:visible; pointer-events:none; z-index:-1; }
+.rr .rr-sp-glow{ fill:none; stroke:rgba(241,199,91,.16); stroke-width:6; stroke-linecap:round; }
+.rr .rr-sp-line{ fill:none; stroke:url(#rr-sp-g); stroke-width:1.4; stroke-linecap:round; transition:stroke-dashoffset 1.2s cubic-bezier(.4,.1,.3,1); }
+.rr .rr-sp-spark{ fill:none; stroke:#fff6d8; stroke-width:2.6; stroke-linecap:round; filter:drop-shadow(0 0 4px #ffe9a8) drop-shadow(0 0 9px rgba(255,214,120,.9)); }
+.rr .rr-sp-halo{ fill:rgba(246,217,143,.14); stroke:rgba(246,217,143,.45); stroke-width:.8; }
+.rr .rr-sp-dia{ fill:#f6d98f; stroke:#8c6a2b; stroke-width:.7; }
+@media (prefers-reduced-motion:reduce){ .rr .rr-sp-line{ transition:none; } }
+
+/* ───────── RSVP: choices + note field follow the burgundy / gold theme ───────── */
+.rr-opts button{ background:rgba(20,4,6,.55); color:var(--rr-ink);
+  box-shadow:0 0 0 1px rgba(226,189,107,.7), 0 0 0 3.5px rgba(58,11,16,.9), 0 0 0 4.5px rgba(226,189,107,.35); }
+.rr-opts [aria-checked="true"]{ color:#3a0b10; font-weight:700; text-shadow:none;
+  background:linear-gradient(135deg, #f1d79a, #d9b062 55%, #b98a3e); }
+.rr-form textarea{ background:rgba(20,4,6,.55); color:var(--rr-ink); border:1px solid rgba(226,189,107,.55); }
+.rr-form textarea::placeholder{ color:var(--rr-soft); opacity:.8; }
+.rr-form textarea:focus{ outline:none; border-color:#e2bd6b; box-shadow:0 0 0 3px rgba(226,189,107,.25); }
+
+/* ───────── buttons + contact cards: burgundy / gold ───────── */
+.rr-btn{ color:#3a0b10 !important; text-shadow:none;
+  background:radial-gradient(120% 90% at 20% 0%, rgba(255,255,255,.4), transparent 55%), linear-gradient(135deg, #f1d79a, #d9b062 55%, #b98a3e);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5), inset 0 -10px 18px -10px rgba(90,40,10,.4),
+    0 0 0 1.5px rgba(58,11,16,.9), 0 0 0 3px #e2bd6b, 0 0 0 4.5px rgba(58,11,16,.85), 0 16px 28px -14px rgba(0,0,0,.7); }
+.rr-btn svg{ filter:none; }
+.rr-btn.ghost{ background:rgba(20,4,6,.55); color:#e2bd6b !important;
+  box-shadow:0 0 0 1.5px rgba(226,189,107,.8), 0 0 0 4px rgba(58,11,16,.9), 0 0 0 5px rgba(226,189,107,.35); }
+.rr-contacts a{ background:rgba(20,4,6,.55); border:1px solid rgba(226,189,107,.4); box-shadow:0 12px 26px -22px rgba(0,0,0,.8); }
+.rr-contacts b{ color:var(--rr-ink); }
+.rr-contacts span{ color:#e2bd6b; }
+
+/* parents above each framed photo, the groom / bride name beneath it */
+.rr-fcol{ display:flex; flex-direction:column; align-items:center; width:min(46%, 200px); }
+.rr-fcol .rr-fframe{ width:100%; }
+.rr-fparents{ text-align:center; font-size:clamp(.92rem, 3.8vw, 1.05rem); line-height:1.8; margin-bottom:6px; }
+.rr-fparents small{ display:block; color:var(--rr-accent); font-size:.88em; }
+.rr-fparents p{ margin:0; }
+.rr-fname{ margin-top:2px; text-align:center; color:#e2bd6b; font-size:1.2rem; line-height:1.6; }
