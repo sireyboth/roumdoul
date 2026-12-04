@@ -1,4 +1,4 @@
-/* Blossom Swing — resources/views/invitations/templates/wedding/roasred-wedding.blade.php (CSS: public/css/invitations/roasred-wedding.css)
+/* Blossom Swing — resources/views/invitations/templates/wedding/roumdoul-wedding.blade.php (CSS: public/css/invitations/roumdoul-wedding.css)
 
    Every [data-swing] garland is a little branch of nested .rr-bone pieces (one per flower cluster): the middle cluster
    is the root, each outer cluster hangs off its neighbour and turns round the joint they share. Angles are RELATIVE to
@@ -634,7 +634,7 @@
   function sync() {
     var coverUp = !!cover && !cover.classList.contains('is-gone');
     layer.classList.toggle('on-cover', coverUp);
-    layer.classList.toggle('is-off', !coverUp && window.scrollY > 60);
+    layer.classList.remove('is-off');   // the header and footer garlands stay on the whole way down
   }
   sync();
   window.addEventListener('scroll', sync, { passive: true });
@@ -656,7 +656,7 @@
   var live = 0, timer = null, last = [];
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
   var coverUp = function () { return !!cover && !cover.classList.contains('is-gone'); };
-  var shown = function () { return coverUp() || window.scrollY <= 60; };
+  var shown = function () { return true; };   // the popping flowers keep going while the guest scrolls
 
   function spot() {
     var x, y, n = 0;
@@ -710,26 +710,31 @@
   root.appendChild(layer);
 
   var rnd = function (a, b) { return a + Math.random() * (b - a); };
-  var COLORS = [['#7fd8c8', '#38a89a', '#e6fbf6'], ['#ffa7c0', '#e0608a', '#fff0f5'], ['#8ec9ff', '#4a8fe0', '#eaf5ff'], ['#c9a8ff', '#8a63d6', '#f4edff']];   // body, deep, wing tint
+  var COLORS = [['#3a8fe0', '#1d4f94', '#dff1ff'], ['#4cc08a', '#1f7a55', '#e6fbef'], ['#e4573d', '#8f2418', '#fff0ec'], ['#35c2c9', '#176c73', '#e4fcfd']];   // body, deep, wing tint
   var live = 0;
 
+  // a slim, realistic dragonfly seen from above: four veined see-through wings, a long segmented tail, big compound eyes (head points up)
   var svg = function (c) {
-    var wing = function (cls, cx, cy, rot) {
-      return '<g class="rr-df-w ' + cls + '"><ellipse cx="' + cx + '" cy="' + cy + '" rx="19" ry="6.2" transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')" fill="' + c[2] + '" fill-opacity=".62" stroke="' + c[0] + '" stroke-width="1"/>'
-        + '<ellipse cx="' + (cx + (cx < 30 ? -6 : 6)) + '" cy="' + (cy - 1) + '" rx="5" ry="1.6" transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')" fill="#fff" fill-opacity=".8"/></g>';
+    var fore = 'M38 27 C29 19 14 13 3 15 C2 20 14 28 38 30 Z', hind = 'M38 30 C29 28 14 28 5 34 C7 41 21 38 38 34 Z';
+    var wing = function (cls, d, veins, mirror) {
+      var g = '<g class="rr-df-w ' + cls + '"><path d="' + d + '" fill="' + c[2] + '" fill-opacity=".42" stroke="' + c[1] + '" stroke-opacity=".75" stroke-width=".6" stroke-linejoin="round"/>'
+        + '<path d="' + veins + '" fill="none" stroke="' + c[1] + '" stroke-opacity=".45" stroke-width=".35"/>'
+        + '<path d="M5 15.5 L9 16.6" stroke="#3a2a22" stroke-width="1.3" stroke-linecap="round" opacity=".7"/></g>';
+      return mirror ? '<g transform="translate(76 0) scale(-1 1)">' + g + '</g>' : g;
     };
+    var fv = 'M37 28 L8 16.5 M36 29 C26 26 16 23 10 20 M33 27 L22 20 M30 25 L18 18', hv = 'M37 32 L8 33 M36 31 C26 30 16 30 8 32 M32 33 L16 37 M30 31 L14 34';
     var seg = '';
-    for (var i = 0; i < 5; i++) seg += '<ellipse cx="30" cy="' + (41 + i * 6.2) + '" rx="' + (3.3 - i * .35).toFixed(2) + '" ry="3.6" fill="' + (i % 2 ? c[1] : c[0]) + '"/>';
-    return '<svg viewBox="0 0 60 72" width="100%" height="100%">'
-      + wing('l1', 12, 27, -9) + wing('r1', 48, 27, 9) + wing('l2', 14, 35, 10) + wing('r2', 46, 35, -10)
+    for (var i = 0; i < 9; i++) {
+      var y = 37 + i * 5.1, r = 2.5 - i * .17;
+      seg += '<ellipse cx="38" cy="' + y.toFixed(1) + '" rx="' + r.toFixed(2) + '" ry="3.1" fill="' + (i % 2 ? c[1] : c[0]) + '"/>';
+    }
+    return '<svg viewBox="0 0 76 88" width="100%" height="100%">'
+      + wing('f1', fore, fv) + wing('f2', fore, fv, true) + wing('h1', hind, hv) + wing('h2', hind, hv, true)
       + seg
-      + '<ellipse cx="30" cy="32" rx="5.2" ry="8" fill="' + c[0] + '"/><ellipse cx="30" cy="31" rx="2.4" ry="5" fill="#fff" fill-opacity=".35"/>'
-      + '<circle cx="30" cy="16" r="10.5" fill="' + c[0] + '"/>'
-      + '<circle cx="24.5" cy="14.5" r="4.6" fill="#fff"/><circle cx="35.5" cy="14.5" r="4.6" fill="#fff"/>'
-      + '<circle cx="24.9" cy="14.9" r="2.8" fill="#3a1d2e"/><circle cx="35.1" cy="14.9" r="2.8" fill="#3a1d2e"/>'
-      + '<circle cx="25.8" cy="13.6" r="1.1" fill="#fff"/><circle cx="36" cy="13.6" r="1.1" fill="#fff"/>'
-      + '<circle cx="19.5" cy="20" r="2.4" fill="#ff8fb0" fill-opacity=".65"/><circle cx="40.5" cy="20" r="2.4" fill="#ff8fb0" fill-opacity=".65"/>'
-      + '<path d="M27.2 21 Q30 23.6 32.8 21" stroke="#3a1d2e" stroke-width="1.1" fill="none" stroke-linecap="round"/>'
+      + '<ellipse cx="38" cy="29" rx="4.4" ry="7" fill="' + c[1] + '"/><ellipse cx="37" cy="27.5" rx="1.5" ry="4.2" fill="#fff" fill-opacity=".28"/>'
+      + '<circle cx="38" cy="19" r="4" fill="' + c[1] + '"/>'
+      + '<ellipse cx="33.8" cy="17.8" rx="4" ry="4.4" fill="' + c[0] + '"/><ellipse cx="42.2" cy="17.8" rx="4" ry="4.4" fill="' + c[0] + '"/>'
+      + '<ellipse cx="32.6" cy="16.2" rx="1.5" ry="1.9" fill="#fff" fill-opacity=".55"/><ellipse cx="41" cy="16.2" rx="1.5" ry="1.9" fill="#fff" fill-opacity=".55"/>'
       + '</svg>';
   };
 
@@ -737,17 +742,17 @@
     live++;
     var vw = window.innerWidth, vh = window.innerHeight;
     var ltr = Math.random() < .5, c = COLORS[Math.floor(Math.random() * COLORS.length)];
-    var size = rnd(46, 62);
+    var size = rnd(30, 40);
     var el = document.createElement('div');
     el.className = 'rr-df';
-    el.style.width = size + 'px'; el.style.height = (size * 1.2) + 'px';
+    el.style.width = size + 'px'; el.style.height = (size * 1.16) + 'px';
     var inner = document.createElement('div'); inner.className = 'rr-df-in'; inner.innerHTML = svg(c);
     el.appendChild(inner); layer.appendChild(el);
 
-    var dir = ltr ? 1 : -1, dur = rnd(9000, 13000), t0 = performance.now();
+    var dir = ltr ? 1 : -1, dur = rnd(12000, 16000), t0 = performance.now();
     var x0 = ltr ? -size - 20 : vw + 20, x1 = ltr ? vw + 20 : -size - 20;
     var y0 = rnd(vh * .15, vh * .75), drift = rnd(-vh * .25, vh * .25);
-    var amp = rnd(18, 42), waves = rnd(2, 3.5), ph = rnd(0, 6.28);
+    var amp = rnd(14, 30), waves = rnd(1.5, 2.5), ph = rnd(0, 6.28);
     var hoverAt = rnd(.3, .6), hoverLen = rnd(.06, .1);
     var px = null, py = null, head = ltr ? 0 : 180;
     function frame(now) {
@@ -755,10 +760,10 @@
       if (k >= 1) { el.remove(); live--; return; }
       // it slows almost to a stop around hoverAt (hovering, with a tiny jitter), then flutters on
       var d = k - hoverAt, flat = Math.exp(-d * d / (hoverLen * hoverLen));
-      var u = k - .85 * hoverLen * Math.tanh(d / hoverLen) + .004 * Math.sin(k * 900) * flat;
+      var u = k - .85 * hoverLen * Math.tanh(d / hoverLen);
       var x = x0 + (x1 - x0) * u;
-      var y = y0 + drift * k + Math.sin(k * waves * 6.28 + ph) * amp + Math.sin(now / 90) * 1.4 * flat;
-      if (px !== null && Math.abs(x - px) + Math.abs(y - py) > .05) { var tgt = Math.atan2(y - py, x - px) * 57.3; var dd = ((tgt - head + 540) % 360) - 180; head += dd * .12; }
+      var y = y0 + drift * k + Math.sin(k * waves * 6.28 + ph) * amp;
+      if (px !== null && Math.abs(x - px) + Math.abs(y - py) > .05) { var tgt = Math.atan2(y - py, x - px) * 57.3; var dd = ((tgt - head + 540) % 360) - 180; head += dd * .05; }
       px = x; py = y;
       el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,0)';
       inner.style.transform = 'rotate(' + (head + 90).toFixed(1) + 'deg)';
@@ -853,4 +858,47 @@
     var io = new IntersectionObserver(function (es) { if (es.some(function (e) { return e.isIntersecting; })) { build(); requestAnimationFrame(function () { requestAnimationFrame(show); }); io.disconnect(); } }, { threshold: 0 });
     io.observe(ul);
   } else show();
+})();
+
+/* ───────── click / tap anywhere: a burst of mixed hearts blooms out from the pointer ─────────
+   Little hearts in mixed colours + sizes fly outward from the click point, float up and fade. Soft pop sound (silent until
+   the guest's first tap, follows the mute button via the kit). Off with reduced motion. */
+(function () {
+  'use strict';
+  var root = document.querySelector('.rr');
+  if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var layer = document.createElement('div');
+  layer.className = 'rr-hearts';
+  layer.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(layer);
+  var COLORS = ['#ff5a7a', '#ff8fab', '#f6c453', '#e63946', '#ffd6e0', '#ff9a3c', '#d946a8', '#fff3d6'];
+  var PATH = 'M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.2 1.7-2 3.2-3.2 5.3-3.2 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z';
+  var rnd = function (a, b) { return a + Math.random() * (b - a); };
+  var live = 0, lastT = 0;
+
+  document.addEventListener('pointerdown', function (e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    var now = Date.now();
+    if (now - lastT < 90) return;
+    lastT = now;
+    var n = window.innerWidth < 700 ? 7 : 10;
+    if (live > 60) return;
+    for (var i = 0; i < n; i++) {
+      var h = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      h.setAttribute('viewBox', '0 0 24 24');
+      h.setAttribute('class', 'rr-heart');
+      var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', PATH);
+      p.setAttribute('fill', COLORS[Math.floor(Math.random() * COLORS.length)]);
+      h.appendChild(p);
+      var a = rnd(0, Math.PI * 2), d = rnd(40, 120), s = rnd(12, 30);
+      h.style.cssText = 'left:' + e.clientX + 'px;top:' + e.clientY + 'px;width:' + s.toFixed(0) + 'px;height:' + s.toFixed(0) + 'px;'
+        + '--dx:' + (Math.cos(a) * d).toFixed(0) + 'px;--dy:' + (Math.sin(a) * d - rnd(20, 60)).toFixed(0) + 'px;--r:' + rnd(-50, 50).toFixed(0) + 'deg;'
+        + 'animation-duration:' + rnd(0.9, 1.5).toFixed(2) + 's;animation-delay:' + (i * 20) + 'ms;';
+      live++;
+      h.addEventListener('animationend', function () { this.remove(); live--; });
+      layer.appendChild(h);
+    }
+    if (window.__rrKit) window.__rrKit.sfx('pop', .2);
+  }, { passive: true });
 })();

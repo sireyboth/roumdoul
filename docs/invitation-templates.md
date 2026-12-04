@@ -385,7 +385,7 @@ that set it off already play theirs.
 
 - **Blossom Swing** — `wedding/blossom-swing.blade.php` (prefix `bs`, CSS/JS `public/{css,js}/invitations/blossom-swing.*`,
   demo `/demo/wedding/blossom-swing`, `?open=1` skips the cover). Soft pink watercolour, built on `WeddingData` + the kit.
-- **Roasred Wedding** — `wedding/roasred-wedding.blade.php` (prefix `rr`, CSS/JS `public/{css,js}/invitations/roasred-wedding.*`, demo `/demo/wedding/roasred-wedding`). Clone of Blossom Swing with a red smoke background (`bg-roasred.jpg`) and a deep-red default accent.
+- **Roumdoul Wedding** — `wedding/roumdoul-wedding.blade.php` (prefix `rr`, CSS/JS `public/{css,js}/invitations/roumdoul-wedding.*`, demo `/demo/wedding/roumdoul-wedding`). Clone of Blossom Swing with a red smoke background (`bg-roasred.jpg`) and a deep-red default accent.
   The head-flower frame (`assets/head-flowers/Cover-Frame.png`, cut into `garland-top.webp` + `garland-bottom.webp`) sways
   in an endless breeze. `$swing()` builds each garland as a branch of nested bones (one per flower cluster, the middle one
   the root, each outer one turning round the joint it shares with its neighbour), so pieces never tear apart however far

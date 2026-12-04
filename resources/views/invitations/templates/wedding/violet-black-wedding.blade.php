@@ -4,7 +4,7 @@
   bottom (garland-bottom.webp) sway in an endless, never-repeating breeze: each picture is split into a few
   feather-masked pieces (one per flower cluster) that swing round their own stem point, the wind passes across them
   like a wave, and a tap, a finger brushing them or a fast scroll sends a gust through them (with a leaf rustle).
-  CSS public/css/invitations/roasred-wedding.css · JS public/js/invitations/roasred-wedding.js · demo /demo/wedding/roasred-wedding
+  CSS public/css/invitations/violet-black-wedding.css · JS public/js/invitations/violet-black-wedding.js · demo /demo/wedding/violet-black-wedding
   (?open=1 skips the cover). Built on WeddingData + <x-invite-kit>; supports every wedding field.
 --}}
 @php
@@ -92,7 +92,7 @@
     // garland and the frame; a light sweeps across its letters (the shine is masked to the lettering).
     // `headline` still shows as a small line under it — unless it just repeats the same words.
     // the title is live text in two lines, each bent along a gentle arc, filled with a gold → champagne → rose-gold gradient
-    // that flows across the letters (tones taken from the burgundy damask background); used twice, so ids get a counter
+    // that flows across the letters (tones taken from the violet quilted background); used twice, so ids get a counter
     $khTitleN = 0;
     $khTitleLines = ['សិរីមង្គល', 'អាពាហ៍ពិពាហ៍'];
     $khTitle = function () use (&$khTitleN, $khTitleLines) {
@@ -105,7 +105,7 @@
         return '<div class="rr-kh-title" role="img" aria-label="'.implode(' ', $khTitleLines).'"><svg viewBox="0 0 400 130" aria-hidden="true" focusable="false">'
             .'<defs><linearGradient id="rr-tg'.$n.'" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="200" y2="0" spreadMethod="reflect">'
             .'<stop offset="0" stop-color="#b8862f"/><stop offset=".3" stop-color="#f6dc92"/><stop offset=".5" stop-color="#fff4d6"/>'
-            .'<stop offset=".7" stop-color="#e8a7a0"/><stop offset="1" stop-color="#c9953c"/>'
+            .'<stop offset=".7" stop-color="#d0a0e8"/><stop offset="1" stop-color="#c9953c"/>'
             .'<animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="400 0" dur="6s" repeatCount="indefinite"/></linearGradient>'
             .'</defs>'
             .$text
@@ -132,12 +132,12 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Great+Vibes&family=Moulpali&family=Noto+Serif+Khmer:wght@400;600&family=Kantumruy+Pro:wght@300;400;500;600&display=swap">
 <link rel="preload" as="image" href="{{ $garland['top']['src'] }}">
 <link rel="preload" as="image" href="{{ $garland['bottom']['src'] }}">
-<link rel="stylesheet" href="{{ $rrAsset('css/invitations/roasred-wedding.css') }}">
+<link rel="stylesheet" href="{{ $rrAsset('css/invitations/violet-black-wedding.css') }}">
 
-<div class="rr{{ $skipCover ? ' is-open' : '' }}" style="--ik-accent:{{ $w->accent }}; --rr-accent:{{ $w->accent }}; --rr-smoke-wide:url('{{ $rrAsset('images/invitations/assets/background/image/bg-roasred-dark.jpg') }}'); --rr-smoke-tall:url('{{ $rrAsset('images/invitations/assets/background/image/bg-roasred-dark.jpg') }}');" data-rsvp-url="{{ $w->rsvpUrl }}" data-blooms="{{ collect(range(1, 3))->map(fn ($i) => $rrAsset("images/invitations/assets/head-flowers/flower-{$i}.webp"))->implode('|') }}" data-wall="{{ $rrAsset('images/invitations/assets/img-frame/romdoul.png') }}">
+<div class="rr{{ $skipCover ? ' is-open' : '' }}" style="--ik-accent:{{ $w->accent }}; --rr-accent:{{ $w->accent }}; --rr-smoke-wide:url('{{ $rrAsset('images/invitations/assets/background/image/bg-violet-black.png') }}'); --rr-smoke-tall:url('{{ $rrAsset('images/invitations/assets/background/image/bg-violet-black.png') }}');" data-rsvp-url="{{ $w->rsvpUrl }}" data-blooms="{{ collect(range(1, 3))->map(fn ($i) => $rrAsset("images/invitations/assets/head-flowers/flower-{$i}.webp"))->implode('|') }}" data-wall="{{ $rrAsset('images/invitations/assets/img-frame/romdoul.png') }}">
   {{-- the flowers start folded (they bloom open from JS); if the script never runs they show after 3 s anyway --}}
   <script>(function (r) { r.classList.add('js', 'rr-bud'); setTimeout(function () { if (!r.classList.contains('rr-live')) r.classList.remove('rr-bud'); }, 3000); })(document.currentScript.parentNode);</script>
-  {{-- red damask background (bg-roasred.jpg, static) --}}
+  {{-- violet quilted background (bg-violet-black.png, static) --}}
   <div class="rr-smoke" aria-hidden="true"><i></i><i></i></div>
 
   {{-- ===== cover: the full flower frame swaying, the couple photo, the guest's name, «open» ===== --}}
@@ -175,11 +175,11 @@
     </div>
   @endunless
 
-  {{-- romdoul flowers drifting down the screen (img-frame/romdoul.png; spawned by roasred-wedding.js once open) --}}
+  {{-- romdoul flowers drifting down the screen (img-frame/romdoul.png; spawned by violet-black-wedding.js once open) --}}
   <div class="rr-fall" aria-hidden="true" data-src="{{ $rrAsset('images/invitations/assets/img-frame/romdoul.png') }}"></div>
   {{-- the same flowers as a footer frame along the bottom edge --}}
   <div class="rr-fall rr-fall-b" aria-hidden="true" data-src="{{ $rrAsset('images/invitations/assets/img-frame/romdoul.png') }}"></div>
-  {{-- romdoul flowers that pop up and fade along the left / right / bottom margins (same image, roasred-wedding.js) --}}
+  {{-- romdoul flowers that pop up and fade along the left / right / bottom margins (same image, violet-black-wedding.js) --}}
   <div class="rr-pop" aria-hidden="true" data-src="{{ $rrAsset('images/invitations/assets/img-frame/romdoul.png') }}"></div>
 
   {{-- the old pink garland header / bouquet footer (and desktop flower bands) are gone: only the romdoul flowers above frame the page --}}
@@ -213,6 +213,7 @@
         @else
           <div class="rr-rings" style="--rr-rings:url('{{ $ringSrc }}')" aria-hidden="true"><img src="{{ $ringSrc }}" alt="" loading="lazy" draggable="false"></div>
         @endif
+        <div class="rr-inv-text">
         @if (! ($w->groomPhoto || $w->bridePhoto) && ($w->groomParents || $w->brideParents))
           <div class="rr-parents">
             <div><small>ខាងកូនប្រុស</small>@foreach ($w->groomParents as $p)<p>{{ $p }}</p>@endforeach</div>
@@ -222,6 +223,7 @@
         <h2 class="rr-h"><span class="en">You are invited</span>សូមគោរពអញ្ជើញ</h2>
         <p class="rr-guest-name{{ $kh($guest) }}" id="rr-guest-name">{{ $guest }}</p>
         <p class="rr-reception">{{ $w->receptionText }}</p>
+        </div>
         <p class="rr-invite-couple">
           <span class="{{ trim($kh($w->groom)) }}">{{ $w->groom }}</span>
           <i class="rr-amp">&amp;</i>
@@ -412,10 +414,10 @@
     </section>
 
     <x-invitation-footer :names="$w->coupleTitle" :names-class="W::isKhmer($w->coupleTitle) ? 'ik-kh' : ''" :date="$w->dateNumeric"
-      style="--inv-footer-bg:#2a0509; --inv-footer-text:#fff7f6; --inv-footer-muted:#e3c9cc; --inv-footer-accent:{{ $w->accent }}; --inv-footer-names-font:'Great Vibes','Moulpali',cursive; --inv-footer-kh-font:'Kantumruy Pro',sans-serif;" />
+      style="--inv-footer-bg:#0f0415; --inv-footer-text:#f6efdc; --inv-footer-muted:#c8bfcf; --inv-footer-accent:{{ $w->accent }}; --inv-footer-names-font:'Great Vibes','Moulpali',cursive; --inv-footer-kh-font:'Kantumruy Pro',sans-serif;" />
   </main>
 
   <x-invite-kit :w="$w" :sfx="['rustle' => 'rustle.wav']" wait />
 </div>
 
-<script src="{{ $rrAsset('js/invitations/roasred-wedding.js') }}"></script>
+<script src="{{ $rrAsset('js/invitations/violet-black-wedding.js') }}"></script>

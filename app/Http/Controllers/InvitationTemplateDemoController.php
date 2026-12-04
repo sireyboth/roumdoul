@@ -157,7 +157,13 @@ class InvitationTemplateDemoController extends Controller
                 'song_title' => 'Soft Piano · Memory Hall',
             ]),
             'blossom-swing' => $fullWeddingSample(['accent_color' => '#d0668c', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌ផ្កាឈូកខ្ចី ក្រែម ឬ sage — សម្លៀកបំពាក់ផ្លូវការ']),
-            'roasred-wedding' => $fullWeddingSample(['groom_name' => 'សុផា', 'bride_name' => 'ម៉ាស៊ី', 'couple_initials' => 'ស&ម', 'gift_account' => "ABA · សុផា & ម៉ាស៊ី\n000 123 456", 'accent_color' => '#e2bd6b', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌ក្រហម ក្រែម ឬមាស — សម្លៀកបំពាក់ផ្លូវការ']),
+            'roumdoul-wedding' => $fullWeddingSample(['groom_name' => 'សុផា', 'bride_name' => 'ម៉ាស៊ី', 'couple_initials' => 'ស&ម', 'gift_account' => "ABA · សុផា & ម៉ាស៊ី\n000 123 456", 'accent_color' => '#e2bd6b', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌ក្រហម ក្រែម ឬមាស — សម្លៀកបំពាក់ផ្លូវការ']),
+            'rich-black-wedding' => $fullWeddingSample(['groom_name' => 'សុផា', 'bride_name' => 'ម៉ាស៊ី', 'couple_initials' => 'ស&ម', 'gift_account' => "ABA · សុផា & ម៉ាស៊ី
+000 123 456", 'accent_color' => '#e2bd6b', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌ខ្មៅ ឬមាស — សម្លៀកបំពាក់ផ្លូវការ']),
+            'violet-black-wedding' => $fullWeddingSample(['groom_name' => 'សុផា', 'bride_name' => 'ម៉ាស៊ី', 'couple_initials' => 'ស&ម', 'gift_account' => "ABA · សុផា & ម៉ាស៊ី
+000 123 456", 'accent_color' => '#e2bd6b', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌ស្វាយ ស្វាយខ្ចី ឬមាស — សម្លៀកបំពាក់ផ្លូវការ']),
+            'olive-green-wedding' => $fullWeddingSample(['groom_name' => 'សុផា', 'bride_name' => 'ម៉ាស៊ី', 'couple_initials' => 'ស&ម', 'gift_account' => "ABA · សុផា & ម៉ាស៊ី
+000 123 456", 'accent_color' => '#e2bd6b', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌បៃតង មាស ឬក្រែម — សម្លៀកបំពាក់ផ្លូវការ']),
             // Green Wedding (wisteria night garden): every field filled
             'green-wedding' => $fullWeddingSample(['accent_color' => '#e2c27d', 'closing_line' => 'Forever & always', 'dress_code' => 'ពណ៌បៃតងចាស់ ស ឬ មាស — សម្លៀកបំពាក់ផ្លូវការ']),
             // Royal Blue Wedding (blue & white floral stage): every field filled
