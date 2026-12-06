@@ -385,6 +385,7 @@ that set it off already play theirs.
 
 - **Blossom Swing** — `wedding/blossom-swing.blade.php` (prefix `bs`, CSS/JS `public/{css,js}/invitations/blossom-swing.*`,
   demo `/demo/wedding/blossom-swing`, `?open=1` skips the cover). Soft pink watercolour, built on `WeddingData` + the kit.
+- **Roumdoul Wedding** — `wedding/roumdoul-wedding.blade.php` (prefix `rr`, CSS/JS `public/{css,js}/invitations/roumdoul-wedding.*`, demo `/demo/wedding/roumdoul-wedding`). Clone of Blossom Swing with a red smoke background (`bg-roasred.jpg`) and a deep-red default accent.
   The head-flower frame (`assets/head-flowers/Cover-Frame.png`, cut into `garland-top.webp` + `garland-bottom.webp`) sways
   in an endless breeze. `$swing()` builds each garland as a branch of nested bones (one per flower cluster, the middle one
   the root, each outer one turning round the joint it shares with its neighbour), so pieces never tear apart however far
@@ -447,18 +448,142 @@ that set it off already play theirs.
   flutter; a lagging skew so the tips trail. A tap pushes strands away from the finger, a brushing finger pushes the ones
   it passes, a fast scroll is a gust, all with `rustle.wav`. The curtain unrolls left → right when it first shows. It
   frames the cover and stays pinned to the top of the page after
-  opening (lifting by up to 40 % as you scroll, `--gw-lift`); on desktop both repeat it four times across the full
-  screen width (every other copy mirrored, `$curtain($class, true)`), so it is shorter and fills the width; phones show
+  opening (lifting by up to 40 % as you scroll, `--gw-lift`); on desktop both use `head-flowers/green-top-frame.webp`
+  (from `green-top-frame.png`) instead: one picture across the full screen, short and long strands mixed and the sides
+  longest, cut into 24 narrow strands that swing the same way (`.gw-cpy--desk`; `$curtain($class, true)`); phones show
   one copy. It also crowns the RSVP card. The title is gold Moul lettering
   with a sweeping shine (no image). The names + date sit in a gold double-line heart drawn in SVG (it draws itself in)
   on dark glass clipped to the heart, lit like polished gold: every 8 s a band of light sweeps slowly across the lines (an animated SVG
   gradient stroke, top-left → bottom-right), a lens-flare star blooms where it passes (left lobe, lower right curve), and the glow breathes.
-  Couple photos, the note card and the finale arch are plain gold-framed (no flowers). Opening: gold rings, a big gust as the curtain
-  rises away, a green-white light with wisteria petals, leaves and gold sparks, then the page with its curtain unrolling.
+  Cover foot (phone + desktop): white ranunculus heads `head-flowers/foot-flower.webp` (from `foot-flower.png`) along
+  the bottom edge, mixed with a white rose, an open five-petal bloom and a leafy sprig (`foot-rose` / `foot-bloom` /
+  `foot-sprig.webp`: flower-1/-2/-3 recoloured from pink to white-cream), a new random arrangement per load built by
+  the JS (`buildFoot`): a shaded back row (ranunculus + sprigs) and a front row mixing the three blooms, never the same
+  twice in a row, now and then a little one, biggest at the corners and small under the button, each with its own size, tilt, mirror and sway; they
+  grow in from the middle outward, a tap wiggles one (rustle), and they sink away on «open».
+  Mouse cursor (mouse / trackpad only): a cream-gold heart pointing with its tip, a solid gold heart with a sparkle over
+  anything clickable (`--gw-cursor` / `--gw-cursor-hand`, inline SVG); text fields keep the text cursor.
+  Gallery frames: a thin gradient border (gold, cream, soft green) flowing slowly round each photo (conic gradient on
+  an animated `--gw-ang`, each frame offset by `--gw-i`) with a faint glow; no dots.
+  Couple photos, the note card and the finale arch are plain gold-framed (no flowers). Opening «the heart opens»: a big gust as the
+  curtain rises away, the words float up, the heart's gold lines flare and it beats twice
+  (lub-dub: a soft pop and a gold heart ripple each, `heartbeat()`) while ten little gold hearts circle in, then the inside of the heart becomes a window
+  onto the invitation that grows, heart-shaped, to fill the screen (a heart-shaped hole masked out of the cover,
+  `heartOpen()` in the JS), its glowing double gold rim with a soft halo (`.gw-iris`) throwing off wisteria florets, leaves, gold sparks and
+  little gold hearts;
+  butterflies fly out of the heart and the page's curtain unrolls behind it.
   Butterflies instead of the shared `<x-flower-drop>`: the template's own canvas (`fall` in the JS) — glowing
   cream-gold, mint and pearl butterflies that flap, glide, wander and turn back from the edges, are carried by the same
   gusts as the curtain, and dart away (soft pop) when tapped near; `fall.drop()` releases a few on opening, RSVP and
   «send love». `accent_color` = the gold of the names (default `#e2c27d`).
+
+- **Royal Blue Wedding** — `wedding/royal-blue-wedding.blade.php` (prefix `rb`, CSS/JS
+  `public/{css,js}/invitations/royal-blue-wedding.*`, demo `/demo/wedding/royal-blue-wedding`, `?open=1` skips the cover).
+  A grand blue-and-white floral stage, built on `WeddingData` + the kit; every wedding field, each section hiding itself
+  when empty / locked. **Scene 1 (cover)** is the stage photo `assets/background/image/bg-royal-blue.webp` (from
+  `bg-royal-blue.jpg`, 1584 × 672), cropped to fill the screen (`object-fit:cover`): landscape shows the whole stage
+  standing on the floor, portrait its centre — the moulding crest on top, the names on the wall, the flower bed below
+  (the words sit between them). The couple's names (or `title_image`) sit inside the engraved royal-blue frame
+  `assets/img-frame/royal-blue-frame.webp` (720 × 1085) — made from `royal-blue.webp` (blue ink on white): the paper
+  keyed out by how much ink a pixel has, the ink recoloured deep royal → periwinkle to match the stage, trimmed. It is
+  sized by screen height (`--fh`: 34vh portrait, 31vh short phones, 38vh landscape, 40vh landscape phones; the names
+  are `--fh × .125`), a warm light sweeps across the engraving every 6 s (`.rb-frame-shine`, the frame picture as its
+  mask), and it blooms in from a blur. Date, guest and «open» sit under it. On portrait the stage's floral corner
+  garland hangs in both top corners, 10 % tucked past the edge (`.rb-corner`, `--cw` wide; grows in from its corner, then sways round it; hidden on
+  landscape, where the picture has its own): `assets/head-flowers/royal-blue-corner-{left,right}.webp` (388 × 401,
+  right = mirrored), flowers only — cut out of the photo's top-left with the periwinkle wall keyed out to soft alpha
+  (chroma distance from the wall), the pillar, its glow, the moulding and the urn / bed flowers removed, trimmed to
+  the flowers. **Intro curtain** (before the cover, not with `?open=1`): the draped curtain
+  `assets/intro-slide/royal-curtain.webp` (lossy copy of `royal-slide.webp`, 1376 × 768, 173 KB) fills the screen. The JS draws it on a canvas as two halves of cloth: 1.2 s after the picture
+  has loaded (or on a tap) each half is drawn back to its side — every thin column lands at
+  x(u) = L·s·(u + c/(2πn)·sin 2πnu) (s shrinks the half to a 16 % bundle, the sine packs the cloth into n soft pleats),
+  shaded by the same wave (dark valleys, light crests); lower rows follow later so the hem trails the top and swings
+  a little past before settling, each row piece drawn slanted (setTransform skew) so the hem is one smooth line, and the
+  hem casts a soft shadow on the stage. The gathered drapes then widen out and fade. 3 s opening, 8 columns per pleat,
+  canvas at ≤ 1.5× pixel ratio (1× from 900px). `?curtain=1500` freezes it at that ms for review. The cover's own
+  entrance animations wait for it (`.rb-intro-on` pauses them). Never stuck: removed after 6 s if the picture doesn't
+  load. Light beams sway, sparkles twinkle, hydrangea florets drift, the
+  layers shift with the mouse (depth, `--z`); a tap throws florets. Opening «walk onto the stage»: the words float up
+  (Web Animations), the stage zooms in while the lights dim to royal blue (`.rb-dusk` = the page's own gradient, so
+  the hand-over is seamless), florets fly at the camera, then the cover fades into the page and the first section's
+  lines rise in (`.rb-landed`). **Scene 2 (page)**: `--rb-grad`, a royal-blue gradient made from the photo's colours
+  with drifting glows (hydrangea blue, delphinium violet, the warm moulding light from above, the lit floor below) —
+  its own arrangement for portrait and for landscape — plus a faint floret damask, bokeh and blue petals
+  (`<x-flower-drop>`). **Page frame** (`#rb-pframe`, `frame()` in the JS): a classic double silver line round the
+  screen (fixed, z-index 40: over the page, under the sound button and photo preview), outer line 10px / inner 15px
+  in (×1.3 from 900px wide), concave notched corners with a gem, scroll curls and a leaf, a hanging crest breaking
+  the top and bottom inner lines, a diamond mid-side. Built as SVG to the exact screen size (redrawn on resize),
+  silver gradient + soft glow, a warm light sweeping round it every 9 s; it traces itself in once on opening. Section
+  side padding is 26px so text clears it. Silver baroque crest with `couple_initials` (draws itself, a warm light sweeps across it; tap =
+  chime + florets), scroll dividers echoing the moulding, glass cards with an inner moulding line, arch photo frames
+  (`cover_image` in the first section, `groom_photo`/`bride_photo`, `background_image` in the finale), and a finale
+  that ends on the stage's flower bed. Desktop/landscape page layout: the last block of the CSS
+  (`(min-width:900px) and (min-aspect-ratio:5/4)`). Fonts: Great Vibes → Moulpali, Cormorant Garamond / Cinzel → Noto
+  Serif Khmer, Moul (title), body Kantumruy Pro. `accent_color` = the royal blue of buttons and highlights (default
+  `#3a64d8`). Sounds: kit sfx + `whoosh.wav` on the walk-in. Note: SVG line-draw animations use a class (`.rb-ln`),
+  not `path[pathLength]` — Chrome doesn't re-style SVG elements matched by that case-sensitive attribute when a class
+  is added to an ancestor later, so such animations never start.
+
+- **European Wedding** — `wedding/european-wedding.blade.php` (prefix `eu`, CSS/JS
+  `public/{css,js}/invitations/european-wedding.*`, demo `/demo/wedding/european-wedding`, `?open=1` skips the cover).
+  A wisteria conservatory garden, built on `WeddingData` + the kit; every wedding field, each section hiding itself when
+  empty / locked. **The garden** (behind both scenes, `#eu-garden`, fixed): `assets/background/image/bg-09-tall.webp`
+  (1080 × 2000, phones / portrait) and `bg-09-wide.webp` (2560 × 1440, landscape: the scene in the middle, a softly blurred
+  mirrored copy on each side, fading to cream), both made from `assets/background/bg-09.png`: its baked-in names
+  («The Wedding of Khairina & Hafiy») masked by colour and filled in, a soft haze over that arch window, edge-preserving
+  denoise, upscale + light sharpen. `.eu-stage` keeps the picture shape (`--ar`) and covers the screen, so pieces cut
+  from the same picture line up exactly: `garden()` in the JS adds the wisteria strands (pivot at the top) and the flower
+  clumps + the two urn bouquets (pivot at the bottom) as `.eu-fl` (feathered masks, regions in picture fractions,
+  `STRANDS` / `BEDS`; the landscape picture maps them into its middle tile and adds evenly spaced ones on the wings).
+  Each sways on a slow two-sine breeze plus a damped spring (updated ~30×/s). Butterflies (3 portrait / 4 landscape,
+  SVG wings beating in 3D) fly from flower to flower: flying past brushes the flowers they pass, landing pushes that
+  clump and the wings keep fanning it. A tap on the cover is a gust from the finger (`rustle.wav`); a fast scroll on the
+  page is a breeze across the garden. Reduced motion = the still picture. **Cover film** (`#eu-film`, z 70: under the
+  cover words, over the still garden; not with `?open=1`): from `background/video/bg-p09.mp4`, in
+  `assets/background/video/`: `bg-p09-intro-{tall,wide}.mp4` = 0–16 s (the fountain garden → through the doors → the
+  wisteria conservatory), plays once; `bg-p09-loop-{tall,wide}.mp4` = 10–16 s, built to start and end on the 15 s frame
+  ([15→16 s dissolving into 10→11 s] + [11→15 s], 5 s), plays on with `loop` until «open», so the jump from 16 s back
+  to 10 s is a soft 1 s dissolve. Hand-over: at intro 15 s the loop starts in step (`HANDOVER` = 1 s) and the intro fades
+  off over that second; the cover words come in 6 s after page load (`COVER_DELAY`). Lightly denoised, H.264 + faststart, no
+  audio; tall 720 × 1280, wide 1920 × 1080 (sharp film in the middle, feathered, over a blurred copy); `.webp` posters. `?intro=0` starts on the loop.
+  Muted + playsinline so it autoplays; a thin gold line shows the intro's progress; `.eu-intro-on` keeps the cover words
+  waiting until 6 s after page load (`COVER_DELAY`; a tap skips to the loop and shows them). Never stuck: blocked autoplay (iOS Low Power Mode), an error or
+  no playback within 4.5 s → the film fades away and the still garden becomes the cover. The garden (flowers, butterflies)
+  sleeps while the film plays and starts on «open», ready for the page. «Open» with the film: the words float away, the
+  film moves into the arch (`.is-leaving`: scale 1.6) and melts into the garden's bloom of light, then the page appears.
+  **Cover**: under the wisteria (a soft pool of light behind the eyebrow + `headline`), the bride & groom (`cover_image`;
+  no photo = `couple_initials` on cream glass) in the Rococo oval `assets/img-frame/european-frame-olive.webp`
+  (980 × 1132, from `european-frame.png`, trimmed: «antique olive», the colours of the wisteria vines — #616035 deep
+  olive in the carved shadows → #857c56 khaki olive → #ac9c78 sage-sand → #ebdcd0 parchment highlights, soft sheen);
+  the photo is clipped to the frame's measured inner oval (x 22.65 % + 54.69 %, y 19.96 % + 60.07 %) with a slow Ken Burns
+  zoom, a vignette and a glass reflection gliding across; a white light sweeps over the frame only (the frame picture as
+  its mask), sparkles twinkle on the crests and side bouquets, a warm halo breathes behind it. It appears with the other cover words, 6 s after the page
+  loads (`COVER_DELAY` in the JS, counted from page load; its space stays reserved so nothing moves): it blooms out of a
+  soft blur with a ring of light, white + sage sparks and a soft chime; at once with reduced motion. Size `--oh` = clamp(150px,
+  100vh − 500px, 34vh) (40vh on desktop; short phones hide the headline). Then the names (or
+  `title_image`, + `groom_name_latin`/`bride_name_latin` when the Latin-names switch is on and they differ) in olive
+  script and the date, placed in the misty arch window where the picture had its own lettering (picture y 28–66 %);
+  below, over the flower bed on a soft light pool (no card): «សូមគោរពអញ្ជើញ», the guest in a laurel cartouche
+  (`.eu-nameplate`: a frosted ivory capsule with fine antique-olive hairlines that stretches with the name, held between
+  two olive laurel branches `#eu-laurel` drawn in PHP — leaf pairs along a curved stem, smaller to the tip, cream
+  berries — that unfold when the cover words come in and then sway; a light glides across) and the «បើកសំបុត្រ · Open»
+  button (`.eu-open-btn`: antique-olive satin like the frame — #ac9c78 → #857c56 → #6b6840, parchment ring + olive
+  hairline, parchment text, a blush heart that beats, a light gliding across, cream sparkles). Opening: the words float away, a gust bends
+  every flower (`whoosh.wav`), the butterflies scatter, the stage moves into the arch under a bloom of light, and the
+  page appears out of the light. **Page**: the same garden under a cream veil (`.eu-veil`, stronger in the middle),
+  `accent_color` (default French blue `#4a6491`), champagne-gold flourishes that draw themselves, an arched window hero (`cover_image`), a
+  letterpress invitation card with a wine wax seal that presses itself on (parents, guest, `reception_message`, names,
+  date, `khmer_date`, time + `end_time`, venue), oval cameos (`groom_photo`/`bride_photo`), `message` in guillemets,
+  calendar (a hand-drawn ring round the day) + split-flap countdown, `story_chapters` as vintage postcards (stamp, a
+  postmark from «Place | when», addressed to the guest; a tap flips one to a gallery photo), «Le Programme» menu card
+  with dotted leaders (or `schedule_image`), a photo album with gold corners + `photo_captions` (FLIP preview), venue
+  card + map, `dress_code` as thread spools (tap = spin + a puff of that colour), `what_to_bring`/`rsvp_deadline` as
+  tags, an R.S.V.P. reply card that gets sealed, a gift envelope whose wax seal opens it to the QR (+ copy account), calling
+  cards + `cta_label`/`cta_url`, letters on ruled paper, finale arch (`background_image`) with `closing_line` (default
+  «Pour toujours · Forever») and «throw petals» (`<x-flower-drop>` rose petals). Desktop/landscape: the last block of the
+  CSS (`(min-width:900px) and (min-aspect-ratio:5/4)`; postcards two across, album four across). Fonts: Pinyon Script →
+  Moulpali, Cormorant Garamond / Cinzel → Noto Serif Khmer, body Kantumruy Pro; French eyebrows are Latin-only, Khmer
+  never gets letter-spacing (`.eu-kh`).
 
 - **Vellum Garden** — `wedding/vellum-garden.blade.php` (CSS/JS `public/{css,js}/invitations/vellum-garden.*`,
   demo `/demo/wedding/vellum-garden`, `?open=1` skips the envelope). Fine-art garden look: ivory linen, botanical line

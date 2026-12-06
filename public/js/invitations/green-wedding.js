@@ -190,7 +190,7 @@
       return {
         el: s, cpy: s.parentNode, mirror: s.parentNode.classList.contains('is-mirror'),
         x: isNaN(x) ? .5 : x, gx: x,
-        amp: rnd(2.1, 3.3),                // degrees
+        amp: rnd(4.6, 7),                  // degrees (big swing)
         seed: rnd(0, 10), flut: rnd(.9, 1.5), flutAmp: rnd(.18, .32),
         p: 0, v: 0, lag: 0, kicks: [], shown: -1, delay: 0
       };
@@ -216,7 +216,7 @@
     var now = performance.now();
     c.strands.forEach(function (s) {
       var along = dir > 0 ? s.gx : 1 - s.gx;
-      s.kicks.push({ at: now + along * ACROSS_MS + rnd(0, 90), f: dir * strength * rnd(2, 3.2) });
+      s.kicks.push({ at: now + along * ACROSS_MS + rnd(0, 90), f: dir * strength * rnd(3.4, 5.2) });
     });
   };
   // a tap: the strands are pushed away from the finger, the ripple spreading both ways
@@ -248,7 +248,7 @@
     c.unrollAt = performance.now() + (delay || 0);
     c.strands.forEach(function (s) {
       s.delay = s.gx * 700 + rnd(0, 140);       // left → right
-      s.kicks.push({ at: c.unrollAt + s.delay + 200, f: rnd(1.6, 2.6) });   // it swings in as it drops
+      s.kicks.push({ at: c.unrollAt + s.delay + 200, f: rnd(2.6, 4) });   // it swings in as it drops
     });
     if (!c.inCover) setTimeout(function () { rustle(.16); }, (delay || 0) + 200);
   };
@@ -284,7 +284,7 @@
       last = now;
       var t = (now - t0) / 1000;
       if (now >= nextGust) {
-        var strength = rnd(.45, 1.35), dir = Math.random() < .85 ? 1 : -1;
+        var strength = rnd(.8, 1.8), dir = Math.random() < .85 ? 1 : -1;
         curtains.forEach(function (c) { if (c.visible && c.unrollAt !== null) gust(c, strength, dir); });
         setTimeout(function () { fall.wind(strength * dir * 70); }, 350);    // the falling florets feel it too
         if (strength > 1.05) rustle(.1);
@@ -304,7 +304,7 @@
           // soft spring: ~1.8 s period, settles in ~3 s
           s.v += (-12 * s.p - 1.4 * s.v) * dt;
           s.p += s.v * dt;
-          if (s.p > 3) { s.p = 3; s.v *= -.3; } else if (s.p < -3) { s.p = -3; s.v *= -.3; }
+          if (s.p > 4) { s.p = 4; s.v *= -.3; } else if (s.p < -4) { s.p = -4; s.v *= -.3; }
           var lt = t - s.gx * 1.6;                                      // the wave rolls left → right
           var wind = .5 * Math.sin(lt * TAU / 5.3 + s.seed * .2)
                    + .3 * Math.sin(lt * TAU / 3.1 + s.seed * .5)
@@ -367,45 +367,79 @@
     }
   });
 
-  /* ───────── gallery: a line of gold dots round each photo (SVG, redrawn on resize so the dots stay round) ───────── */
-  var dotSeq = 0, SVGNS = 'http://www.w3.org/2000/svg';
-  var drawDots = function (b) {
-    var w = b.offsetWidth, h = b.offsetHeight;
-    if (!w || !h) return;
-    var svg = b.querySelector('svg.gw-dots');
-    if (!svg) {
-      var id = 'gw-dg' + (++dotSeq);
-      svg = document.createElementNS(SVGNS, 'svg');
-      svg.setAttribute('class', 'gw-dots');
-      svg.setAttribute('aria-hidden', 'true');
-      var cycle = ['#e2c27d', '#fff1c4', '#9fc58a', '#e2c27d'].join(';');
-      var stop = function (off, phase) {
-        return '<stop offset="' + off + '" stop-color="#e2c27d">'
-          + (reduce ? '' : '<animate attributeName="stop-color" values="' + cycle + '" dur="6s" begin="-' + phase + 's" repeatCount="indefinite"/>')
-          + '</stop>';
-      };
-      svg.innerHTML = '<defs><linearGradient id="' + id + '" gradientUnits="userSpaceOnUse">'
-        + stop(0, 0) + stop(.5, 2) + stop(1, 4) + '</linearGradient></defs><path stroke="url(#' + id + ')"/>';
-      b.appendChild(svg);
-    }
-    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
-    var g = svg.querySelector('linearGradient');
-    g.setAttribute('x1', 0); g.setAttribute('y1', 0); g.setAttribute('x2', w); g.setAttribute('y2', h);
-    var i = 3.5, c = (b.classList.contains('wide') ? 25 : 18) - i;
-    var d = 'M' + (i + c) + ',' + i + 'H' + (w - i - c) + 'A' + c + ',' + c + ' 0 0 1 ' + (w - i) + ',' + (i + c)
-      + 'V' + (h - i - c) + 'A' + c + ',' + c + ' 0 0 1 ' + (w - i - c) + ',' + (h - i)
-      + 'H' + (i + c) + 'A' + c + ',' + c + ' 0 0 1 ' + i + ',' + (h - i - c)
-      + 'V' + (i + c) + 'A' + c + ',' + c + ' 0 0 1 ' + (i + c) + ',' + i + 'Z';
-    svg.querySelector('path').setAttribute('d', d);
+  // gallery: each frame's flowing gradient border starts at its own point (CSS --gw-i)
+  root.querySelectorAll('.gw-gal button').forEach(function (b, i) { b.style.setProperty('--gw-i', i); });
+
+  /* ───────── cover: the floral foot ─────────
+     White ranunculus heads (data-foot) along the bottom edge of the cover, in a new random arrangement on every load:
+     a back row of big blooms (shaded, half tucked below the edge) and a front row of smaller ones in the gaps. They are
+     biggest towards the corners and small in the middle (under the button), like a formal floral border; each has its
+     own size, tilt, mirror and sway. They grow up into place from the middle outward; a tap wiggles one (rustle).
+     Rebuilt when the width changes. */
+  var footEls = [].slice.call(root.querySelectorAll('[data-foot]'));
+  // the four flowers (data-foot, in this order): ranunculus, rose, open bloom, leafy sprig — height / width of each
+  var FOOT_RATIO = [606 / 700, 373 / 468, 301 / 383, 414 / 600];
+  var buildFoot = function (el) {
+    el.textContent = '';
+    var srcs = (el.getAttribute('data-foot') || '').split('|');
+    var last = -1;
+    // back row: big ranunculus and leafy sprigs (greenery between the blooms); front row: a mix of all three blooms,
+    // never the same one twice in a row, the ranunculus a little more often
+    var pick = function (back) {
+      var n;
+      do {
+        var r = Math.random();
+        n = back ? (r < .55 ? 0 : r < .8 ? 3 : 1) : (r < .4 ? 0 : r < .7 ? 1 : 2);
+      } while (n === last && srcs.length > 1);
+      last = n;
+      return Math.min(n, srcs.length - 1);
+    };
+    var W = el.offsetWidth || innerWidth;
+    var big = W < 600 ? W * .3 : Math.max(120, Math.min(200, W * .1));
+    var items = [], x;
+    for (x = -big * .15; x < W + big * .3; x += big * rnd(.6, .78)) items.push({ x: x, back: true });
+    for (x = big * rnd(.25, .45); x < W; x += big * rnd(.5, .68)) items.push({ x: x, back: false });
+    var tallest = 0;
+    items.forEach(function (it) {
+      var edge = Math.min(1, Math.abs(it.x / W - .5) * 2);       // 0 in the middle, 1 at the sides
+      var kind = pick(it.back);
+      var s = big * (it.back ? .5 + .58 * edge : .32 + .36 * edge) * rnd(.86, 1.12);
+      if (kind === 3) s *= 1.35;                                   // the sprig is airy: wider
+      else if (kind === 2) s *= rnd(.85, 1.05);
+      if (!it.back && Math.random() < .25) s *= .62;              // now and then a little one
+      var h = s * FOOT_RATIO[kind];
+      var tuck = it.back ? rnd(.34, .5) : rnd(.22, .4);          // how much is below the edge
+      if (edge < .35) tuck += .12;                                // the middle stays low, under the button
+      tallest = Math.max(tallest, h * (1 - tuck));
+      var wrap = document.createElement('span');
+      wrap.className = 'gw-ff' + (it.back ? ' is-back' : '');
+      wrap.style.cssText = 'left:' + (it.x - s / 2).toFixed(1) + 'px;bottom:' + (-h * tuck).toFixed(1) + 'px;width:' + s.toFixed(1) + 'px;'
+        + '--d:' + (.5 + Math.abs(it.x - W / 2) / W * 1.1 + rnd(0, .15) + (it.back ? 0 : .2)).toFixed(2) + 's;'
+        + '--sw:' + rnd(6, 9.5).toFixed(1) + 's;--sd:' + (-rnd(0, 9)).toFixed(1) + 's;--sa:' + rnd(1.2, 2.6).toFixed(1) + 'deg';
+      var img = document.createElement('img');
+      img.src = srcs[kind]; img.alt = ''; img.draggable = false; img.decoding = 'async';
+      var side = it.x < W / 2 ? -1 : 1;
+      var tilt = kind === 3 ? rnd(-8, 8) : kind === 0 ? rnd(-20, 20) : side * rnd(4, 22);
+      img.style.cssText = '--r:' + tilt.toFixed(1) + 'deg;--fx:' + (kind === 3 ? side : (Math.random() < .5 ? -1 : 1));
+      wrap.appendChild(img);
+      el.appendChild(wrap);
+    });
+    el.style.setProperty('--gw-foot-h', Math.round(tallest + 30) + 'px');
   };
-  var galBtns = root.querySelectorAll('.gw-gal button');
-  galBtns.forEach(drawDots);
-  if ('ResizeObserver' in window) {
-    var ro = new ResizeObserver(function (entries) { entries.forEach(function (e) { drawDots(e.target); }); });
-    galBtns.forEach(function (b) { ro.observe(b); });
-  } else {
-    addEventListener('resize', function () { galBtns.forEach(drawDots); });
-  }
+  footEls.forEach(buildFoot);
+  var footW = innerWidth, footTimer = 0;
+  addEventListener('resize', function () {
+    clearTimeout(footTimer);
+    footTimer = setTimeout(function () { if (Math.abs(innerWidth - footW) > 60) { footW = innerWidth; footEls.forEach(buildFoot); } }, 250);
+  });
+  footEls.forEach(function (el) {
+    el.addEventListener('click', function (e) {
+      var fl = e.target.closest ? e.target.closest('.gw-ff') : null;
+      if (!fl || reduce) return;
+      fl.classList.remove('is-tap'); void fl.offsetWidth; fl.classList.add('is-tap');
+      rustle(.3);
+    });
+  });
 
   /* ───────── page parts (shared kit) ───────── */
   kit.words('[data-ik-words]');
@@ -449,10 +483,10 @@
   }
 
   /* ───────── opening ─────────
-     tap → gold rings from the button, a strong gust sweeps the curtain left → right and it rises away, the words float
-     up → a pale green-white light blooms out of the button and fills the screen while wisteria petals, leaves and gold
-     sparks spiral toward the camera; the gold frame floats up into it → under the light the cover is swapped for the
-     page → the light fades, the page curtain unrolls and the invitation's lines rise in, hearts at the guest's name. */
+     tap → a strong gust sweeps the curtain left → right and it rises away, the words float up, the heart's gold lines
+     flare → «the heart opens»: the inside of the heart becomes a window onto the invitation and grows, heart-shaped, to
+     fill the screen, its glowing gold rim throwing off wisteria florets, leaves and gold sparks; butterflies fly out of
+     it → the page curtain unrolls and the invitation's lines rise in, hearts at the guest's name. */
   var start = function (unrollDelay) {
     root.classList.add('is-open');
     fall.start();
@@ -463,49 +497,123 @@
 
   var make = function (cls, parent) { var e = document.createElement('i'); e.className = cls; parent.appendChild(e); return e; };
 
-  var lightBurst = function (x, y) {
-    var W = innerWidth, H = innerHeight;
-    var reach = Math.sqrt(Math.pow(Math.max(x, W - x), 2) + Math.pow(Math.max(y, H - y), 2));
+  // the heart of the name frame (same path as in the Blade, 300 × 300 box, centred on 150 148)
+  var HEART = 'M150 284C62 222 8 162 8 96C8 46 45 12 90 12C118 12 140 28 150 48C160 28 182 12 210 12C255 12 292 46 292 96C292 162 238 222 150 284Z';
+  var heartMask = 'url("data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 300"><path d="' + HEART + '"/></svg>') + '")';
+  // points along the heart's outline (0–1 of the box), for the florets thrown off its edge
+  var edge = (function () {
+    var pts = [];
+    try {
+      var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      p.setAttribute('d', HEART);
+      var len = p.getTotalLength();
+      for (var i = 0; i < 90; i++) { var q = p.getPointAtLength(len * i / 90); pts.push([q.x / 300, q.y / 300]); }
+    } catch (e) {}
+    if (!pts.length) for (var j = 0; j < 90; j++) { var a = j / 90 * TAU; pts.push([.5 + .47 * Math.sin(a), .48 - .4 * Math.cos(a)]); }
+    return pts;
+  })();
+
+  /* «the heart opens»: the inside of the heart becomes a window onto the invitation, and the window grows, heart-shaped,
+     until it fills the screen. Its rim is a glowing gold heart line that throws off wisteria florets, leaves and gold
+     sparks (blown a little to the right by the wind) as it passes. The cover is masked (a heart hole cut out of it),
+     driven frame by frame. onHalf: the page's lines start rising; resolves when the cover is gone. */
+  var heartOpen = function (rect, onHalf) {
+    return new Promise(function (resolve) {
+      var W = innerWidth, H = innerHeight;
+      var S0 = rect.width, x0 = rect.left, y0 = rect.top;
+      var cx = x0 + S0 * .5, cy = y0 + S0 * .493;                            // the heart's middle on screen
+      var S1 = Math.max(W, H) * 4.2;
+      var fx = document.createElement('div');
+      fx.className = 'gw-fx';
+      root.appendChild(fx);
+      var rim = document.createElement('div');
+      rim.className = 'gw-iris';
+      rim.innerHTML = '<svg viewBox="0 0 300 300" aria-hidden="true"><defs><linearGradient id="gw-iris-g" x1="0" y1="0" x2="1" y2="1">'
+        + '<stop offset="0" stop-color="#fff4cf"/><stop offset=".45" stop-color="#e2c27d"/><stop offset=".55" stop-color="#fffaf0"/><stop offset="1" stop-color="#d4a94f"/>'
+        + '</linearGradient></defs>'
+        + '<path class="halo" d="' + HEART + '"/><path d="' + HEART + '"/>'
+        + '<path class="inner" d="' + HEART + '" transform="translate(150 148) scale(.93) translate(-150 -148)"/></svg>';
+      root.appendChild(rim);
+      var ms = cover.style;
+      ms.webkitMaskImage = ms.maskImage = heartMask + ', linear-gradient(#000 0 0)';
+      ms.webkitMaskRepeat = ms.maskRepeat = 'no-repeat';
+      ms.webkitMaskComposite = 'xor';
+      ms.maskComposite = 'exclude';
+      var DUR = 2100, t0 = performance.now(), half = false, lastSpawn = 0;
+      var ease = function (x) { return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+      var spawn = function (S, L, T) {
+        for (var k = 0; k < 3; k++) {
+          var e = edge[Math.floor(Math.random() * edge.length)];
+          var x = L + e[0] * S, y = T + e[1] * S;
+          if (x < -40 || x > W + 40 || y < -40 || y > H + 40) continue;
+          var r = Math.random(), kind = r < .16 ? ' gold' : r < .34 ? ' heart' : r < .54 ? ' leaf' : '';
+          var el = make('gw-fx-petal' + kind, fx);
+          el.style.setProperty('--s', (kind === ' gold' ? rnd(4, 8) : kind === ' heart' ? rnd(8, 14) : rnd(9, 18)) + 'px');
+          var ang = Math.atan2(y - cy, x - cx), d = rnd(40, 120), spin = rnd(-300, 300);
+          var tx = x + Math.cos(ang) * d + rnd(30, 90), ty = y + Math.sin(ang) * d + rnd(10, 50);   // outward, then the wind
+          el.animate([
+            { transform: 'translate(' + x + 'px,' + y + 'px) rotate(0deg) scale(.4)', opacity: 0 },
+            { transform: 'translate(' + (x + (tx - x) * .3) + 'px,' + (y + (ty - y) * .3) + 'px) rotate(' + spin * .3 + 'deg) scale(1)', opacity: 1, offset: .2 },
+            { transform: 'translate(' + tx + 'px,' + ty + 'px) rotate(' + spin + 'deg) rotate3d(1,.6,0,' + spin + 'deg) scale(.8)', opacity: 0 }
+          ], { duration: rnd(1100, 1700), easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' });
+        }
+      };
+      var frame = function (now) {
+        var p = Math.min(1, (now - t0) / DUR), e = ease(p);
+        var S = S0 * Math.pow(S1 / S0, e);                                    // grows like a zoom, slow then fast
+        var L = cx - S * .5, T = cy - S * .493;
+        ms.webkitMaskSize = ms.maskSize = S + 'px ' + S + 'px, 100% 100%';
+        ms.webkitMaskPosition = ms.maskPosition = L + 'px ' + T + 'px, 0 0';
+        rim.style.cssText = 'left:' + L + 'px;top:' + T + 'px;width:' + S + 'px;height:' + S + 'px;opacity:' + (1 - Math.max(0, (e - .75) / .25));
+        if (now - lastSpawn > 45 && e < .85) { lastSpawn = now; spawn(S, L, T); }
+        if (!half && p > .45) { half = true; if (onHalf) onHalf(); }
+        if (p < 1) { requestAnimationFrame(frame); return; }
+        cover.style.transition = 'none';
+        cover.classList.add('is-gone');
+        rim.remove();
+        setTimeout(function () { fx.remove(); }, 1800);
+        resolve();
+      };
+      requestAnimationFrame(frame);
+    });
+  };
+
+  /* the prelude to «the heart opens» (≈ 1.1 s): the heart frame beats twice — lub-dub — each beat a soft pop and a gold
+     heart outline rippling out of it, while ten little gold hearts circle round it and are drawn into its middle */
+  var heartbeat = function (nf) {
+    var r = nf.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height * .493;
     var fx = document.createElement('div');
     fx.className = 'gw-fx';
     root.appendChild(fx);
-    var at = 'translate(' + x + 'px,' + y + 'px) ';
-    for (var i = 0; i < 3; i++) {
-      make('gw-fx-ring', fx).animate([
-        { transform: at + 'scale(.5)', opacity: .95 },
-        { transform: at + 'scale(' + (5 + i * 3) + ')', opacity: 0 }
-      ], { duration: 900 + i * 260, delay: i * 120, easing: 'cubic-bezier(.2,.7,.2,1)', fill: 'both' });
-    }
-    var glow = make('gw-fx-glow', fx);
-    var k = reach / 50 * 1.15;
-    var grow = glow.animate([
-      { transform: at + 'scale(0)', opacity: .9 },
-      { transform: at + 'scale(' + (k * .35) + ')', opacity: 1, offset: .45 },
-      { transform: at + 'scale(' + k + ')', opacity: 1 }
-    ], { duration: 1000, delay: 300, easing: 'cubic-bezier(.6,0,.3,1)', fill: 'forwards' });
-    var N = W < 600 ? 32 : 46;
-    for (var p = 0; p < N; p++) {
-      var kind = p % 7 === 6 ? ' gold' : p % 5 === 4 ? ' leaf' : '';
-      var el = make('gw-fx-petal' + kind, fx);
-      el.style.setProperty('--s', (kind === ' gold' ? 6 : 12) + Math.random() * (kind === ' gold' ? 6 : 14) + 'px');
-      var a0 = p / N * TAU + Math.random() * .5, swirl = rnd(1.1, 1.9), dist = reach * rnd(.75, 1.3);
-      var spin = (Math.random() < .5 ? -1 : 1) * rnd(200, 560), big = rnd(2.2, 4.4);
-      var pt = function (f, s, r, o) {
-        var a = a0 + swirl * f, d = dist * f;
-        return { transform: 'translate(' + (x + Math.cos(a) * d) + 'px,' + (y + Math.sin(a) * d) + 'px) rotate(' + r + 'deg) rotate3d(1,.6,0,' + (r * 1.6) + 'deg) scale(' + s + ')', opacity: o, offset: f };
-      };
-      el.animate([pt(0, .2, 0, 0), pt(.12, .6, spin * .1, 1), pt(.55, big * .55, spin * .55, 1), pt(1, big, spin, 0)],
-        { duration: rnd(1500, 2200), delay: rnd(180, 600), easing: 'cubic-bezier(.25,.6,.3,1)', fill: 'both' });
-    }
-    return {
-      covered: grow.finished,
-      fade: function () {
-        var a = fx.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1100, easing: 'ease-in-out', fill: 'forwards' });
-        a.finished.then(function () { fx.remove(); });
+    nf.animate([
+      { transform: 'scale(1)' }, { transform: 'scale(1.09)', offset: .14 }, { transform: 'scale(.98)', offset: .26 },
+      { transform: 'scale(1.13)', offset: .4 }, { transform: 'scale(1)', offset: .62 }, { transform: 'scale(1)' }
+    ], { duration: 1100, easing: 'ease-in-out' });
+    [0, 440].forEach(function (d) {
+      setTimeout(function () { kit.sfx('pop', .2); }, d + 120);
+      var ring = document.createElement('div');
+      ring.className = 'gw-iris gw-ripple';
+      ring.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
+      ring.innerHTML = '<svg viewBox="0 0 300 300" aria-hidden="true"><path d="' + HEART + '"/></svg>';
+      fx.appendChild(ring);
+      ring.animate([{ transform: 'scale(1)', opacity: .9 }, { transform: 'scale(1.55)', opacity: 0 }],
+        { duration: 900, delay: d + 100, easing: 'cubic-bezier(.2,.7,.3,1)', fill: 'both' });
+    });
+    for (var i = 0; i < 10; i++) {
+      var h = make('gw-fx-petal heart', fx);
+      h.style.setProperty('--s', rnd(9, 15) + 'px');
+      var a0 = i / 10 * TAU, R = r.width * rnd(.62, .78), keys = [];
+      for (var k = 0; k <= 6; k++) {
+        var f = k / 6, a = a0 + f * 2.4, rr = R * (1 - .9 * Math.pow(f, 2.2));   // round and round, then drawn in
+        keys.push({
+          transform: 'translate(' + (cx + Math.cos(a) * rr) + 'px,' + (cy + Math.sin(a) * rr * .9) + 'px) rotate(' + (a * 57) + 'deg) scale(' + (f < .15 ? f / .15 : 1 - .6 * f) + ')',
+          opacity: f < .15 ? f / .15 : f > .85 ? (1 - f) / .15 : 1, offset: f
+        });
       }
-    };
+      h.animate(keys, { duration: 1100, delay: i * 25, easing: 'ease-in-out', fill: 'both' });
+    }
+    setTimeout(function () { fx.remove(); }, 1600);
   };
-
   kit.lock(true);
   var opened = false;
   var openBtn = document.getElementById('gw-open');
@@ -525,48 +633,33 @@
         var r = guestName.getBoundingClientRect();
         kit.burst(r.left + r.width / 2, r.top + r.height / 2, { n: 18 });
         kit.sfx('chime', .3);
-      }, 700);
+      }, 500);
     };
-    if (reduce) {
+    var nf = document.getElementById('gw-cover-frame');
+    if (reduce || !nf) {
       start();
       cover.classList.add('is-gone');
       finish();
       return;
     }
 
-    // the gold frame (without the names) floats up into the light, a fixed copy
-    var box = document.querySelector('#gw-cover-frame .gw-nf-box'), floater = null;
-    if (box) {
-      var r = box.getBoundingClientRect();
-      floater = document.createElement('div');
-      floater.className = 'gw-float-frame';
-      floater.style.cssText = 'left:' + r.left + 'px;top:' + r.top + 'px;width:' + r.width + 'px;height:' + r.height + 'px';
-      floater.innerHTML = box.innerHTML;
-      root.appendChild(floater);
-    }
-
-    var b = openBtn.getBoundingClientRect();
+    // tap → the words float away and the curtain rises, the heart's gold lines flare up, it beats twice (gold ripples)
+    // while little gold hearts circle in → the heart opens
     cover.classList.add('is-opening');
-    kit.settle(function () {
-      if (floater) {
-        box.style.visibility = 'hidden';
-        floater.animate([
-          { transform: 'translateY(0) rotate(0deg) scale(1)', opacity: 1 },
-          { transform: 'translateY(-5%) rotate(-2deg) scale(1.12)', opacity: 1, offset: .55 },
-          { transform: 'translateY(-9%) rotate(1deg) scale(1.22)', opacity: 0 }
-        ], { duration: 2000, easing: 'cubic-bezier(.3,.6,.3,1)', fill: 'forwards' });
-      }
-      var light = lightBurst(b.left + b.width / 2, b.top + b.height / 2);
-      setTimeout(function () { for (var i = 0; i < 3; i++) fall.drop(innerWidth * (.2 + .3 * i), innerHeight * .3, 3); }, 1500);
-      light.covered.then(function () {
-        cover.style.transition = 'none';
-        cover.classList.add('is-gone');
-        if (floater) floater.remove();
-        kit.sfx('chime', .22);
-        start(250);
-        setTimeout(function () { light.fade(); kit.sfx('rustle', .3); }, 250);
-        setTimeout(finish, 650);
+    nf.classList.add('is-glow');
+    heartbeat(nf);
+    setTimeout(function () {
+      var box = nf.querySelector('.gw-nf-box');
+      var rect = (box || nf).getBoundingClientRect();
+      if (box) box.style.visibility = 'hidden';                             // the gold rim takes over from the frame
+      kit.sfx('chime', .25);
+      start(400);                                                           // the page is there, behind the heart,
+      root.classList.add('gw-landed');                                       // its lines rising in as the window opens
+      fall.drop(rect.left + rect.width / 2, rect.top + rect.height * .45, 6);   // butterflies fly out of the heart
+      heartOpen(rect).then(function () {
+        kit.sfx('rustle', .3);
+        finish();
       });
-    });
+    }, 1150);
   });
 })();
