@@ -40,6 +40,7 @@ add/remove), `boolean`, `datetime`, `color`.
 |---|---|---|
 | `sender_name` | text | Generic "who it's from" (date-asking, breakup, etc.). River Love / Rose Bloom: the sender everywhere «Me» would show («Chetra ♡ Anna», «Forever yours, Chetra»); their editor calls it «Your name», max 40 characters (`FIELD_OVERRIDES`) |
 | `groom_name` / `bride_name` | text | Wedding-specific names |
+| `groom_name_latin` / `bride_name_latin` | text | The same names in Latin letters. Every template that ticks one gets the **«Latin names» switch** next to Save in the editor (`InvitationTemplate::LATIN_NAMES_SWITCH`, stored in `field_values['show_latin_names']`, missing = on). A template that shows the Latin names must hide them when `InvitationTemplate::showsLatinNames($fields)` is false |
 | `couple_initials` | text | The couple's initials, e.g. «ប&ម» (Khmer Traditional Wedding II: inside the gold frame on the cover and on the closing seal); empty = first letter of each name |
 | `groom_father` / `groom_mother` / `bride_father` / `bride_mother` | text | Wedding-specific parents' names (top of the card, above the title; "លោក"/"លោកស្រី" added automatically) |
 | `celebrant_name` | text | Birthday-specific name |
@@ -209,7 +210,7 @@ shows invitation products at all.
    rows for you (in an internal "Digital Invitations" category) — you never touch Services directly.
 3. Done — it's immediately live: buying it now creates a real `Invitation`, its demo page works
    at `/templates/{slug}/demo`, and the dashboard's field-filling form is generated
-   automatically from whichever fields you ticked.
+   automatically from whichever fields you ticked, and so is its live preview (see below).
 
 **Changing it later**: Catalog → Invitation Templates → **Edit** opens the same wide modal, tabs
 **Basics · Fields · Plans · Shop page**. **Plans** edits the linked Service's pricing plans in place (click
@@ -222,6 +223,31 @@ cart, shop card and product page); a plan change only affects new buyers, each s
 product name). Invitation products are hidden from Catalog → Services, so these tabs are the only place to
 edit them; the fields come from `ServiceForm` helpers, so a change there shows in both forms. A template
 with no linked Service shows «Set up pricing» instead.
+
+## Live preview in the editor (not per template)
+
+The dashboard editor (Details / Images / Program tabs) shows a **live preview**: one simple invitation-shaped
+wireframe, **the same layout for every template** — cover, invitation card, the couple, note, save the date, together
+since, story, programme, gallery, location, notes for guests, RSVP, gift, contact, music, letters, the ending — drawn in
+the Roumdoul palette, no animations, decorations or template colours. It shows what the customer types, as they type
+(in an iPhone frame from `xl`, full screen behind «Live preview» on phones). It never saves — the real design is the
+Preview button.
+
+**A new template needs nothing for it**: only the fields ticked in its Fields tab (and included in the plan) are
+drawn, and a section with none of its fields isn't drawn, so a wedding shows the couple and parents, a birthday the
+celebrant and age, a ceremony the hosts. A brand-new field only shows once it is added to the layout file.
+
+- **Layout**: `resources/views/livewire/pages/dashboard/partials/live-preview-page.blade.php` (one file, top to bottom).
+- **Components** it is made of: `resources/views/components/preview/` — `section`, `text`, `name`,
+  `photo`, `couple-names`, `parents`, `columns`, `boxes`, `box`, `gallery`, `buttons`, `fixed`, `guest`, `days-left`.
+  Each draws nothing when the template doesn't use its field or the plan doesn't include it
+  (`App\Support\Invitations\LivePreviewData::has()`), so the layout can name every field.
+- **Palette**: the `--preview-*` variables at the top of «LIVE PREVIEW» in `resources/css/app.css`, mapped to the
+  theme's brand colours. Use only those variables in the preview.
+- **Mapping**: the form input has `name="{key}"` (`partials/field-input.blade.php`); every slot for it has
+  `data-preview-slot="{key}"` (a field may have several, e.g. the names on the cover and at the end) —
+  `resources/js/modules/livePreview.js` updates them all. Countdown, RSVP and Latin-name parts carry
+  `data-preview-switch="{key}"` and follow their switch.
 
 ## Dress code = colour swatches (`App\Support\Invitations\DressCode`)
 
@@ -380,7 +406,7 @@ that set it off already play theirs.
   page and the frame's art floats up above it (`floatFrame()`). The light stays up: the second act «flower wall»
   (`flowerWall()`, started 0.7 s into the burst, while the frame is still gliding, so the blooms take it in; the screen is
   all flowers about 2 s after the tap) opens dozens of watercolour blooms
-  (`assets/head-flowers/bloom-1…5.webp`, cut from the frame art) from the middle outward until they cover the screen; the
+  (a random one of `assets/head-flowers/flower-1…3.webp` each — trimmed from `flower-01.png`, `flower-02.png`, `flowers-3.png` — keeping its own shape) from the middle outward until they cover the screen; the
   light is removed underneath, and after a hold the flowers part from the centre under a petal shower — the guest sees
   the page for the first time here. The first section (`.bs-first`) is NOT a second cover: it is the invitation itself
   (the Khmer title artwork, gold wedding rings `assets/img-frame/ring.webp` floating with a glint, parents, «You are invited», guest name, `reception_message`, the couple's names, date + `khmer_date` + time) inside the
@@ -392,6 +418,47 @@ that set it off already play theirs.
   phones), two copies drifting against each other. Sound: `rustle.wav` (in `assets/sfx/`) on every gust and bloom.
   `accent_color` is the rose (default `#d0668c`), falling petals via `<x-flower-drop>`. Fonts: Great Vibes → Moulpali,
   Cormorant Garamond → Noto Serif Khmer, body Kantumruy Pro.
+  Flower dressing: the bouquet `head-flowers/flower-3.webp` (trimmed from `flowers-3.png`, `$bouquet` in the Blade) cradles
+  the bottom of each couple oval with a small upside-down spray on the opposite shoulder (bride side mirrored), hangs from
+  the note card's top-left corner and stands on its bottom-right, and stands on both bottom corners of the finale arch
+  photo (`.bs-finale-frame` wraps the arch so the flowers are not clipped).
+  **Desktop (landscape)**: the last block of the CSS, `@media (min-width:900px) and (min-aspect-ratio:5/4)` (same query
+  as khmer-traditional-wedding); the phone layout above it is untouched. Same markup, same link. The garlands keep their
+  proportions (`--bs-cw` cover, `--bs-gw` page) and stay centred; the bouquet's flat-cut ends fade out through a mask on
+  `.bs-cover-fade` / `.bs-sticky-bottom` (`.bs-cover-fade` is `display:contents` on phones). Cover = name frame | title,
+  guest, open button, with blooms swaying on both edges (`.bs-dk-side`, desktop only). First section = a wide panel:
+  parents, «You are invited», guest, reception | rings, couple, date, with a hairline between them. Sections widen to
+  1100px: calendar | countdown, story timeline down the middle (alternating), gallery four across, venue | map, dress
+  code | guest notes (`.bs-sec--guests`), QR | gift details, finale photo | closing line.
+  Flower bands (desktop only): `.bs-band` strips along the top + bottom edge (on the cover inside the frame, on the page
+  pinned under the garlands), filled by the JS with a new random arrangement of `head-flowers/flower-1…3.webp` on every
+  load: a back row of bouquets (flower-3; upside down at the top) and single blooms (flower-1/2) between them, each with
+  its own size, tilt, mirror and sway; they grow in from the edge once the page is revealed and wiggle + rustle on tap.
+
+- **Green Wedding** — `wedding/green-wedding.blade.php` (prefix `gw`, CSS/JS `public/{css,js}/invitations/green-wedding.*`,
+  demo `/demo/wedding/green-wedding`, `?open=1` skips the cover). A wisteria night garden cloned from Blossom Swing (same
+  sections and fields, `WeddingData` + the kit), in deep green, gold and cream. Background: `assets/background/image/bg-green.webp`
+  (from `Bg-green.png`) drifting slowly, with twinkling stars and fireflies (a new scatter per load). Head frame: the
+  wisteria curtain `assets/head-flowers/top-frame.webp` (from `top-frame.png`). `$curtain()` cuts it into 11 overlapping
+  strands (feathered masks: the right strand fades in over a left one that stays solid under the seam), each swinging
+  round the top of its own band. Motion per strand (JS): a breeze of three unrelated sines that reaches strands later
+  the further right they hang (a wave rolling left → right) and leans them a little to the right; random gusts every
+  2–6 s with random strength (85 % left → right) crossing the curtain and kicking a soft damped spring; its own fast
+  flutter; a lagging skew so the tips trail. A tap pushes strands away from the finger, a brushing finger pushes the ones
+  it passes, a fast scroll is a gust, all with `rustle.wav`. The curtain unrolls left → right when it first shows. It
+  frames the cover and stays pinned to the top of the page after
+  opening (lifting by up to 40 % as you scroll, `--gw-lift`); on desktop both repeat it four times across the full
+  screen width (every other copy mirrored, `$curtain($class, true)`), so it is shorter and fills the width; phones show
+  one copy. It also crowns the RSVP card. The title is gold Moul lettering
+  with a sweeping shine (no image). The names + date sit in a gold double-line heart drawn in SVG (it draws itself in)
+  on dark glass clipped to the heart, lit like polished gold: every 8 s a band of light sweeps slowly across the lines (an animated SVG
+  gradient stroke, top-left → bottom-right), a lens-flare star blooms where it passes (left lobe, lower right curve), and the glow breathes.
+  Couple photos, the note card and the finale arch are plain gold-framed (no flowers). Opening: gold rings, a big gust as the curtain
+  rises away, a green-white light with wisteria petals, leaves and gold sparks, then the page with its curtain unrolling.
+  Butterflies instead of the shared `<x-flower-drop>`: the template's own canvas (`fall` in the JS) — glowing
+  cream-gold, mint and pearl butterflies that flap, glide, wander and turn back from the edges, are carried by the same
+  gusts as the curtain, and dart away (soft pop) when tapped near; `fall.drop()` releases a few on opening, RSVP and
+  «send love». `accent_color` = the gold of the names (default `#e2c27d`).
 
 - **Vellum Garden** — `wedding/vellum-garden.blade.php` (CSS/JS `public/{css,js}/invitations/vellum-garden.*`,
   demo `/demo/wedding/vellum-garden`, `?open=1` skips the envelope). Fine-art garden look: ivory linen, botanical line
