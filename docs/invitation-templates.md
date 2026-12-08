@@ -477,6 +477,10 @@ that set it off already play theirs.
   gusts as the curtain, and dart away (soft pop) when tapped near; `fall.drop()` releases a few on opening, RSVP and
   «send love». `accent_color` = the gold of the names (default `#e2c27d`).
 
+- **First Love Wedding** — `wedding/first-love-wedding.blade.php` (prefix `rb`, CSS/JS
+  `public/{css,js}/invitations/first-love-wedding.*`, demo `/demo/wedding/first-love-wedding`). Starts as an exact
+  clone of Royal Blue Wedding (same stage/frame/corner assets under `royal-blue*`); restyle from here. Fields: same as Royal Blue below.
+
 - **Royal Blue Wedding** — `wedding/royal-blue-wedding.blade.php` (prefix `rb`, CSS/JS
   `public/{css,js}/invitations/royal-blue-wedding.*`, demo `/demo/wedding/royal-blue-wedding`, `?open=1` skips the cover).
   A grand blue-and-white floral stage, built on `WeddingData` + the kit; every wedding field, each section hiding itself
