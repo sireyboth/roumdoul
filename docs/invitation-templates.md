@@ -653,3 +653,26 @@ Include it with `@include('invitations.partials.photo-feed', ['photos' => $urls,
 - Demo: `/templates/khmer-traditional-wedding/demo?photos=15` previews N photos (1–30).
 - `?autoscroll=1` starts the slow auto-scroll (for screen recordings); touch/wheel/key stops it.
 - `?snap=proximity|mandatory` turns on page scroll-snap for testing; the partial defaults to none.
+
+## Accent colour (`--accent`) and dress-code circles
+
+**Accent.** `App\Support\Invitations\Accent` is the one place that decides the colour: a saved `accent_color` counts only
+when it is exactly `#rrggbb`, else the template's own default. Every template puts
+`{{ \App\Support\Invitations\Accent::forTemplate('green-wedding', $accent) }}` at the start of its root `style`, which gives
+`--accent`, `--accent-soft` (18 % of it on white) and `--accent-contrast` (white or near-black, whichever reads better).
+The editor's live preview sets the same three on its panel as the customer picks a colour (`setAccent()` in `livePreview.js`).
+
+Colours that are tints/shades of the accent (the golds and pinks in a template's CSS, JS and SVG attributes) are listed per
+template in `App\Support\Invitations\AccentFamilies` and written as `var(--ac-f6e2a6, #f6e2a6)` — the original hex is the
+fallback, so a template with no saved colour looks exactly as before; with a custom colour `forTemplate()` emits each
+`--ac-xxxxxx` shifted the way the accent moved (`Accent::shift()`). Canvas/JS colours use `__acc('#f6e2a6')` (top of the
+template's JS). Text on accent-filled buttons uses `var(--ac-on, #original)`. A new template: add its default + tints to
+`AccentFamilies`, add `forTemplate()` to its root, and write its accent colours as `var(--ac-…, #hex)` (or use `var(--accent)`).
+Not recoloured on purpose: image artwork (garlands, curtains, frames — `*.webp`) and colours inside `data:` URIs, plus each
+template's multi-colour theme (e.g. Kbach Meas' reds, Paper Bloom's coloured sheets).
+
+**Dress-code circles.** `dress_code_colors` (type `colors`, free): a list of up to 4 `#rrggbb` strings in `field_values`.
+`DressCode::chosen()` cleans it (valid, unique, max 4, preset names); `DressCode::resolve($fields, $text)` returns the circles
+when any are chosen, else the colours named in the `dress_code` text (so older invitations still work). `dress_code` stays as
+an optional «Dress code note». Server rules: `InvitationManagePage::saveRules()`; editor control: `dressColors` Alpine
+component (`resources/js/modules/dressColors.js`).

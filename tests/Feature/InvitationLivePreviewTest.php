@@ -42,7 +42,8 @@ class InvitationLivePreviewTest extends TestCase
     {
         // not drawn on purpose: settings, links and media that have no place in a wireframe
         $notDrawn = ['music_url', 'music_file', 'accent_color', 'cta_url', 'gallery_feed', 'title_image',
-            'rsvp_enabled', 'countdown_enabled', 'event_schedule', 'story_chapters', 'photo_gallery'];
+            'rsvp_enabled', 'countdown_enabled', 'event_schedule', 'story_chapters', 'photo_gallery',
+            'dress_code_colors']; // drawn as circles in data-preview-colors, see AccentAndDressCodeTest
         $allFields = array_keys(InvitationTemplate::FIELD_CATALOG);
         $invitation = $this->invitation($allFields, ['groom_name' => 'Sopha', 'event_date' => '2030-01-01T17:00']);
 

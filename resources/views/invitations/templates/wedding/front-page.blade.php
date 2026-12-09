@@ -161,7 +161,7 @@
     $mapUrl = $mapLink ?: ($mapQuery ? 'https://maps.google.com/?q='.urlencode($mapQuery) : null);
     $mapEmbed = ($mapPinned || $venueAddress !== '') && $mapQuery ? 'https://www.google.com/maps?q='.urlencode($mapQuery).'&z=16&output=embed' : null;
     $dressCode = $isUnlocked('dress_code') ? $text('dress_code') : '';
-    $dressColours = \App\Support\Invitations\DressCode::colours($dressCode);
+    $dressColours = \App\Support\Invitations\DressCode::resolve($fields, $dressCode);
 
     // ---- RSVP, gift, contacts, letters ----
     $showRsvp = ! empty($fields['rsvp_enabled']) && $isUnlocked('rsvp_enabled');
@@ -232,7 +232,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..900;1,6..96,400..900&family=Archivo:wdth,wght@62..125,300..800&family=Moul&family=Noto+Serif+Khmer:wght@400;600;700&family=Kantumruy+Pro:wght@300..700&display=swap">
 <link rel="stylesheet" href="{{ $fpAsset('css/invitations/front-page.css') }}">
 
-<div class="fp" id="fpTop" style="--fp-accent: {{ $accent }};">
+<div class="fp" id="fpTop" style="{{ \App\Support\Invitations\Accent::forTemplate('front-page', $accent) }} --fp-accent: {{ $accent }};">
 
   {{-- rose petals in the accent colour, falling in 3D (shared component). A tap drops a handful,
        a scratched card bursts into petals, a map pin lets a few fall. --}}
@@ -505,7 +505,7 @@
             <p class="fp-label fp-rv">ទីកន្លែងប្រារព្ធពិធី</p>
             @if ($venueName !== '')<h2 class="fp-venue-name fp-mask fp-rv{{ $isKh($venueName) ? ' fp-kh' : '' }}"><span>{{ $venueName }}</span></h2>@endif
             @if ($venueAddress !== '')<p class="fp-venue-addr fp-rv">{{ $venueAddress }}</p>@endif
-            @if ($dressCode !== '')
+            @if (($dressCode !== '' || $dressColours))
               <div class="fp-venue-dress fp-rv">
                 <span class="fp-label">សម្លៀកបំពាក់</span>
                 @if ($dressColours)
@@ -515,7 +515,7 @@
                     @endforeach
                   </ul>
                 @endif
-                <p>{{ $dressCode }}</p>
+                @if ($dressCode !== '')<p>{{ $dressCode }}</p>@endif
               </div>
             @endif
             @if ($mapUrl)

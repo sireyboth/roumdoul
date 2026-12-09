@@ -2,7 +2,7 @@
    Layered paper-cut, handmade and bright. Latin faces are always followed by a Khmer face. */
 
 .pb{
-  --pb-accent:#e58f8f;
+  --pb-accent:var(--ac-e58f8f, #e58f8f);
   --pb-cream:#fdf6ee;
   --pb-butter:#f6dca6;
   --pb-ink:#4b3a34;
@@ -388,7 +388,7 @@ html.pb-locked, html.pb-locked body{ overflow:hidden; }
 .pb-rsvp-form textarea{ width:100%; margin-top:14px; padding:12px 14px; border:0; border-radius:10px; background:repeating-linear-gradient(#fff 0 29px, color-mix(in srgb, var(--pb-accent) 22%, transparent) 29px 30px); color:var(--pb-ink); font:inherit; line-height:30px; resize:vertical; box-shadow:inset 0 0 0 1.5px #ecdfd0; }
 .pb-rsvp-form textarea:focus{ outline:none; box-shadow:inset 0 0 0 2px var(--pb-accent); }
 .pb-rsvp-form .pb-btn{ align-self:center; margin-bottom:8px; }
-.pb-err{ margin:0; color:#b4473b; font-size:.9rem; min-height:0; }
+.pb-err{ margin:0; color:var(--ac-b4473b, #b4473b); font-size:.9rem; min-height:0; }
 .pb-rsvp.is-folding{ animation:pb-fold .7s cubic-bezier(.5,0,.7,.4) forwards; transform-origin:50% 50%; }
 @keyframes pb-fold{ 0%{ transform:none; } 40%{ transform:perspective(600px) rotateX(70deg) scale(.8); } 100%{ transform:perspective(600px) rotateX(88deg) scale(.15) rotate(30deg); opacity:0; } }
 .pb-plane{ position:absolute; left:50%; top:40%; z-index:5; width:76px; margin-left:-38px; opacity:0; pointer-events:none; filter:drop-shadow(0 8px 6px rgba(70,40,30,.3)); }

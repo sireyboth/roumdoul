@@ -1,3 +1,17 @@
+const __acc = (function () {
+  // the template's tints of the accent colour: --ac-xxxxxx on its root (App\Support\Invitations\Accent::forTemplate)
+  const cache = {}
+  return function (hex) {
+    if (cache[hex]) return cache[hex]
+    const root = document.querySelector('.gh')
+    if (!root) return hex
+    let key = hex.slice(1).toLowerCase()
+    if (key.length === 3) key = key.replace(/./g, '$&$&')
+    const value = getComputedStyle(root).getPropertyValue('--ac-' + key).trim()
+    return (cache[hex] = value || hex)
+  }
+})();
+
 /* Golden Hour — resources/views/invitations/templates/wedding/golden-hour.blade.php */
 (function () {
   'use strict';
@@ -11,7 +25,7 @@
   var sfxUrls = config.sfx || {};
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var khDigits = function (v) { return String(v).replace(/\d/g, function (d) { return '០១២៣៤៥៦៧៨៩'[d]; }); };
-  var accent = getComputedStyle(root).getPropertyValue('--gh-accent').trim() || '#d4a76a';
+  var accent = getComputedStyle(root).getPropertyValue('--gh-accent').trim() || __acc('#d4a76a');
 
   /* ─────────── sound: little effects + the music, one mute button ───────────
      Effects only play after the guest's first tap, and stay soft under the song. */
@@ -418,7 +432,7 @@
           form.classList.remove('show');
           sfx('reveal', .4);
           var r = thanks.getBoundingClientRect();
-          dust.burst(r.left + r.width / 2, r.top, 30, [accent, '#fff1d6', '#f3c9a8']);
+          dust.burst(r.left + r.width / 2, r.top, 30, [accent, '#fff1d6', __acc('#f3c9a8')]);
           hearts(thanks, 16);
         }
       };

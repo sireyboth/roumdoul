@@ -110,7 +110,7 @@ class InvitationWorkspaceTest extends TestCase
         $invitation = Invitation::factory()->create(['customer_id' => $customer->id]);
 
         $this->actingAs($customer, 'customer')
-            ->get('/dashboard/invitations/'.$invitation->id)
+            ->get('/dashboard/invitations/'.$invitation->id.'?tab=overview')
             ->assertOk()
             ->assertSee('id="toast-root"', false);
     }

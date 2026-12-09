@@ -1,11 +1,13 @@
 <?php
 
+use App\Http\Controllers\InvitationEditorController;
 use App\Http\Controllers\InvitationPreviewController;
 use App\Http\Controllers\InvitationRsvpController;
 use App\Http\Controllers\InvitationShowController;
 use App\Http\Controllers\InvitationTemplateDemoController;
 use App\Http\Controllers\LocaleSwitchController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Middleware\OpenEditorFirst;
 use App\Livewire\Pages\AboutPage;
 use App\Livewire\Pages\Auth\LoginPage;
 use App\Livewire\Pages\Auth\RegisterPage;
@@ -70,7 +72,20 @@ Route::middleware('guest:customer')->group(function () {
 Route::middleware('auth:customer')->group(function () {
     Route::get('/dashboard', DashboardPage::class)->name('dashboard');
     Route::get('/dashboard/profile', ProfilePage::class)->name('dashboard.profile');
-    Route::get('/dashboard/invitations/{invitation}', InvitationManagePage::class)->name('dashboard.invitations.show');
+    Route::get('/dashboard/invitations/{invitation}', InvitationManagePage::class)->middleware(OpenEditorFirst::class)->name('dashboard.invitations.show');
+    // The step-by-step editor and the small JSON endpoints it uses (autosave, uploads, publish, guest links)
+    Route::get('/dashboard/invitations/{invitation}/edit', [InvitationEditorController::class, 'show'])->name('dashboard.invitations.editor');
+    Route::middleware('throttle:240,1')->group(function () {
+        Route::patch('/dashboard/invitations/{invitation}/edit/values', [InvitationEditorController::class, 'values'])->name('dashboard.invitations.editor.values');
+        Route::post('/dashboard/invitations/{invitation}/edit/publish', [InvitationEditorController::class, 'publish'])->name('dashboard.invitations.editor.publish');
+        Route::get('/dashboard/invitations/{invitation}/edit/guests', [InvitationEditorController::class, 'guests'])->name('dashboard.invitations.editor.guests');
+        Route::post('/dashboard/invitations/{invitation}/edit/guests', [InvitationEditorController::class, 'addGuest']);
+        Route::delete('/dashboard/invitations/{invitation}/edit/guests/{recipient}', [InvitationEditorController::class, 'removeGuest'])->whereNumber('recipient');
+    });
+    Route::middleware('throttle:90,1')->group(function () {
+        Route::post('/dashboard/invitations/{invitation}/edit/upload', [InvitationEditorController::class, 'upload'])->name('dashboard.invitations.editor.upload');
+        Route::post('/dashboard/invitations/{invitation}/edit/audio', [InvitationEditorController::class, 'audio'])->name('dashboard.invitations.editor.audio');
+    });
     Route::get('/dashboard/invitations/{invitation}/preview', InvitationPreviewController::class)->middleware('guest.locale')->name('dashboard.invitations.preview');
     Route::get('/dashboard/orders/{order}', OrderDetailPage::class)->name('dashboard.orders.show');
     Route::get('/order/{order}/confirmation', OrderConfirmationPage::class)->name('order.confirmation');

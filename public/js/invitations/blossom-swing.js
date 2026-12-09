@@ -1,3 +1,17 @@
+const __acc = (function () {
+  // the template's tints of the accent colour: --ac-xxxxxx on its root (App\Support\Invitations\Accent::forTemplate)
+  const cache = {}
+  return function (hex) {
+    if (cache[hex]) return cache[hex]
+    const root = document.querySelector('.bs')
+    if (!root) return hex
+    let key = hex.slice(1).toLowerCase()
+    if (key.length === 3) key = key.replace(/./g, '$&$&')
+    const value = getComputedStyle(root).getPropertyValue('--ac-' + key).trim()
+    return (cache[hex] = value || hex)
+  }
+})();
+
 /* Blossom Swing — resources/views/invitations/templates/wedding/blossom-swing.blade.php (CSS: public/css/invitations/blossom-swing.css)
 
    Every [data-swing] garland is a little branch of nested .bs-bone pieces (one per flower cluster): the middle cluster
@@ -176,7 +190,7 @@
      corners, or the arched top of the wide photos (CSS shrinks 999px radii so the top becomes a half circle the width
      of the box). Drawn in pixels and redrawn on resize, so the dots never stretch. */
   var dotSeq = 0, SVGNS = 'http://www.w3.org/2000/svg';
-  var dotAccent = (getComputedStyle(root).getPropertyValue('--bs-accent') || '').trim() || '#d0668c';
+  var dotAccent = (getComputedStyle(root).getPropertyValue('--bs-accent') || '').trim() || __acc('#d0668c');
   var drawDots = function (b) {
     var w = b.offsetWidth, h = b.offsetHeight;
     if (!w || !h) return;
@@ -333,7 +347,7 @@
   if (!cover) { root.classList.add('bs-landed'); start(); return; }
 
   var make = function (cls, parent) { var e = document.createElement('i'); e.className = cls; parent.appendChild(e); return e; };
-  var accent = (getComputedStyle(root).getPropertyValue('--bs-accent') || '').trim() || '#d0668c';
+  var accent = (getComputedStyle(root).getPropertyValue('--bs-accent') || '').trim() || __acc('#d0668c');
 
   // returns a Promise that resolves once the light covers the whole screen, and fade() to dissolve it
   var blossomBurst = function (x, y) {

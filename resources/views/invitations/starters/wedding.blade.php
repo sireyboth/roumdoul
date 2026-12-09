@@ -151,12 +151,12 @@
     @endif
 
     {{-- guest notes: dress code is ALWAYS swatches --}}
-    @if ($w->dressCode !== '' || $w->whatToBring !== '' || $w->rsvpBy)
+    @if (($w->dressCode !== '' || $w->dressColours) || $w->whatToBring !== '' || $w->rsvpBy)
       <section class="st-sec"><h3 class="st-h">ព័ត៌មានសម្រាប់ភ្ញៀវ</h3>
-        @if ($w->dressCode !== '')<div class="st-card ik-r" data-ik="up">
+        @if (($w->dressCode !== '' || $w->dressColours))<div class="st-card ik-r" data-ik="up">
           <b>ពណ៌សម្លៀកបំពាក់</b>
           @if ($w->dressColours)<ul class="st-swatches">@foreach ($w->dressColours as $c)<li style="--c:{{ $c['hex'] }}"><i></i><span class="{{ trim($kh($c['name'])) }}">{{ $c['name'] }}</span></li>@endforeach</ul>@endif
-          <p>{{ $w->dressCode }}</p></div>@endif
+          @if ($w->dressCode !== '')<p>{{ $w->dressCode }}</p>@endif</div>@endif
         @if ($w->whatToBring !== '')<p class="ik-r" data-ik="up"><b>សូមយកមកជាមួយ:</b> {{ $w->whatToBring }}</p>@endif
         @if ($w->rsvpBy)<p class="ik-r" data-ik="up"><b>សូមឆ្លើយតបមុន:</b> {{ $w->rsvpBy }}</p>@endif
       </section>

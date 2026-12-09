@@ -1,3 +1,17 @@
+const __acc = (function () {
+  // the template's tints of the accent colour: --ac-xxxxxx on its root (App\Support\Invitations\Accent::forTemplate)
+  const cache = {}
+  return function (hex) {
+    if (cache[hex]) return cache[hex]
+    const root = document.querySelector('.cb')
+    if (!root) return hex
+    let key = hex.slice(1).toLowerCase()
+    if (key.length === 3) key = key.replace(/./g, '$&$&')
+    const value = getComputedStyle(root).getPropertyValue('--ac-' + key).trim()
+    return (cache[hex] = value || hex)
+  }
+})();
+
 /* Chrome Bow — modern birthday (resources/views/invitations/templates/birthday/chrome-bow.blade.php)
    Built on the shared InviteKit (sound, reveals, FLIP preview, countdown, RSVP, copy, fly, settle).
    Own parts: canvas confetti, the bubble-balloon pop opening, candles to blow, holo ticket tilt, scroll effects. */
@@ -14,7 +28,7 @@
     var kit = InviteKit({ root: root, cover: !!cover });
     var reduce = kit.reduce;
     var css = getComputedStyle(root);
-    var accent = css.getPropertyValue('--cb-accent').trim() || '#ff4fa0';
+    var accent = css.getPropertyValue('--cb-accent').trim() || __acc('#ff4fa0');
     var accentL = css.getPropertyValue('--cb-accent-l').trim() || '#ffb0d4';
 
     /* ───────── confetti (one fixed canvas, runs only while pieces are alive) ───────── */

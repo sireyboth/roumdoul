@@ -158,7 +158,7 @@
     }
     // dress code: always shown as colour swatches (Khmer / English colour words or #hex → DressCode), text under them
     $dressCode = trim($fields['dress_code'] ?? '');
-    $dressColours = \App\Support\Invitations\DressCode::colours($dressCode);
+    $dressColours = \App\Support\Invitations\DressCode::resolve($fields, $dressCode);
     $notes = collect([
         ['bring', 'សូមយកមកជាមួយ', 'What to bring', trim($fields['what_to_bring'] ?? '')],
         ['reply', 'សូមឆ្លើយតបមុន', 'Kindly reply by', (string) $rsvpBy],
@@ -209,7 +209,7 @@
 <link rel="stylesheet" href="{{ $ghAsset('css/invitations/golden-hour.css') }}">
 <noscript><style>.gh-gate{display:none}.gh-page{visibility:visible!important}.gh-hero-in{opacity:1!important}.gh-a{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important}</style></noscript>
 
-<div class="gh{{ $skipGate ? ' is-open' : '' }}" style="--gh-accent: {{ $accent }};">
+<div class="gh{{ $skipGate ? ' is-open' : '' }}" style="{{ \App\Support\Invitations\Accent::forTemplate('golden-hour', $accent) }} --gh-accent: {{ $accent }};">
 
   {{-- ============ 0 · COVER: the couple's photo + «Open» ============ --}}
   @unless ($skipGate)
@@ -518,10 +518,10 @@
     @endif
 
     {{-- ============ 10 · GUEST NOTES ============ --}}
-    @if ($dressCode !== '' || $notes->isNotEmpty())
+    @if (($dressCode !== '' || $dressColours) || $notes->isNotEmpty())
       <section class="gh-sec" id="gh-notes">
         {!! $head('ព័ត៌មានសម្រាប់ភ្ញៀវ', 'Good to know') !!}
-        @if ($dressCode !== '')
+        @if (($dressCode !== '' || $dressColours))
           <div class="gh-card gh-dress gh-a" data-a="zoom">
             <span class="gh-note-ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6a2 2 0 1 1 2-2M12 6v1.5L3 14h18l-9-6.5"/><path d="M5 14v6h14v-6"/></svg></span>
             <p class="gh-label">ពណ៌សម្លៀកបំពាក់</p>
@@ -536,7 +536,7 @@
                 @endforeach
               </ul>
             @endif
-            <p class="gh-body">{{ $dressCode }}</p>
+            @if ($dressCode !== '')<p class="gh-body">{{ $dressCode }}</p>@endif
           </div>
         @endif
         <div class="gh-notes">

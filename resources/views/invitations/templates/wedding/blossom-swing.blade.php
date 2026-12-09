@@ -108,7 +108,7 @@
 <link rel="preload" as="image" href="{{ $khTitleSrc }}">
 <link rel="stylesheet" href="{{ $bsAsset('css/invitations/blossom-swing.css') }}">
 
-<div class="bs{{ $skipCover ? ' is-open' : '' }}" style="--ik-accent:{{ $w->accent }}; --bs-accent:{{ $w->accent }}; --bs-smoke-wide:url('{{ $bsAsset('images/invitations/assets/background/image/bg-pink-smoke-wide.webp') }}'); --bs-smoke-tall:url('{{ $bsAsset('images/invitations/assets/background/image/bg-pink-smoke-tall.webp') }}');" data-rsvp-url="{{ $w->rsvpUrl }}" data-blooms="{{ collect(range(1, 3))->map(fn ($i) => $bsAsset("images/invitations/assets/head-flowers/flower-{$i}.webp"))->implode('|') }}">
+<div class="bs{{ $skipCover ? ' is-open' : '' }}" style="{{ \App\Support\Invitations\Accent::forTemplate('blossom-swing', $w->accent) }} --ik-accent:{{ $w->accent }}; --bs-accent:{{ $w->accent }}; --bs-smoke-wide:url('{{ $bsAsset('images/invitations/assets/background/image/bg-pink-smoke-wide.webp') }}'); --bs-smoke-tall:url('{{ $bsAsset('images/invitations/assets/background/image/bg-pink-smoke-tall.webp') }}');" data-rsvp-url="{{ $w->rsvpUrl }}" data-blooms="{{ collect(range(1, 3))->map(fn ($i) => $bsAsset("images/invitations/assets/head-flowers/flower-{$i}.webp"))->implode('|') }}">
   {{-- the flowers start folded (they bloom open from JS); if the script never runs they show after 3 s anyway --}}
   <script>(function (r) { r.classList.add('js', 'bs-bud'); setTimeout(function () { if (!r.classList.contains('bs-live')) r.classList.remove('bs-bud'); }, 3000); })(document.currentScript.parentNode);</script>
   {{-- pink smoke background, drifting slowly (two layers moving against each other) --}}
@@ -200,7 +200,7 @@
                 {{-- oval photo: gradient pink → gold ring, white gap, flowers on the outer bottom corner --}}
                 <div class="bs-oval{{ $loop->first ? '' : ' is-right' }}">
                   <div class="bs-oval-ring">
-                    <button type="button" class="bs-oval-photo" data-ik-photo data-group="couple" data-full="{{ $photo }}" data-cap="{{ $name }}"><img src="{{ $photo }}" alt="{{ $name }}" loading="lazy"></button>
+                    <button type="button" class="bs-oval-photo" data-ik-photo data-group="couple" data-g="{{ $loop->index }}" data-full="{{ $photo }}" data-cap="{{ $name }}"><img src="{{ $photo }}" alt="{{ $name }}" loading="lazy"></button>
                   </div>
                   {{-- the flowers-3 bouquet tucked on the oval's outer bottom corner --}}
                   <span class="bs-oval-fl" aria-hidden="true"><img class="b1" src="{{ $bouquet }}" alt="" loading="lazy" draggable="false"></span>
@@ -302,16 +302,16 @@
       </section>
     @endif
 
-    @if ($w->dressCode !== '' || $w->whatToBring !== '' || $w->rsvpBy)
+    @if (($w->dressCode !== '' || $w->dressColours) || $w->whatToBring !== '' || $w->rsvpBy)
       <section class="bs-sec bs-sec--guests">
         <h3 class="bs-h ik-r" data-ik="up"><span class="en">For our guests</span>ព័ត៌មានសម្រាប់ភ្ញៀវ</h3>
-        @if ($w->dressCode !== '')
+        @if (($w->dressCode !== '' || $w->dressColours))
           <div class="bs-card ik-r" data-ik="up">
             <b>ពណ៌សម្លៀកបំពាក់</b>
             @if ($w->dressColours)
               <ul class="bs-swatches">@foreach ($w->dressColours as $c)<li style="--c:{{ $c['hex'] }}"><i></i><span class="{{ trim($kh($c['name'])) }}">{{ $c['name'] }}</span></li>@endforeach</ul>
             @endif
-            <p class="bs-soft">{{ $w->dressCode }}</p>
+            @if ($w->dressCode !== '')<p class="bs-soft">{{ $w->dressCode }}</p>@endif
           </div>
         @endif
         <div class="bs-notes">

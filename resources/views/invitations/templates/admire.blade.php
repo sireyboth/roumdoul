@@ -1,5 +1,5 @@
 @php
-    $accent = $fields['accent_color'] ?? '#c9a34e';
+    $accent = \App\Support\Invitations\Accent::resolve($fields['accent_color'] ?? null, '#c9a34e');
     $senderName = $fields['sender_name'] ?? '';
     $headline = $fields['headline'] ?? "I have a surprise for you, but first, let's play a game.";
     $message = $fields['message'] ?? '';
@@ -98,7 +98,7 @@
   }"
   @mousemove.window="parallax($event)"
   @touchmove.window="parallax($event)"
-  style="--accent: {{ $accent }}"
+  style="{{ \App\Support\Invitations\Accent::style($accent, $accent) }}"
   :style="`--px: ${px}; --py: ${py}`"
   class="admire relative min-h-screen overflow-hidden bg-[#0b0710] text-white"
 >

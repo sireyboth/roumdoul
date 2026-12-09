@@ -216,6 +216,39 @@
       class="w-full rounded-lg border border-plum-200 bg-transparent px-4 py-3 text-base focus:border-brand-500 focus:outline-none dark:border-plum-700" />
     @break
 
+  @case('colors')
+    {{-- Dress-code colour circles: tap to choose / tap again to remove, at most 4, plus any other colour.
+         Alpine owns the list (wire:ignore); every change is written to the form state without a server
+         round trip ($wire.$set(..., false)) and announced to the live preview. --}}
+    @php
+      $dressMax = \App\Support\Invitations\DressCode::MAX_CHOSEN;
+      $dressPresets = collect(\App\Support\Invitations\DressCode::PRESETS)->map(fn ($name, $hex) => ['hex' => $hex, 'name' => __($name)])->values();
+    @endphp
+    <div wire:ignore wire:key="colors-{{ $key }}"
+      x-data="dressColors({ key: '{{ $key }}', max: {{ $dressMax }}, selected: @js(\App\Support\Invitations\DressCode::chosen($fieldValues[$key] ?? [])), presets: @js($dressPresets) })">
+      <div class="flex flex-wrap items-center gap-2" role="group" aria-label="{{ $catalogField['label'] }}">
+        <template x-for="c in presets" :key="c.hex">
+          <button type="button" @click="toggle(c.hex)" :title="c.name" :aria-label="c.name" :aria-pressed="has(c.hex)"
+            class="relative flex h-11 w-11 items-center justify-center rounded-full border border-black/15 shadow-sm transition focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2"
+            :class="has(c.hex) ? 'ring-2 ring-plum-900 ring-offset-2 dark:ring-white' : ''" :style="`background:${c.hex}`">
+            <svg x-show="has(c.hex)" style="display:none" viewBox="0 0 20 20" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" :style="`color:${isLight(c.hex) ? '#2B1B17' : '#fff'}`"><path d="M4 10.5l4 4 8-9"/></svg>
+          </button>
+        </template>
+        <template x-for="c in custom" :key="c.hex">
+          <button type="button" @click="toggle(c.hex)" :title="c.name" :aria-label="c.name" aria-pressed="true"
+            class="relative flex h-11 w-11 items-center justify-center rounded-full border border-black/15 shadow-sm ring-2 ring-plum-900 ring-offset-2 focus:outline-none focus-visible:ring-brand-400 dark:ring-white" :style="`background:${c.hex}`">
+            <svg viewBox="0 0 20 20" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" :style="`color:${isLight(c.hex) ? '#2B1B17' : '#fff'}`"><path d="M4 10.5l4 4 8-9"/></svg>
+          </button>
+        </template>
+        <label x-show="selected.length < max" class="flex min-h-11 cursor-pointer items-center gap-2 rounded-full border border-plum-200 px-3 text-sm font-medium text-plum-700 dark:border-plum-700 dark:text-plum-200">
+          <input type="color" value="#c2547a" @change="add($event.target.value)" class="h-6 w-6 cursor-pointer border-0 bg-transparent p-0" aria-label="{{ __('Other colour') }}" />
+          {{ __('Other colour') }}
+        </label>
+      </div>
+      <p class="mt-2 text-xs text-plum-500" aria-live="polite"><span x-text="selected.length"></span> / {{ $dressMax }} {{ __('chosen') }} &middot; {{ __('Tap a colour again to remove it.') }}</p>
+    </div>
+    @break
+
   @case('color')
     <input id="input-{{ $key }}" type="color" wire:model="fieldValues.{{ $key }}" class="h-12 w-full cursor-pointer rounded-lg border border-plum-200 bg-transparent p-1 dark:border-plum-700" />
     @break

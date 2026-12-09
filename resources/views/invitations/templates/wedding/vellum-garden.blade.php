@@ -109,7 +109,7 @@
     // dress code: the colours the couple names (Khmer or English words, or #hex codes) become fabric swatches,
     // in the order they're written; the text itself always shows under them
     $dressCode = $isUnlocked('dress_code') ? trim($fields['dress_code'] ?? '') : '';
-    $dressColours = \App\Support\Invitations\DressCode::colours($dressCode);
+    $dressColours = \App\Support\Invitations\DressCode::resolve($fields, $dressCode);
     $story = collect($isUnlocked('story_chapters') ? ($fields['story_chapters'] ?? []) : [])
         ->filter(fn ($row) => ! empty($row['title']) || ! empty($row['text']))->values();
     // a chapter title may be «Place | when»: the story card shows both, the map uses them for its pins
@@ -319,7 +319,7 @@
 <link rel="stylesheet" href="{{ $vgAsset('css/invitations/vellum-garden.css') }}">
 <noscript><style>.vg-gate{display:none}.vg-sound{opacity:1}</style></noscript>
 
-<div class="vg{{ $skipGate ? ' is-open' : '' }}" style="--vg-accent: {{ $accent }};">
+<div class="vg{{ $skipGate ? ' is-open' : '' }}" style="{{ \App\Support\Invitations\Accent::forTemplate('vellum-garden', $accent) }} --vg-accent: {{ $accent }};">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
       <radialGradient id="vg-wax" cx=".38" cy=".32" r=".8">
@@ -710,7 +710,7 @@
     @endif
 
     {{-- ============ 7b · DRESS CODE: the colours named in dress_code become fabric swatches ============ --}}
-    @if ($dressCode !== '')
+    @if (($dressCode !== '' || $dressColours))
       <section class="vg-sec" id="vg-dress">
         <div class="vg-card vg-vellum vg-dress {{ $rv }}">
           {!! $pressed('babys-breath', 'tr') !!}
@@ -729,7 +729,7 @@
               @endforeach
             </ul>
           @endif
-          <p class="vg-body">{{ $dressCode }}</p>
+          @if ($dressCode !== '')<p class="vg-body">{{ $dressCode }}</p>@endif
         </div>
       </section>
     @endif

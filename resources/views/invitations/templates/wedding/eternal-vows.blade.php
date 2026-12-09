@@ -145,13 +145,13 @@
 
     // guest notes. Dress code is always colour swatches (DressCode), with the text under them
     $dressCode = trim($fields['dress_code'] ?? '');
-    $dressColours = \App\Support\Invitations\DressCode::colours($dressCode);
+    $dressColours = \App\Support\Invitations\DressCode::resolve($fields, $dressCode);
     $whatToBring = trim($fields['what_to_bring'] ?? '');
     $rsvpBy = null;
     if (! empty($fields['rsvp_deadline']) && ($d = \App\Support\Invitations\EventDate::parse($fields['rsvp_deadline']))) {
         $rsvpBy = $khDate($d);
     }
-    $showNotes = $dressCode !== '' || $whatToBring !== '' || $rsvpBy;
+    $showNotes = ($dressCode !== '' || $dressColours) || $whatToBring !== '' || $rsvpBy;
 
     $showCountdown = $eventDate && ! empty($fields['countdown_enabled']) && $isUnlocked('countdown_enabled');
     $showRsvp = ! empty($fields['rsvp_enabled']) && $isUnlocked('rsvp_enabled');
@@ -345,7 +345,7 @@
 <noscript><style>.ev-gate{display:none}.ev-page{visibility:visible!important}.ev-r{opacity:1!important;transform:none!important;clip-path:none!important}.ev-hero-frame{visibility:visible!important}</style></noscript>
 
 <div class="ev{{ $skipGate ? ' is-open is-landed' : '' }}"
-  style="--ev-gold: {{ $accent }}; --ev-gold-hi: {{ $goldHi }}; --ev-gold-lo: {{ $goldLo }}; --ev-gold-xlo: {{ $goldXlo }}; --ev-dmk-light: {{ $damask($goldLo, .16) }}; --ev-dmk-dark: {{ $damask($accent, .1) }};">
+  style="{{ \App\Support\Invitations\Accent::forTemplate('eternal-vows', $accent) }} --ev-gold: {{ $accent }}; --ev-gold-hi: {{ $goldHi }}; --ev-gold-lo: {{ $goldLo }}; --ev-gold-xlo: {{ $goldXlo }}; --ev-dmk-light: {{ $damask($goldLo, .16) }}; --ev-dmk-dark: {{ $damask($accent, .1) }};">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
       {{-- the gold foil: its highlight slides with scroll and the pointer (JS moves the gradientTransform) --}}
@@ -696,7 +696,7 @@
       <section class="ev-sec {{ $tone() }}" id="ev-notes">
         {!! $decor() !!}
         {!! $head('Good to know', 'ព័ត៌មានសម្រាប់ភ្ញៀវកិត្តិយស') !!}
-        @if ($dressCode !== '')
+        @if (($dressCode !== '' || $dressColours))
           <div class="ev-card ev-dress ev-r" data-r="unfold">
             <span class="ev-card-corners" aria-hidden="true"></span>
             <p class="ev-caps">Dress code</p>
@@ -712,7 +712,7 @@
                 @endforeach
               </ul>
             @endif
-            <p class="ev-body">{{ $dressCode }}</p>
+            @if ($dressCode !== '')<p class="ev-body">{{ $dressCode }}</p>@endif
           </div>
         @endif
         @if ($whatToBring !== '' || $rsvpBy)

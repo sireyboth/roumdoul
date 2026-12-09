@@ -1,3 +1,17 @@
+const __acc = (function () {
+  // the template's tints of the accent colour: --ac-xxxxxx on its root (App\Support\Invitations\Accent::forTemplate)
+  const cache = {}
+  return function (hex) {
+    if (cache[hex]) return cache[hex]
+    const root = document.querySelector('.ev')
+    if (!root) return hex
+    let key = hex.slice(1).toLowerCase()
+    if (key.length === 3) key = key.replace(/./g, '$&$&')
+    const value = getComputedStyle(root).getPropertyValue('--ac-' + key).trim()
+    return (cache[hex] = value || hex)
+  }
+})();
+
 /* Eternal Vows — resources/views/invitations/templates/wedding/eternal-vows.blade.php */
 (function () {
   'use strict';
@@ -13,9 +27,9 @@
   var khDigits = function (v) { return String(v).replace(/\d/g, function (d) { return '០១២៣៤៥៦៧៨៩'[d]; }); };
   var $ = function (id) { return document.getElementById(id); };
   var css = getComputedStyle(root);
-  var gold = css.getPropertyValue('--ev-gold').trim() || '#b08d57';
-  var goldHi = css.getPropertyValue('--ev-gold-hi').trim() || '#e2cfa6';
-  var goldLo = css.getPropertyValue('--ev-gold-lo').trim() || '#6f5630';
+  var gold = css.getPropertyValue('--ev-gold').trim() || __acc('#b08d57');
+  var goldHi = css.getPropertyValue('--ev-gold-hi').trim() || __acc('#e2cfa6');
+  var goldLo = css.getPropertyValue('--ev-gold-lo').trim() || __acc('#6f5630');
   var gate = $('ev-gate');
   var center = function (el) { var r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 

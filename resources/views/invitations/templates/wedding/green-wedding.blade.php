@@ -89,13 +89,13 @@
             .'<span class="gw-nf-box">'
             .'<span class="gw-nf-glass" style="clip-path:url(#'.$g.'-clip);-webkit-clip-path:url(#'.$g.'-clip)"></span>'
             .'<svg class="gw-nf-art" viewBox="0 0 300 300" aria-hidden="true"><defs><linearGradient id="'.$g.'" x1="0" y1="0" x2="1" y2="1">'
-            .'<stop offset="0" stop-color="#f6e2a6"/><stop offset=".35" stop-color="#c99a45"/><stop offset=".55" stop-color="#fff1c4"/><stop offset=".8" stop-color="#b8913f"/><stop offset="1" stop-color="#f0d590"/></linearGradient>'
+            .'<stop offset="0" stop-color="var(--ac-f6e2a6, #f6e2a6)"/><stop offset=".35" stop-color="var(--ac-c99a45, #c99a45)"/><stop offset=".55" stop-color="#fff1c4"/><stop offset=".8" stop-color="var(--ac-b8913f, #b8913f)"/><stop offset="1" stop-color="var(--ac-f0d590, #f0d590)"/></linearGradient>'
             .'<linearGradient id="'.$g.'-sheen" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="300" y2="300">'
             .'<stop offset=".36" stop-color="#fff" stop-opacity="0"/><stop offset=".47" stop-color="#fff6d6" stop-opacity=".8"/><stop offset=".5" stop-color="#fff" stop-opacity="1"/>'
             .'<stop offset=".53" stop-color="#fff6d6" stop-opacity=".8"/><stop offset=".64" stop-color="#fff" stop-opacity="0"/>'
             .'<animateTransform attributeName="gradientTransform" type="translate" values="-420 -420;420 420;420 420" keyTimes="0;.45;1" dur="8s" repeatCount="indefinite" calcMode="spline" keySplines=".42 0 .58 1;0 0 1 1"/>'
             .'</linearGradient>'
-            .'<radialGradient id="'.$g.'-halo"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="#ffe9a8" stop-opacity=".45"/><stop offset="1" stop-color="#e2c27d" stop-opacity="0"/></radialGradient>'
+            .'<radialGradient id="'.$g.'-halo"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="var(--ac-ffe9a8, #ffe9a8)" stop-opacity=".45"/><stop offset="1" stop-color="var(--ac-e2c27d, #e2c27d)" stop-opacity="0"/></radialGradient>'
             .'<filter id="'.$g.'-glow" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
             .'<clipPath id="'.$g.'-clip" clipPathUnits="objectBoundingBox"><path d="'.$unit.'"/></clipPath></defs>'
             .'<path class="gw-nf-line" d="'.$heart[0].'" pathLength="1" stroke="url(#'.$g.')" stroke-width="1.6"/>'
@@ -123,7 +123,7 @@
 <link rel="preload" as="image" href="{{ $gwAsset('images/invitations/assets/head-flowers/green-top-frame.webp') }}" media="(min-width:900px) and (min-aspect-ratio:5/4)">
 <link rel="stylesheet" href="{{ $gwAsset('css/invitations/green-wedding.css') }}">
 
-<div class="gw{{ $skipCover ? ' is-open' : '' }}" style="--ik-accent:{{ $w->accent }}; --gw-accent:{{ $w->accent }}; --gw-sky:url('{{ $gwAsset('images/invitations/assets/background/image/bg-green.webp') }}');" data-rsvp-url="{{ $w->rsvpUrl }}">
+<div class="gw{{ $skipCover ? ' is-open' : '' }}" style="{{ \App\Support\Invitations\Accent::forTemplate('green-wedding', $w->accent) }} --ik-accent:{{ $w->accent }}; --gw-accent:{{ $w->accent }}; --gw-sky:url('{{ $gwAsset('images/invitations/assets/background/image/bg-green.webp') }}');" data-rsvp-url="{{ $w->rsvpUrl }}">
   {{-- the strands start rolled up (they unroll from JS); if the script never runs they show after 3 s anyway --}}
   <script>(function (r) { r.classList.add('js', 'gw-bud'); setTimeout(function () { if (!r.classList.contains('gw-live')) r.classList.remove('gw-bud'); }, 3000); })(document.currentScript.parentNode);</script>
 
@@ -200,7 +200,7 @@
                 {{-- arched photo in a gold ring --}}
                 <div class="gw-oval{{ $loop->first ? '' : ' is-right' }}">
                   <div class="gw-oval-ring">
-                    <button type="button" class="gw-oval-photo" data-ik-photo data-group="couple" data-full="{{ $photo }}" data-cap="{{ $name }}"><img src="{{ $photo }}" alt="{{ $name }}" loading="lazy"></button>
+                    <button type="button" class="gw-oval-photo" data-ik-photo data-group="couple" data-g="{{ $loop->index }}" data-full="{{ $photo }}" data-cap="{{ $name }}"><img src="{{ $photo }}" alt="{{ $name }}" loading="lazy"></button>
                   </div>
                 </div>
                 <figcaption><small>{{ $role }}</small><b class="{{ trim($kh($name)) }}">{{ $name }}</b></figcaption>
@@ -295,16 +295,16 @@
       </section>
     @endif
 
-    @if ($w->dressCode !== '' || $w->whatToBring !== '' || $w->rsvpBy)
+    @if (($w->dressCode !== '' || $w->dressColours) || $w->whatToBring !== '' || $w->rsvpBy)
       <section class="gw-sec gw-sec--guests">
         <h3 class="gw-h ik-r" data-ik="up"><span class="en">For our guests</span>ព័ត៌មានសម្រាប់ភ្ញៀវ</h3>
-        @if ($w->dressCode !== '')
+        @if (($w->dressCode !== '' || $w->dressColours))
           <div class="gw-card gw-glass ik-r" data-ik="up">
             <b>ពណ៌សម្លៀកបំពាក់</b>
             @if ($w->dressColours)
               <ul class="gw-swatches">@foreach ($w->dressColours as $c)<li style="--c:{{ $c['hex'] }}"><i></i><span class="{{ trim($kh($c['name'])) }}">{{ $c['name'] }}</span></li>@endforeach</ul>
             @endif
-            <p class="gw-soft">{{ $w->dressCode }}</p>
+            @if ($w->dressCode !== '')<p class="gw-soft">{{ $w->dressCode }}</p>@endif
           </div>
         @endif
         <div class="gw-notes">

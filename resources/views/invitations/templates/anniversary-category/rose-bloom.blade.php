@@ -183,7 +183,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..700;1,6..96,400..700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Homemade+Apple&family=Pinyon+Script&display=swap">
 <link rel="stylesheet" href="{{ $rbAsset('css/invitations/rose-bloom.css') }}">
 
-<div class="rb" style="--rose: {{ $accent }}; --name-len: {{ max(5, mb_strlen($name)) }};@if ($background) --wall: url('{{ $background }}');@endif" @if ($background) data-photo-bg @endif>
+<div class="rb" style="{{ \App\Support\Invitations\Accent::forTemplate('rose-bloom', $accent) }} --rose: {{ $accent }}; --name-len: {{ max(5, mb_strlen($name)) }};@if ($background) --wall: url('{{ $background }}');@endif" @if ($background) data-photo-bg @endif>
 
   {{-- shared flower artwork (tinted by the accent colour) --}}
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">

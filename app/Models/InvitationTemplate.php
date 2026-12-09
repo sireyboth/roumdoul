@@ -16,7 +16,7 @@ class InvitationTemplate extends Model
      * The standard field catalog: every key a template can declare in its `fields` schema,
      * with the input type the dashboard form should render for it. Adding a genuinely new
      * field means adding one entry here, not touching the dashboard or any template file.
-     * Field types the dashboard form renderer understands: text, textarea, image, gallery
+     * Field types the dashboard form renderer understands: text, textarea, colors (up to 4 hex circles), image, gallery
      * (multiple images), schedule (repeatable time+label rows), story (repeatable title+text
      * rows), boolean, datetime, date, time, color.
      */
@@ -69,7 +69,9 @@ class InvitationTemplate extends Model
         // Optional practical details for guests (parties, weddings, ...); each hides its line when empty.
         'end_time' => ['label' => 'End time', 'type' => 'time', 'hint' => 'When the event ends (optional) — shown after the start time from «Event date», e.g. «6:30 PM – 10:00 PM». Must be later than the start time.'],
         'rsvp_deadline' => ['label' => 'Reply by (date)', 'type' => 'date', 'hint' => 'The last day guests should let you know if they are coming — must be on or before the event date. Leave empty to hide it.'],
-        'dress_code' => ['label' => 'Dress code', 'type' => 'text', 'hint' => 'What guests should wear, e.g. red & green, a Christmas sweater, or formal. Leave empty to hide it.', 'example' => 'Red & Green'],
+        // up to 4 hex colours (DressCode::chosen()); shown as circles. `dress_code` below stays as the optional note.
+        'dress_code_colors' => ['label' => 'Dress code colours', 'type' => 'colors', 'hint' => 'Tap up to 4 colours you would like your guests to wear — they appear as circles on the invitation.'],
+        'dress_code' => ['label' => 'Dress code note', 'type' => 'text', 'hint' => 'What guests should wear, e.g. red & green, a Christmas sweater, or formal. Leave empty to hide it.', 'example' => 'Red & Green'],
         'what_to_bring' => ['label' => 'What to bring', 'type' => 'text', 'hint' => 'Anything guests should bring, e.g. a small gift for the gift exchange. Leave empty to hide it.', 'example' => 'A small gift for the gift exchange'],
         'host_names' => ['label' => 'Hosts / organizers', 'type' => 'textarea', 'hint' => 'Names of the ceremony hosts or organizing committee — one name per line, e.g. «លោក សុខ ហេង និងលោកស្រី ចាន់ ធីតា».', 'example' => 'លោក សុខ ហេង និងលោកស្រី ចាន់ ធីតា'],
         // Anniversary / love-letter pages (Rose Bloom, ...)
@@ -149,7 +151,7 @@ class InvitationTemplate extends Model
         'music_url', 'accent_color', 'groom_photo', 'bride_photo', 'groom_phone', 'bride_phone',
         'groom_father', 'groom_mother', 'bride_father', 'bride_mother', 'thanks_message', 'apology_message', 'reception_message', 'gallery_feed', 'gift_account',
         'contact_phone', 'host_names', 'title_image', 'opening_line', 'gift_message', 'rsvp_message', 'background_image', 'music_file',
-        'couple_initials', 'end_time', 'rsvp_deadline', 'dress_code', 'what_to_bring',
+        'couple_initials', 'end_time', 'rsvp_deadline', 'dress_code', 'dress_code_colors', 'what_to_bring',
         'love_reasons', 'photo_captions', 'song_title', 'closing_line', 'together_since',
         // every plan gets the gallery (almost every design has one); plans differ by how many photos
         // it holds (service_plans.max_gallery_photos) and the «more photos» add-on
@@ -190,7 +192,7 @@ class InvitationTemplate extends Model
             'groom_phone', 'bride_phone', 'groom_photo', 'bride_photo',
         ],
         'gifts' => ['gift_account', 'gift_message', 'contact_phone'],
-        'wording' => ['end_time', 'reception_message', 'apology_message', 'rsvp_message', 'dress_code', 'what_to_bring', 'rsvp_deadline'],
+        'wording' => ['end_time', 'reception_message', 'apology_message', 'rsvp_message', 'dress_code', 'dress_code_colors', 'what_to_bring', 'rsvp_deadline'],
         'photos' => ['photo_captions', 'background_image', 'title_image', 'gallery_feed'],
         // anniversaries / love letters (Rose Bloom, River Love, ...)
         'anniversary' => ['together_since', 'love_reasons', 'song_title', 'closing_line'],
@@ -247,7 +249,8 @@ class InvitationTemplate extends Model
         'reception_message' => 'Wording of the reception invitation card.',
         'apology_message' => 'Apology letter card (for guests not personally visited).',
         'rsvp_message' => 'The question above the RSVP buttons. Empty = the template\'s own text.',
-        'dress_code' => 'What to wear. Some templates turn colours into swatches. Empty = hidden.',
+        'dress_code_colors' => 'Up to 4 colour circles guests should wear (10 presets + any custom colour). Shown with the dress-code note.',
+        'dress_code' => 'What to wear (a short note under the colour circles). Some templates turn colours into swatches. Empty = hidden.',
         'what_to_bring' => 'What guests should bring (e.g. a gift under $10). Empty = hidden.',
         'rsvp_deadline' => '«Please reply by …» date next to the RSVP.',
         'photo_captions' => 'One caption per gallery photo (line 1 = photo 1).',

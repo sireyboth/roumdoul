@@ -4,8 +4,8 @@
 
 .vg{
   --vg-linen:#f3ede1; --vg-linen-2:#ebe3d3; --vg-paper:#fbf8f2;
-  --vg-ink:#3b4234; --vg-ink-soft:#6c7262; --vg-sage:#8b9a7a; --vg-line:#b8a67e; --vg-rose:#d6aba0;
-  --vg-accent:#b0654b;
+  --vg-ink:#3b4234; --vg-ink-soft:#6c7262; --vg-sage:#8b9a7a; --vg-line:#b8a67e; --vg-rose:var(--ac-d6aba0, #d6aba0);
+  --vg-accent:var(--ac-b0654b, #b0654b);
   --vg-serif:"Cormorant Garamond","Noto Serif Khmer",Georgia,serif;
   --vg-script:"Pinyon Script","Moulpali","Noto Serif Khmer",cursive;
   --vg-kh-title:"Moulpali","Noto Serif Khmer",serif;
@@ -169,7 +169,7 @@ html.vg-locked,html.vg-locked body{ overflow:hidden; }
 .vg-orn{ display:block; width:66px; height:34px; margin:0 auto 14px; color:var(--vg-sage); }
 .vg-btn{
   display:inline-flex; align-items:center; justify-content:center; gap:8px; margin-top:22px; padding:12px 26px; border-radius:999px;
-  font-family:var(--vg-ui); font-size:.95rem; text-decoration:none; color:#fff; background:var(--vg-accent);
+  font-family:var(--vg-ui); font-size:.95rem; text-decoration:none; color:var(--ac-on, #fff); background:var(--vg-accent);
   box-shadow:0 10px 22px -12px var(--vg-accent); transition:transform .25s ease, filter .25s ease;
 }
 .vg-btn:hover{ transform:translateY(-2px); filter:brightness(1.06); }

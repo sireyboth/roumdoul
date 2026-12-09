@@ -1,3 +1,17 @@
+const __acc = (function () {
+  // the template's tints of the accent colour: --ac-xxxxxx on its root (App\Support\Invitations\Accent::forTemplate)
+  const cache = {}
+  return function (hex) {
+    if (cache[hex]) return cache[hex]
+    const root = document.querySelector('.pb')
+    if (!root) return hex
+    let key = hex.slice(1).toLowerCase()
+    if (key.length === 3) key = key.replace(/./g, '$&$&')
+    const value = getComputedStyle(root).getPropertyValue('--ac-' + key).trim()
+    return (cache[hex] = value || hex)
+  }
+})();
+
 /* Paper Bloom — resources/views/invitations/templates/wedding/paper-bloom.blade.php */
 (function () {
   'use strict';
@@ -12,7 +26,7 @@
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var khDigits = function (v) { return String(v).replace(/\d/g, function (d) { return '០១២៣៤៥៦៧៨៩'[d]; }); };
   var css = getComputedStyle(root);
-  var accent = css.getPropertyValue('--pb-accent').trim() || '#e58f8f';
+  var accent = css.getPropertyValue('--pb-accent').trim() || __acc('#e58f8f');
   var gate = document.getElementById('pb-gate');
 
   /* ─────────── sound: effects + music, one mute button (effects only after the first tap) ─────────── */
@@ -96,7 +110,7 @@
     var ctx = canvas.getContext('2d');
     var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
     var bits = [];
-    var tones = [accent, '#f6dca6', '#ffffff', '#f4b8b8', '#b9cda7', css.getPropertyValue('--pb-deep').trim() || '#b05b55'];
+    var tones = [accent, '#f6dca6', '#ffffff', __acc('#f4b8b8'), '#b9cda7', css.getPropertyValue('--pb-deep').trim() || __acc('#b05b55')];
     var resize = function () {
       W = window.innerWidth; H = window.innerHeight;
       canvas.width = W * dpr; canvas.height = H * dpr;
@@ -143,7 +157,7 @@
     // a few petals always drifting down, once the invitation is open
     var ambientOn = false;
     var addAmbient = function () {
-      var b = make(Math.random() * W, -20, (Math.random() - .5) * .4, .5 + Math.random() * .6, 'petal', [accent, '#f4b8b8', '#ffffff'][(Math.random() * 3) | 0]);
+      var b = make(Math.random() * W, -20, (Math.random() - .5) * .4, .5 + Math.random() * .6, 'petal', [accent, __acc('#f4b8b8'), '#ffffff'][(Math.random() * 3) | 0]);
       b.ambient = true;
       bits.push(b);
     };

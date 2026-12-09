@@ -35,7 +35,7 @@ body:has(.fp){ background:#f1ebe0; }
 /* buttons: square, confident */
 .fp-btn{
   display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:48px; padding:12px 22px; border:0; border-radius:0;
-  background:var(--fp-accent); color:#fff !important; text-decoration:none; cursor:pointer;
+  background:var(--fp-accent); color:var(--ac-on, #fff) !important; text-decoration:none; cursor:pointer;
   font-family:var(--fp-kht); font-size:.98rem; font-weight:600; letter-spacing:.02em;
   transition:transform .25s var(--fp-ease), background-color .25s ease, box-shadow .25s ease;
   box-shadow:4px 4px 0 var(--fp-ink);

@@ -123,13 +123,13 @@
 
     // guest notes. Dress code is always colour swatches (DressCode), with the text under them
     $dressCode = trim($fields['dress_code'] ?? '');
-    $dressColours = \App\Support\Invitations\DressCode::colours($dressCode);
+    $dressColours = \App\Support\Invitations\DressCode::resolve($fields, $dressCode);
     $whatToBring = trim($fields['what_to_bring'] ?? '');
     $rsvpBy = null;
     if (! empty($fields['rsvp_deadline']) && ($d = \App\Support\Invitations\EventDate::parse($fields['rsvp_deadline']))) {
         $rsvpBy = $khDate($d);
     }
-    $showNotes = $dressCode !== '' || $whatToBring !== '' || $rsvpBy;
+    $showNotes = ($dressCode !== '' || $dressColours) || $whatToBring !== '' || $rsvpBy;
 
     $showCountdown = $eventDate && ! empty($fields['countdown_enabled']) && $isUnlocked('countdown_enabled');
     $showRsvp = ! empty($fields['rsvp_enabled']) && $isUnlocked('rsvp_enabled');
@@ -224,7 +224,7 @@
 <link rel="stylesheet" href="{{ $lbAsset('css/invitations/love-bubble.css') }}">
 <noscript><style>.lb2-gate{display:none}.lb2-page{visibility:visible!important}.lb2-r{opacity:1!important;transform:none!important;clip-path:none!important}.lb2-msg{display:flex!important}</style></noscript>
 
-<div class="lb2{{ $skipGate ? ' is-open' : '' }}" style="--lb2-accent: {{ $accent }};">
+<div class="lb2{{ $skipGate ? ' is-open' : '' }}" style="{{ \App\Support\Invitations\Accent::forTemplate('love-bubble', $accent) }} --lb2-accent: {{ $accent }};">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
       {{-- reusable doodles as <g> (a <use> of a <symbol> without a size would scale it to the whole drawing) --}}
@@ -677,7 +677,7 @@
         <div class="lb2-wrap">
           {!! $head('Pick your fit', 'ព័ត៌មានសម្រាប់ភ្ញៀវ', '🎨') !!}
           <div class="lb2-notes-grid">
-            @if ($dressCode !== '')
+            @if (($dressCode !== '' || $dressColours))
               <div class="lb2-dress lb2-r" data-r="fold" id="lb2-dress">
                 <div class="lb2-dress-top">
                   <p class="lb2-mini">ពណ៌សម្លៀកបំពាក់ · <span class="lb2-en">dress code</span></p>
@@ -708,7 +708,7 @@
                     </ul>
                   @endif
                 </div>
-                <p class="lb2-body">{{ $dressCode }}</p>
+                @if ($dressCode !== '')<p class="lb2-body">{{ $dressCode }}</p>@endif
               </div>
             @endif
             @if ($whatToBring !== '' || $rsvpBy)

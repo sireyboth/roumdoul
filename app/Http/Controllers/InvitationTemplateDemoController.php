@@ -106,6 +106,7 @@ class InvitationTemplateDemoController extends Controller
             'message' => 'ពីការជួបគ្នាដោយចៃដន្យ ក្លាយជាមិត្ត ហើយក្លាយជាគូជីវិត។ យើងទាំងពីរពិតជារីករាយណាស់ ដែលបានចែករំលែកថ្ងៃដ៏មានអត្ថន័យនេះជាមួយលោកអ្នក។',
             'story_chapters' => $weddingPlaces,
             'end_time' => '21:00',
+            'dress_code_colors' => ['#F3E9D2', '#D4A62A', '#1E7A55'],
             'dress_code' => 'ពណ៌ក្រែម មាស ឬ sage — សម្លៀកបំពាក់ផ្លូវការ',
             'what_to_bring' => 'ស្នាមញញឹម និងក្តីស្រឡាញ់របស់លោកអ្នក',
             'rsvp_deadline' => '2026-12-05',

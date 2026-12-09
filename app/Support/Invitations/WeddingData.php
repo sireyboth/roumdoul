@@ -270,7 +270,7 @@ class WeddingData
 
         // guest notes
         $this->dressCode = $on('dress_code') ? $f('dress_code') : '';
-        $this->dressColours = DressCode::colours($this->dressCode);
+        $this->dressColours = $on('dress_code_colors') ? DressCode::resolve($fields, $this->dressCode) : DressCode::colours($this->dressCode);
         $this->whatToBring = $f('what_to_bring');
         if ($d = EventDate::parse($fields['rsvp_deadline'] ?? null)) {
             $this->rsvpBy = self::khDate($d);

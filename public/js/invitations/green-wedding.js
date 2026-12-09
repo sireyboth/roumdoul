@@ -1,3 +1,17 @@
+const __acc = (function () {
+  // the template's tints of the accent colour: --ac-xxxxxx on its root (App\Support\Invitations\Accent::forTemplate)
+  const cache = {}
+  return function (hex) {
+    if (cache[hex]) return cache[hex]
+    const root = document.querySelector('.gw')
+    if (!root) return hex
+    let key = hex.slice(1).toLowerCase()
+    if (key.length === 3) key = key.replace(/./g, '$&$&')
+    const value = getComputedStyle(root).getPropertyValue('--ac-' + key).trim()
+    return (cache[hex] = value || hex)
+  }
+})();
+
 /* Green Wedding — resources/views/invitations/templates/wedding/green-wedding.blade.php (CSS: public/css/invitations/green-wedding.css)
 
    The wisteria curtain ([data-curtain]) is cut into strands (.gw-strand, one band of the picture each). Every strand
@@ -82,9 +96,9 @@
       return c;
     };
     var KINDS = [
-      { w: wing('#fffdf0', '#f6e2a6', '#c99a45', '#fff6d6'), glow: 'rgba(255,232,160,' },   // cream-gold
+      { w: wing('#fffdf0', __acc('#f6e2a6'), __acc('#c99a45'), '#fff6d6'), glow: 'rgba(255,232,160,' },   // cream-gold
       { w: wing('#f4fff0', '#bfe6b4', '#5f9a5a', '#ffffff'), glow: 'rgba(190,240,170,' },   // mint
-      { w: wing('#ffffff', '#e8eef7', '#b8913f', '#f0d590'), glow: 'rgba(240,240,255,' }    // pearl
+      { w: wing('#ffffff', '#e8eef7', __acc('#b8913f'), __acc('#f0d590')), glow: 'rgba(240,240,255,' }    // pearl
     ];
 
     var flies = [], wind = 0, on = false;
@@ -378,7 +392,7 @@
       svg = document.createElementNS(SVGNS, 'svg');
       svg.setAttribute('class', 'gw-dots');
       svg.setAttribute('aria-hidden', 'true');
-      var cycle = ['#e2c27d', '#fff1c4', '#9fc58a', '#e2c27d'].join(';');
+      var cycle = [__acc('#e2c27d'), '#fff1c4', '#9fc58a', __acc('#e2c27d')].join(';');
       var stop = function (off, phase) {
         return '<stop offset="' + off + '" stop-color="#e2c27d">'
           + (reduce ? '' : '<animate attributeName="stop-color" values="' + cycle + '" dur="6s" begin="-' + phase + 's" repeatCount="indefinite"/>')

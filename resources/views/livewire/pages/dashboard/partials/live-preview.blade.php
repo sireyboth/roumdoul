@@ -19,6 +19,7 @@
 @endphp
 
 <aside id="live-preview" class="live-preview" wire:ignore aria-label="{{ __('Live preview') }}"
+  @if ($preview->has('accent_color') && preg_match(\App\Support\Invitations\Accent::PATTERN, $preview->value('accent_color'))) style="{{ \App\Support\Invitations\Accent::style($preview->value('accent_color'), '#000000') }}" @endif
   x-init="window.livePreview && window.livePreview.start()"
   {{-- texts the script needs, in the customer's language --}}
   data-locale="{{ app()->getLocale() }}"

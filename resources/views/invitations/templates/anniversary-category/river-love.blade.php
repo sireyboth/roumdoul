@@ -187,7 +187,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&family=DM+Serif+Display&family=Special+Elite&display=swap">
 <link rel="stylesheet" href="{{ $rlAsset('css/invitations/river-love.css') }}">
 
-<div class="rl" style="--rl-accent: {{ $accent }};">
+<div class="rl" style="{{ \App\Support\Invitations\Accent::forTemplate('river-love', $accent) }} --rl-accent: {{ $accent }};">
 
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <symbol id="rl-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="currentColor"/></symbol>

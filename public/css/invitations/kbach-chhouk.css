@@ -3,7 +3,7 @@
    Latin faces are always followed by a Khmer face; Khmer text never gets letter-spacing. */
 
 .kc{
-  --kc-accent:#2f7a5a;
+  --kc-accent:var(--ac-2f7a5a, #2f7a5a);
   --kc-deep:color-mix(in srgb, var(--kc-accent) 72%, #0d1f17);
   --kc-jade-soft:color-mix(in srgb, var(--kc-accent) 18%, #fff);
   --kc-jade-mist:color-mix(in srgb, var(--kc-accent) 8%, #fbf8f1);
@@ -316,7 +316,7 @@ html.kc-locked, html.kc-locked body{ overflow:hidden; }
 .kc-cal-grid > span{ position:relative; display:grid; place-items:center; height:36px; }
 .kc-cal-grid .dn{ font-size:.78rem; color:var(--kc-muted); }
 .kc-cal-grid .day{ color:var(--kc-ink); }
-.kc-cal-grid .the-day b{ position:relative; z-index:1; display:grid; place-items:center; width:26px; height:26px; margin-top:12px; border-radius:50%; background:var(--kc-accent); color:#fff; font-weight:600; font-size:.78rem; line-height:1; box-shadow:0 0 0 2px #fff, 0 4px 10px -4px var(--kc-accent); }
+.kc-cal-grid .the-day b{ position:relative; z-index:1; display:grid; place-items:center; width:26px; height:26px; margin-top:12px; border-radius:50%; background:var(--kc-accent); color:var(--ac-on, #fff); font-weight:600; font-size:.78rem; line-height:1; box-shadow:0 0 0 2px #fff, 0 4px 10px -4px var(--kc-accent); }
 .kc-cal-grid .the-day{ height:44px; }
 .kc-cal-lotus{ position:absolute; left:50%; top:50%; width:50px; height:38px; margin:-36px 0 0 -25px; }
 .kc-count{ display:grid; grid-template-columns:repeat(4, 1fr); gap:8px; margin-top:30px !important; padding-bottom:1.6rem; }
@@ -367,7 +367,7 @@ html.kc-locked, html.kc-locked body{ overflow:hidden; }
 .kc-chapter-ph img{ width:100%; height:100%; object-fit:cover; transition:transform .8s var(--kc-ease); }
 .kc-chapter-ph:hover img{ transform:scale(1.05); }
 .kc-chapter-txt{ position:relative; padding:16px 18px 20px; text-align:left; }
-.kc-chapter-num{ position:absolute; right:14px; top:-24px; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:var(--kc-accent); color:#fff;
+.kc-chapter-num{ position:absolute; right:14px; top:-24px; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:var(--kc-accent); color:var(--ac-on, #fff);
   font-family:var(--kc-title-font); font-size:.95rem; line-height:1; border:3px solid #fff; box-shadow:0 6px 14px -6px rgba(0,0,0,.35); }
 .kc-chapter-when{ display:block; font-family:var(--kc-serif); font-style:italic; letter-spacing:.08em; color:var(--kc-gold); font-size:1rem; }
 .kc-chapter-when.kc-kh{ font-family:var(--kc-kh-text) !important; font-size:.85rem; }

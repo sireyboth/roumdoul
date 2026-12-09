@@ -1,5 +1,5 @@
 @php
-    $accent = $fields['accent_color'] ?? '#e0709f';
+    $accent = \App\Support\Invitations\Accent::resolve($fields['accent_color'] ?? null, '#e0709f');
     $senderName = $fields['sender_name'] ?? '';
     $headline = $fields['headline'] ?? 'Will you go out with me?';
     $message = $fields['message'] ?? '';
@@ -122,7 +122,7 @@
     @endif
   }"
   @if ($showCountdown) x-init="tickCountdown(); setInterval(() => tickCountdown(), 1000)" @endif
-  style="--accent: {{ $accent }}"
+  style="{{ \App\Support\Invitations\Accent::style($accent, $accent) }}"
   class="relative flex min-h-screen items-center justify-center overflow-hidden bg-gradient-to-br from-pink-100 via-rose-50 to-purple-100 px-4 py-16 animate-invite-gradient dark:from-plum-950 dark:via-plum-900 dark:to-plum-950"
 >
   {{-- Floating background decorations --}}

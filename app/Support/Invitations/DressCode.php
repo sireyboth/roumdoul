@@ -34,6 +34,40 @@ class DressCode
         'charcoal' => '#3b3b3b', 'grey' => '#9a9a96', 'gray' => '#9a9a96',
     ];
 
+    /** The ten preset circles of the editor: hex => name. */
+    public const PRESETS = [
+        '#FFFFFF' => 'White', '#F3E9D2' => 'Cream', '#F4C0D1' => 'Soft pink', '#C2547A' => 'Rose', '#8E1B3A' => 'Crimson',
+        '#D4A62A' => 'Gold', '#1E7A55' => 'Green', '#2F5F9E' => 'Blue', '#1F2A44' => 'Navy', '#2B1B17' => 'Black',
+    ];
+
+    public const MAX_CHOSEN = 4;
+
+    /**
+     * The circles the customer picked (`dress_code_colors`): valid 6-digit hex only, each once, at most 4,
+     * as [['hex' => '#8E1B3A', 'name' => 'Crimson'], …] (a custom colour is named by its hex).
+     *
+     * @return list<array{hex: string, name: string}>
+     */
+    public static function chosen(mixed $value): array
+    {
+        $out = [];
+        foreach (is_array($value) ? $value : [] as $hex) {
+            if (! is_string($hex) || ! preg_match('/^#[0-9a-fA-F]{6}$/', $hex)) {
+                continue;
+            }
+            $hex = strtoupper($hex);
+            $out[$hex] = ['hex' => strtolower($hex), 'name' => self::PRESETS[$hex] ?? $hex];
+        }
+
+        return array_slice(array_values($out), 0, self::MAX_CHOSEN);
+    }
+
+    /** The swatches a template shows: the chosen circles, or (invitations made before them) the colours named in the text. */
+    public static function resolve(array $fields, ?string $text): array
+    {
+        return self::chosen($fields['dress_code_colors'] ?? null) ?: self::colours($text);
+    }
+
     /** @return list<array{hex: string, name: string}> */
     public static function colours(?string $text, int $max = 6): array
     {

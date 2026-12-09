@@ -2,7 +2,7 @@
    Scoped to .rb / body.rb-page. A customer background photo (background_image) arrives as --wall. */
 .rb{
   --ink:#1f1e1b; --ink-soft:#5f5b52; --paper:#fbf9f4; --cream:#f3eee3; --olive:#5d6130; --leaf:#3c6a26;
-  --rose:#d65f7f;
+  --rose:var(--ac-d65f7f, #d65f7f);
   --rose-55:color-mix(in srgb, var(--rose) 55%, transparent);
   --script:"Pinyon Script","Snell Roundhand","Apple Chancery","Kantumruy Pro",cursive;
   --serif:"Cormorant Garamond",Garamond,"Kantumruy Pro","Times New Roman",Georgia,serif;

@@ -146,7 +146,7 @@ class DashboardPageTest extends TestCase
         $invitation = Invitation::factory()->create(['customer_id' => $customer->id]);
 
         $this->actingAs($customer, 'customer')
-            ->get('/dashboard/invitations/'.$invitation->id)
+            ->get('/dashboard/invitations/'.$invitation->id.'?tab=overview')
             ->assertSee(route('locale.switch', 'km'), false)
             ->assertSee(route('locale.switch', 'en'), false);
     }
