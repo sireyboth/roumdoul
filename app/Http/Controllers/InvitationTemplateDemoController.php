@@ -158,8 +158,21 @@ class InvitationTemplateDemoController extends Controller
                 'song_title' => 'Soft Piano · Memory Hall',
             ]),
             'blossom-swing' => $fullWeddingSample(['accent_color' => '#d0668c', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌ផ្កាឈូកខ្ចី ក្រែម ឬ sage — សម្លៀកបំពាក់ផ្លូវការ']),
+            'roumdoul-wedding' => $fullWeddingSample(['groom_name' => 'សុផា', 'bride_name' => 'ម៉ាស៊ី', 'couple_initials' => 'ស&ម', 'gift_account' => "ABA · សុផា & ម៉ាស៊ី\n000 123 456", 'accent_color' => '#e2bd6b', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌ក្រហម ក្រែម ឬមាស — សម្លៀកបំពាក់ផ្លូវការ']),
+            'rich-black-wedding' => $fullWeddingSample(['groom_name' => 'សុផា', 'bride_name' => 'ម៉ាស៊ី', 'couple_initials' => 'ស&ម', 'gift_account' => "ABA · សុផា & ម៉ាស៊ី
+000 123 456", 'accent_color' => '#e2bd6b', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌ខ្មៅ ឬមាស — សម្លៀកបំពាក់ផ្លូវការ']),
+            'violet-black-wedding' => $fullWeddingSample(['groom_name' => 'សុផា', 'bride_name' => 'ម៉ាស៊ី', 'couple_initials' => 'ស&ម', 'gift_account' => "ABA · សុផា & ម៉ាស៊ី
+000 123 456", 'accent_color' => '#e2bd6b', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌ស្វាយ ស្វាយខ្ចី ឬមាស — សម្លៀកបំពាក់ផ្លូវការ']),
+            'olive-green-wedding' => $fullWeddingSample(['groom_name' => 'សុផា', 'bride_name' => 'ម៉ាស៊ី', 'couple_initials' => 'ស&ម', 'gift_account' => "ABA · សុផា & ម៉ាស៊ី
+000 123 456", 'accent_color' => '#e2bd6b', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌បៃតង មាស ឬក្រែម — សម្លៀកបំពាក់ផ្លូវការ']),
             // Green Wedding (wisteria night garden): every field filled
             'green-wedding' => $fullWeddingSample(['accent_color' => '#e2c27d', 'closing_line' => 'Forever & always', 'dress_code' => 'ពណ៌បៃតងចាស់ ស ឬ មាស — សម្លៀកបំពាក់ផ្លូវការ']),
+            // Royal Blue Wedding (blue & white floral stage): every field filled
+            'royal-blue-wedding' => $fullWeddingSample(['accent_color' => '#3a64d8', 'closing_line' => 'Forever & always', 'dress_code' => 'ពណ៌ខៀវចាស់ ខៀវខ្ចី ស ឬ ប្រាក់ — សម្លៀកបំពាក់ផ្លូវការ']),
+            // First Love Wedding (clone of Royal Blue): every field filled
+            'first-love-wedding' => $fullWeddingSample(['accent_color' => '#3a64d8', 'closing_line' => 'Forever & always', 'dress_code' => 'ពណ៌ខៀវចាស់ ខៀវខ្ចី ស ឬ ប្រាក់ — សម្លៀកបំពាក់ផ្លូវការ']),
+            // European Wedding (wisteria conservatory garden, swaying flowers + butterflies): every field filled
+            'european-wedding' => $fullWeddingSample(['accent_color' => '#4a6491', 'closing_line' => 'Pour toujours · Forever', 'dress_code' => 'ពណ៌ខៀវខ្ចី ក្រែម ឬ champagne — សម្លៀកបំពាក់ផ្លូវការ', 'song_title' => 'Soft Piano · Château']),
             'kbach-chhouk' => $fullWeddingSample(['accent_color' => '#2f7a5a', 'headline' => 'សិរីមង្គលអាពាហ៍ពិពាហ៍', 'closing_line' => 'សូមអរគុណ', 'dress_code' => 'សម្លៀកបំពាក់ប្រពៃណីខ្មែរ ពណ៌ក្រែម បៃតងខ្ចី ឬមាស']),
             'paper-bloom' => $fullWeddingSample([
                 'dress_code' => 'ពណ៌ផ្កាឈូកខ្ចី ក្រែម បៃតងខ្ចី ឬ lavender — សម្លៀកបំពាក់ផ្លូវការ',
@@ -185,7 +198,7 @@ class InvitationTemplateDemoController extends Controller
             };
             $fields = array_merge($fields, [
                 'cover_image' => DemoPhotos::url(match ($name) {
-                    'kbach-meas', 'kbach-chhouk', 'vellum-garden', 'eternal-vows', 'paper-bloom', 'love-bubble' => 'cover_tall',
+                    'kbach-meas', 'kbach-chhouk', 'vellum-garden', 'eternal-vows', 'paper-bloom', 'love-bubble', 'european-wedding' => 'cover_tall',
                     'golden-hour', 'memory-hall' => 'cover_wide',
                     default => 'cover',
                 }),

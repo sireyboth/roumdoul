@@ -12,6 +12,7 @@
   shape     'blossom' (cherry petal, notch at the tip) or 'rose' (round, cupped rose petal). Default blossom.
   leaves    mix in a few green leaves (default true). leafColor = their base green.
   density   1 = normal, .5 = half as many, 1.5 = more (default 1)
+  size      1 = normal, .6 = smaller petals and leaves (default 1)
   tap       a tap/click anywhere drops a handful of petals where the finger was (default true)
   bursts    a revealed <x-scratch-card> bursts into petals and a pin opened on <x-memory-map> lets a few fall
             from it (default true)
@@ -31,6 +32,7 @@
     'leaves' => true,
     'leafColor' => '#8cc068',
     'density' => 1,
+    'size' => 1,
     'tap' => true,
     'bursts' => true,
 ])
@@ -46,5 +48,5 @@
 
 <canvas {{ $attributes->class(['inv-flowers']) }} data-inv-flowers aria-hidden="true"
   data-color="{{ $hex($color, '#e8789a') }}" data-shape="{{ $shape === 'rose' ? 'rose' : 'blossom' }}"
-  data-leaves="{{ $leaves ? $hex($leafColor, '#8cc068') : '' }}" data-density="{{ max(.2, min(2, (float) $density)) }}"
+  data-leaves="{{ $leaves ? $hex($leafColor, '#8cc068') : '' }}" data-density="{{ max(.2, min(2, (float) $density)) }}" data-size="{{ max(.3, min(2, (float) $size)) }}"
   data-tap="{{ $tap ? '1' : '0' }}" data-bursts="{{ $bursts ? '1' : '0' }}"></canvas>

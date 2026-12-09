@@ -198,6 +198,24 @@
 
     $skipGate = request()->boolean('open');
     // section heading: Khmer eyebrow + English script line with a gold shine sweeping across
+    // little gold line-art above each section, matched to its topic (decorative only)
+    $decoPaths = [
+      'invite'  => '<circle cx="24" cy="24" r="3.2"/><g><ellipse cx="24" cy="12" rx="4" ry="7"/><ellipse cx="24" cy="36" rx="4" ry="7"/><ellipse cx="12" cy="24" rx="7" ry="4"/><ellipse cx="36" cy="24" rx="7" ry="4"/></g><g transform="rotate(45 24 24)"><ellipse cx="24" cy="14" rx="2.6" ry="5"/><ellipse cx="24" cy="34" rx="2.6" ry="5"/><ellipse cx="14" cy="24" rx="5" ry="2.6"/><ellipse cx="34" cy="24" rx="5" ry="2.6"/></g>',
+      'couple'  => '<circle cx="18" cy="30" r="10"/><circle cx="30" cy="30" r="10"/><path d="M24 4l3 4-3 4-3-4z"/><path d="M24 12v8" stroke-dasharray="1.5 2.5"/>',
+      'date'    => '<rect x="7" y="10" width="34" height="31" rx="4"/><path d="M7 19h34M15 6v8M33 6v8"/><path d="M24 36s-8-4.6-8-9.4c0-2.6 2-4.4 4.2-4.4 1.5 0 2.9.8 3.8 2.2.9-1.4 2.3-2.2 3.8-2.2 2.2 0 4.2 1.8 4.2 4.4 0 4.8-8 9.4-8 9.4z"/>',
+      'story'   => '<path d="M24 14c-5-4-12-4-18-2v26c6-2 13-2 18 2 5-4 12-4 18-2V12c-6-2-13-2-18 2z"/><path d="M24 14v26"/><path d="M12 20c3-.6 6-.2 9 1.2M12 27c3-.6 6-.2 9 1.2M27 21.2c3-1.4 6-1.8 9-1.2M27 28.2c3-1.4 6-1.8 9-1.2"/>',
+      'program' => '<circle cx="24" cy="25" r="16"/><path d="M24 14v11l7 5"/><path d="M24 5v3M42 25h-3M24 45v-3M6 25h3"/>',
+      'gallery' => '<rect x="5" y="14" width="38" height="26" rx="4"/><path d="M16 14l3-6h10l3 6"/><circle cx="24" cy="27" r="8"/><circle cx="24" cy="27" r="3.4"/><circle cx="37" cy="20" r="1"/>',
+      'venue'   => '<path d="M24 44S9 29.5 9 19.5a15 15 0 0 1 30 0C39 29.5 24 44 24 44z"/><circle cx="24" cy="19.5" r="5.5"/>',
+      'notes'   => '<path d="M11 5h20l8 8v30H11z"/><path d="M31 5v8h8"/><path d="M17 22h16M17 29h16M17 36h10"/>',
+      'rsvp'    => '<rect x="5" y="11" width="38" height="27" rx="4"/><path d="M5 14l19 14 19-14"/><path d="M24 4.5l1.3 2.6 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z"/>',
+      'gift'    => '<rect x="8" y="22" width="32" height="20" rx="2"/><rect x="5" y="15" width="38" height="7" rx="2"/><path d="M24 15v27"/><path d="M24 15c-3-8-12-8-11-3 .8 3 6 3 11 3zM24 15c3-8 12-8 11-3-.8 3-6 3-11 3z"/>',
+      'contact' => '<path d="M8 8h32a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H21l-9 8v-8H8a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z"/><path d="M24 27s-7-4-7-8.2c0-2.3 1.7-3.8 3.6-3.8 1.3 0 2.7.8 3.4 2 .7-1.2 2.1-2 3.4-2 1.9 0 3.6 1.5 3.6 3.8C31 23 24 27 24 27z"/>',
+      'letters' => '<path d="M6 30c4-9 12-12 19-8 2-6 8-10 17-10-1 7-5 12-11 14 1 7-6 13-15 11-6-1-10-4-10-7z"/><path d="M25 22c-3 2-5 5-6 9"/><circle cx="35" cy="17" r=".9"/>',
+    ];
+    $deco = fn (string $key) => isset($decoPaths[$key])
+      ? '<div class="gh-deco gh-a" data-a="pop" aria-hidden="true"><span class="gh-deco-l"></span><svg viewBox="0 0 48 48" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">'.$decoPaths[$key].'</svg><span class="gh-deco-r"></span></div>'
+      : '';
     $head = fn (string $khText, string $en) => '<div class="gh-head gh-a" data-a="rise"><p class="gh-eyebrow">'.e($khText).'</p><p class="gh-script gh-shine">'.e($en).'</p><span class="gh-head-line" aria-hidden="true"></span></div>';
 @endphp
 <title>{{ $coupleTitle ?: 'សិរីមង្គលអាពាហ៍ពិពាហ៍' }}</title>
@@ -205,7 +223,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 {{-- Latin faces (Cormorant Garamond, Great Vibes) are always followed by a Khmer face in the CSS stacks;
      Kantumruy Pro carries both scripts for the body text --}}
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Great+Vibes&family=Moulpali&family=Noto+Serif+Khmer:wght@400;500;600;700&family=Kantumruy+Pro:wght@300;400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Great+Vibes&family=Battambang:wght@400;700&family=Pinyon+Script&family=Moulpali&family=Noto+Serif+Khmer:wght@400;500;600;700&family=Kantumruy+Pro:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="{{ $ghAsset('css/invitations/golden-hour.css') }}">
 <noscript><style>.gh-gate{display:none}.gh-page{visibility:visible!important}.gh-hero-in{opacity:1!important}.gh-a{opacity:1!important;transform:none!important;clip-path:none!important;filter:none!important}</style></noscript>
 
@@ -230,8 +248,6 @@
       <div class="gh-gate-leak" aria-hidden="true"></div>
 
       <div class="gh-gate-in">
-        <p class="gh-gate-kicker"><span>សិរីមង្គលអាពាហ៍ពិពាហ៍</span></p>
-        <p class="gh-gate-headline gh-script">{{ $headline }}</p>
         @if ($titleImg)
           <img class="gh-gate-title" src="{{ $titleImg }}" alt="{{ $coupleTitle }}">
         @elseif ($groomPretty || $bridePretty)
@@ -256,7 +272,6 @@
           <span class="gh-open-face">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7l9 6 9-6"/><rect x="3" y="5" width="18" height="14" rx="2"/></svg>
             <span>បើកសំបុត្រ</span>
-            <small>Open invitation</small>
           </span>
         </button>
       </div>
@@ -279,6 +294,15 @@
         @endif
         <div class="gh-hero-grad" aria-hidden="true"></div>
       </div>
+      <div class="gh-lovebeat gh-hero-in" style="--d:3" aria-hidden="true">
+        <i class="gh-lb-ring"></i><i class="gh-lb-ring r2"></i>
+        <svg class="gh-lb-heart" viewBox="0 0 48 44" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+          <path class="o" d="M24 41S3 28.5 3 14.5C3 8.6 7.4 4 13 4c4.2 0 8.2 2.4 11 6.6C26.800 6.400 30.800 4 35 4c5.600 0 10 4.600 10 10.500C45 28.500 24 41 24 41z" stroke-width="1.6"/>
+          <path class="i" d="M24 35.500S9 26 9 15.500C9 11.500 11.800 8.500 15.500 8.500c3.300 0 6.300 2.200 8.500 6 2.200-3.800 5.200-6 8.500-6C36.200 8.500 39 11.500 39 15.500 39 26 24 35.500 24 35.500z" stroke-width=".8" opacity=".6"/>
+        </svg>
+        <b class="gh-lb-mini m1">♥</b><b class="gh-lb-mini m2">♥</b><b class="gh-lb-mini m3">♥</b><b class="gh-lb-mini m4">♥</b>
+      </div>
+      <p class="gh-hero-title gh-hero-in" style="--d:-1">សិរីមង្គលអាពាហ៍ពិពាហ៍</p>
       <div class="gh-hero-text">
         <p class="gh-eyebrow en gh-hero-in" style="--d:0">The wedding of</p>
         <h2 class="gh-hero-names gh-hero-in" style="--d:1" aria-label="{{ $coupleTitle }}">
@@ -310,6 +334,7 @@
 
     {{-- ============ 2 · THE INVITATION ============ --}}
     <section class="gh-sec" id="gh-invite">
+        {!! $deco('invite') !!}
       <article class="gh-card gh-invite gh-a" data-a="zoom">
         <span class="gh-corner tl" aria-hidden="true"></span><span class="gh-corner tr" aria-hidden="true"></span>
         <span class="gh-corner bl" aria-hidden="true"></span><span class="gh-corner br" aria-hidden="true"></span>
@@ -361,6 +386,7 @@
     {{-- ============ 3 · MEET THE COUPLE (groom + bride portraits) ============ --}}
     @if ($groomPhoto || $bridePhoto)
       <section class="gh-sec" id="gh-couple">
+        {!! $deco('couple') !!}
         {!! $head('កូនកំលោះ និងកូនក្រមុំ', 'The bride & groom') !!}
         <div class="gh-duo">
           @foreach ([[$groomPhoto, $groomPretty, 'កូនកំលោះ', $groomParents, 'left'], [$bridePhoto, $bridePretty, 'កូនក្រមុំ', $brideParents, 'right']] as [$photo, $name, $role, $parents, $dir])
@@ -381,15 +407,21 @@
     {{-- ============ 4 · A NOTE FROM US (word-by-word) ============ --}}
     @if ($personalNote !== '')
       <section class="gh-sec gh-quote" id="gh-quote">
-        <span class="gh-quote-mark gh-a" data-a="pop" aria-hidden="true">“</span>
-        <p class="gh-quote-text gh-a" data-a="words">{{ $personalNote }}</p>
-        <p class="gh-script gh-a" data-a="rise">with love</p>
+        <div class="gh-quote-frame">
+          <i class="gh-qc tl" aria-hidden="true"></i><i class="gh-qc tr" aria-hidden="true"></i>
+          <i class="gh-qc bl" aria-hidden="true"></i><i class="gh-qc br" aria-hidden="true"></i>
+          <span class="gh-quote-mark gh-a" data-a="pop" aria-hidden="true"><svg viewBox="0 0 24 24" width="1em" height="1em"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.3C.9 8.2 2.7 4.5 6.4 4.5c2.1 0 3.8 1.2 5.6 3.2 1.8-2 3.5-3.2 5.6-3.2 3.7 0 5.5 3.7 4 7.2C19.5 16.4 12 21 12 21z"/></svg></span>
+          <p class="gh-quote-text gh-a" data-a="words">{{ $personalNote }}</p>
+          <div class="gh-quote-rule" aria-hidden="true"><span></span><b>❖</b><span></span></div>
+          <p class="gh-script gh-a" data-a="rise">with love</p>
+        </div>
       </section>
     @endif
 
     {{-- ============ 5 · SAVE THE DATE: calendar + countdown ============ --}}
     @if ($calendar)
       <section class="gh-sec" id="gh-date">
+        {!! $deco('date') !!}
         {!! $head('ចំណាំថ្ងៃដ៏មានអត្ថន័យ', 'Save the date') !!}
         <div class="gh-card gh-cal gh-a" data-a="zoom">
           <p class="gh-cal-title">{{ $calendar['title'] }}</p>
@@ -428,6 +460,7 @@
     {{-- ============ 6 · OUR STORY (the line draws as you scroll) ============ --}}
     @if ($story->isNotEmpty())
       <section class="gh-sec" id="gh-story">
+        {!! $deco('story') !!}
         {!! $head('ដំណើររឿងស្នេហារបស់យើង', 'Our love story') !!}
         <ol class="gh-story" id="gh-story-list">
           <span class="gh-story-line" aria-hidden="true"><span id="gh-story-fill"></span></span>
@@ -452,6 +485,7 @@
     {{-- ============ 7 · PROGRAM ============ --}}
     @if ($scheduleImg || $schedule->isNotEmpty())
       <section class="gh-sec" id="gh-program">
+        {!! $deco('program') !!}
         {!! $head('កម្មវិធីសិរីមង្គល', 'Order of the day') !!}
         @if ($scheduleImg)
           <figure class="gh-card gh-sched-img gh-a" data-a="mask">
@@ -474,6 +508,7 @@
     {{-- ============ 8 · GALLERY ============ --}}
     @if ($gallery->isNotEmpty())
       <section class="gh-sec gh-wide" id="gh-gallery">
+        {!! $deco('gallery') !!}
         {!! $head('កម្រងរូបភាពអនុស្សាវរីយ៍', 'Moments of us') !!}
         <div class="gh-gal">
           @foreach ($gallery as $i => $url)
@@ -498,6 +533,7 @@
     {{-- ============ 9 · VENUE ============ --}}
     @if ($showVenue)
       <section class="gh-sec" id="gh-venue">
+        {!! $deco('venue') !!}
         {!! $head('ទីតាំងកម្មវិធី', 'Where to find us') !!}
         <div class="gh-card gh-venue gh-a" data-a="zoom">
           <svg class="gh-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg>
@@ -520,6 +556,7 @@
     {{-- ============ 10 · GUEST NOTES ============ --}}
     @if (($dressCode !== '' || $dressColours) || $notes->isNotEmpty())
       <section class="gh-sec" id="gh-notes">
+        {!! $deco('notes') !!}
         {!! $head('ព័ត៌មានសម្រាប់ភ្ញៀវ', 'Good to know') !!}
         @if (($dressCode !== '' || $dressColours))
           <div class="gh-card gh-dress gh-a" data-a="zoom">
@@ -561,6 +598,7 @@
     {{-- ============ 11 · RSVP ============ --}}
     @if ($showRsvp)
       <section class="gh-sec" id="gh-rsvp">
+        {!! $deco('rsvp') !!}
         {!! $head('សូមបញ្ជាក់ការចូលរួម', 'Will you join us?') !!}
         <div class="gh-card gh-rsvp gh-a" data-a="zoom">
           <p class="gh-body">{{ $rsvpQuestion }}</p>
@@ -582,6 +620,7 @@
     {{-- ============ 12 · GIFT ============ --}}
     @if ($giftQr)
       <section class="gh-sec" id="gh-gift">
+        {!! $deco('gift') !!}
         {!! $head('ចំណងដៃ', 'With love and thanks') !!}
         <div class="gh-card gh-gift gh-a" data-a="flip">
           <p class="gh-body">{{ $giftMessage }}</p>
@@ -603,6 +642,7 @@
     {{-- ============ 13 · CONTACT + CUSTOM BUTTON ============ --}}
     @if ($contacts->isNotEmpty() || $showCta)
       <section class="gh-sec" id="gh-contact">
+        {!! $deco('contact') !!}
         {!! $head('ទំនាក់ទំនង', 'Questions? Call us') !!}
         <div class="gh-contacts">
           @foreach ($contacts as $i => $c)
@@ -623,6 +663,7 @@
     {{-- ============ 14 · THANKS / APOLOGY ============ --}}
     @if ($letters2->isNotEmpty())
       <section class="gh-sec" id="gh-letters">
+        {!! $deco('letters') !!}
         @foreach ($letters2 as [$khHead, $en, $text])
           <article class="gh-card gh-letter gh-a" data-a="rise">
             <p class="gh-eyebrow">{{ $khHead }}</p>

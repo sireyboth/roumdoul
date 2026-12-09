@@ -42,6 +42,36 @@ const __acc = (function () {
     } catch (e) { /* no sound is fine */ }
   };
 
+  /* heartbeat "lub-dub" for the hero heart, synthesised (no file): two soft low thumps per beat,
+     in step with the gh-boom animation (thumps at 12% and 40% of 1.5s). Follows mute + first tap. */
+  var beatHeart = document.querySelector('.gh-lb-heart');
+  var heartCtx = null, heartVisible = false;
+  var thump = function (freq, vol) {
+    if (muted || !unlocked || !heartVisible || document.hidden) return;
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      heartCtx = heartCtx || new AC();
+      if (heartCtx.state === 'suspended') heartCtx.resume();
+      var t = heartCtx.currentTime, o = heartCtx.createOscillator(), g = heartCtx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(freq, t);
+      o.frequency.exponentialRampToValueAtTime(freq * .55, t + .16);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + .015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + .2);
+      o.connect(g); g.connect(heartCtx.destination);
+      o.start(t); o.stop(t + .22);
+    } catch (e) { /* no sound is fine */ }
+  };
+  if (beatHeart && !reduce) {
+    var beat = function () { setTimeout(function () { thump(95, .5); }, 180); setTimeout(function () { thump(75, .35); }, 600); };
+    beatHeart.addEventListener('animationiteration', beat);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) { heartVisible = es[0].isIntersecting; }).observe(beatHeart);
+    } else heartVisible = true;
+  }
+
   var audio = document.getElementById('gh-audio');
   var soundBtn = document.getElementById('gh-sound');
   var nowPlaying = document.getElementById('gh-now');
@@ -295,9 +325,9 @@ const __acc = (function () {
         [250, function () { gate.classList.add('is-opening'); }],
         [700, function () { gate.classList.add('is-seam'); sfx('open', .45); }],
         [1000, function () { gate.classList.add('is-doors'); start(); }],
-        [1500, function () { sfx('chime', .35); dust.burst(window.innerWidth / 2, window.innerHeight / 2, 40); }],
-        [2300, function () { gate.classList.add('is-gone'); }],
-        [3000, function () { gate.remove(); gate = null; }],
+        [1700, function () { sfx('chime', .35); dust.burst(window.innerWidth / 2, window.innerHeight / 2, 40); }],
+        [3000, function () { gate.classList.add('is-gone'); }],
+        [3800, function () { gate.remove(); gate = null; }],
       ];
       steps.forEach(function (s) { setTimeout(s[1], s[0]); });
     };

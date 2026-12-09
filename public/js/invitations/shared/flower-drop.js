@@ -28,6 +28,7 @@
     var leafHex = canvas.getAttribute('data-leaves') || '';
     var rose = canvas.getAttribute('data-shape') === 'rose';
     var density = parseFloat(canvas.getAttribute('data-density')) || 1;
+    var sizeK = parseFloat(canvas.getAttribute('data-size')) || 1;
     var deep = rgb.map(function (v) { return Math.round(v * .28); }); // the petal colour in deep shadow
     var tint = function (c, t) { // t > 0 → towards white, t < 0 → towards the deep shade
       return 'rgb(' + c.map(function (v, i) {
@@ -140,7 +141,7 @@
       // depth: mostly middle distance, a few far, a rare big one right in front of the lens
       var r = Math.random();
       p.z = r < .12 ? rand(.92, 1) : r < .4 ? rand(0, .3) : rand(.3, .9);
-      p.size = (leaf ? 19 : 16) * (.45 + p.z * 1.35) * rand(.85, 1.2);
+      p.size = (leaf ? 19 : 16) * (.45 + p.z * 1.35) * rand(.85, 1.2) * sizeK;
       p.focus = p.z > .9 ? 2 : p.z < .22 ? 1 : 0;
       p.alpha = p.z > .9 ? .55 : .5 + p.z * .5;
       p.x = rand(-40, W + 40);
@@ -191,7 +192,7 @@
         var p = spawn({}, false);
         p.kind = pick(leaf ? leafKinds : petalKinds);
         p.z = rand(.55, .85); p.focus = 0; p.alpha = .95;
-        p.size = (leaf ? 18 : 15) * scale * rand(.85, 1.15);
+        p.size = (leaf ? 18 : 15) * scale * rand(.85, 1.15) * sizeK;
         var ang = (i / n) * Math.PI * 2 + rand(-.3, .3), r = rand(8, 22) * scale;
         p.x = x + Math.cos(ang) * r; p.y = y + Math.sin(ang) * r;
         p.pushX = Math.cos(ang) * rand(1.4, 3.2);

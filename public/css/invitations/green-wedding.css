@@ -63,13 +63,13 @@
 .gw-cover::after{ content:""; position:absolute; inset:0; pointer-events:none;
   background:radial-gradient(70% 45% at 50% 58%, rgba(120,200,120,.16), transparent 70%), radial-gradient(100% 60% at 50% 45%, transparent 45%, rgba(2,10,5,.6)); }
 .gw-frame{ position:relative; z-index:2; display:flex; flex-direction:column; width:min(100vw, 520px); height:100%; min-height:100svh; }
-.gw-cover-top{ flex:none; z-index:5; margin:-5% 0 -16%; transition:transform 1.3s cubic-bezier(.6,0,.3,1); }
+.gw-cover-top{ flex:none; z-index:5; margin:-5% 0 -20%; transition:transform 1.3s cubic-bezier(.6,0,.3,1); }
 .gw-cover-body{ position:relative; z-index:4; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-start;
-  gap:6px; padding:0 26px 3svh; min-height:0; }
+  gap:6px; padding:0 26px calc(2svh + 58px); min-height:0; }   /* room at the bottom for the floral foot */
 .gw-cover-body > *{ animation:gw-rise 1.1s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(var(--d, 0) * 130ms + .5s); }
 .gw-cover-body > :nth-child(2){ --d:1; } .gw-cover-body > :nth-child(3){ --d:2; } .gw-cover-body > :nth-child(4){ --d:3; } .gw-cover-body > :nth-child(5){ --d:4; }
 .gw-cover-body > .gw-kh-title{ margin-top:auto; }
-.gw-cover-body > .gw-nf{ margin-top:auto; }
+.gw-cover-body > .gw-nf{ margin-top:1.6svh; }   /* the heart sits close under the title; the spare height goes above the title and under the button */
 .gw-cover-body > .gw-open{ margin-bottom:auto; }
 @keyframes gw-rise{ from{ opacity:0; transform:translateY(22px); filter:blur(4px); } }
 .gw-cover.is-opening .gw-cover-top{ transform:translateY(-120%); }
@@ -79,8 +79,31 @@
 @keyframes gw-leave{ from{ opacity:1; transform:none; } to{ opacity:0; transform:translateY(-34px) scale(.96); } }
 .gw-cover.is-gone{ opacity:0; visibility:hidden; pointer-events:none; }
 
+/* ───────── cover: the floral foot (white ranunculus heads along the bottom edge, built by the JS) ─────────
+   a zero-height strip on the bottom edge; the flowers sit on it, partly tucked below. A soft dark ground under them.
+   They grow up into place (from the middle outward, --d), then sway (--sw, --sd, --sa); a tap wiggles one. */
+.gw-foot{ position:absolute; left:0; right:0; bottom:0; height:0; z-index:3; pointer-events:none;
+  transition:translate 1.2s cubic-bezier(.6,0,.3,1), opacity 1s ease; }
+.gw-foot::before{ content:""; position:absolute; left:-5%; right:-5%; bottom:0; height:var(--gw-foot-h, 110px); pointer-events:none;
+  background:radial-gradient(60% 100% at 50% 100%, rgba(2,12,6,.75), transparent 75%); }
+.gw-ff{ position:absolute; display:block; pointer-events:auto; cursor:pointer; transform-origin:50% 85%;
+  animation:gw-ff-in 1.3s cubic-bezier(.25,1.25,.5,1) both var(--d, 0s), gw-ff-sway var(--sw, 7s) ease-in-out infinite var(--sd, 0s); }
+.gw-ff img{ display:block; width:100%; max-width:none; rotate:var(--r, 0deg); scale:var(--fx, 1) 1;
+  filter:drop-shadow(0 10px 14px rgba(0,0,0,.55)); -webkit-user-drag:none; user-select:none; }
+.gw-ff.is-back{ z-index:0; }
+.gw-ff.is-back img{ filter:drop-shadow(0 8px 12px rgba(0,0,0,.6)) brightness(.82) saturate(.9); }
+.gw-ff:not(.is-back){ z-index:1; }
+.gw-ff.is-tap img{ animation:gw-ff-tap .8s cubic-bezier(.3,1.6,.5,1); }
+@keyframes gw-ff-in{ from{ opacity:0; translate:0 70%; scale:.35; } }
+@keyframes gw-ff-sway{ 0%,100%{ transform:rotate(calc(var(--sa, 2deg) * -1)); } 50%{ transform:rotate(var(--sa, 2deg)); } }
+@keyframes gw-ff-tap{ 0%{ transform:none; } 25%{ transform:rotate(-8deg) scale(1.06); } 55%{ transform:rotate(6deg); } 80%{ transform:rotate(-2deg); } 100%{ transform:none; } }
+.gw-cover.is-opening .gw-foot{ translate:0 65%; opacity:0; }
+/* the text column lets taps through to the flowers under it (its own parts still take them) */
+.gw-cover-body{ pointer-events:none; }
+.gw-cover-body > *{ pointer-events:auto; }
+
 @media (max-height:780px){
-  .gw-cover-body .gw-nf{ width:min(78vw, 330px, 40svh); }
+  .gw-cover-body .gw-nf{ width:min(76vw, 320px, 35svh); }
   .gw-cover-body .gw-guest{ margin-top:4px; padding:4px 26px; }
   .gw-cover-body .gw-open{ margin-top:10px; }
 }
@@ -125,7 +148,7 @@
 .gw-eyebrow{ margin:-4px 0 0; font-family:var(--gw-serif); font-size:1.02rem; font-style:italic; color:var(--gw-soft); }
 
 /* ───────── name frame: gold double heart on dark glass (the glass is clipped to the heart in the Blade) ───────── */
-.gw-nf{ position:relative; width:min(84vw, 370px, 46svh); aspect-ratio:1; margin:6px 0; container-type:inline-size; }
+.gw-nf{ position:relative; width:min(84vw, 370px, 42svh); aspect-ratio:1; margin:6px 0; container-type:inline-size; }
 .gw-nf-box{ position:absolute; inset:0; display:block; animation:gw-nf-float 7s ease-in-out infinite; }
 @keyframes gw-nf-float{ 0%,100%{ transform:translateY(0) rotate(0deg); } 33%{ transform:translateY(-1.2%) rotate(-.6deg); } 66%{ transform:translateY(.6%) rotate(.5deg); } }
 .gw-nf-glass{ position:absolute; inset:0; display:block;
@@ -167,7 +190,7 @@
 .gw-amp{ font-family:var(--gw-script); font-style:normal; font-size:.7em; color:var(--gw-sage); }
 .gw-title-img{ max-height:90px; width:auto; }
 .gw-date{ margin:0; font-family:var(--gw-serif); font-size:1.05rem; color:var(--gw-ink); }
-.gw-guest{ display:grid; margin-top:8px; padding:8px 30px;
+.gw-guest{ display:grid; margin-top:4px; padding:6px 30px;
   border-top:1px solid color-mix(in srgb, var(--gw-gold) 40%, transparent); border-bottom:1px solid color-mix(in srgb, var(--gw-gold) 40%, transparent);
   background:radial-gradient(60% 100% at 50% 50%, rgba(4,24,10,.55), transparent); }
 .gw-guest small{ color:var(--gw-soft); font-size:.8rem; }
@@ -374,16 +397,28 @@
 .gw-sched-img{ display:block; width:100%; padding:0; border:0; background:none; border-radius:16px; overflow:hidden; cursor:zoom-in;
   box-shadow:0 0 0 1px color-mix(in srgb, var(--ac-e2c27d, #e2c27d) 50%, transparent), 0 20px 40px -20px rgba(0,0,0,.8); }
 
-/* gallery: photos on a dark mat, a line of gold dots marching round each (SVG drawn by the JS) */
+/* gallery: photos on a dark glass mat inside a thin gradient border — gold, cream and soft green flowing slowly round
+   the frame (a conic gradient turned by an animated angle, each photo starting at its own point), with a faint glow */
+@property --gw-ang{ syntax:"<angle>"; inherits:false; initial-value:0deg; }
 .gw-gal{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:14px; }
-.gw-gal button{ position:relative; aspect-ratio:4/5; padding:7px; border:0; border-radius:18px; cursor:zoom-in;
-  background:rgba(8,32,16,.7); box-shadow:0 16px 30px -18px rgba(0,0,0,.85); }
-.gw-gal button.wide{ grid-column:span 2; aspect-ratio:16/11; border-radius:25px; }
-.gw-gal img{ width:100%; height:100%; object-fit:cover; border-radius:12px; transition:transform .8s ease; }
+.gw-gal button{ position:relative; isolation:isolate; aspect-ratio:4/5; padding:6px; border:0; border-radius:18px; cursor:zoom-in;
+  background:linear-gradient(160deg, rgba(30,70,40,.55), rgba(4,20,10,.8));
+  box-shadow:0 18px 32px -18px rgba(0,0,0,.9), 0 0 18px -6px rgba(226,194,125,.25); }
+.gw-gal button::before{ content:""; position:absolute; inset:0; z-index:1; border-radius:inherit; padding:2px; pointer-events:none;
+  background:conic-gradient(from var(--gw-ang), #f6e2a6, #c99a45 18%, rgba(159,197,138,.55) 32%, #fff4cf 48%, #b8913f 62%, rgba(159,197,138,.55) 78%, #f6e2a6);
+  -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite:xor;
+  mask:linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  animation:gw-frame-flow 9s linear infinite; animation-delay:calc(var(--gw-i, 0) * -1.3s); }
+/* a soft light that follows the brightest part of the border */
+.gw-gal button::after{ content:""; position:absolute; inset:-1px; z-index:-1; border-radius:inherit; pointer-events:none; opacity:.55; filter:blur(8px);
+  background:conic-gradient(from var(--gw-ang), rgba(246,226,166,.7), transparent 25%, transparent 40%, rgba(255,244,207,.6) 48%, transparent 60%, transparent 90%, rgba(246,226,166,.7));
+  animation:gw-frame-flow 9s linear infinite; animation-delay:calc(var(--gw-i, 0) * -1.3s); }
+@keyframes gw-frame-flow{ to{ --gw-ang:360deg; } }
+.gw-gal button.wide{ grid-column:span 2; aspect-ratio:16/11; border-radius:24px; }
+.gw-gal img{ position:relative; width:100%; height:100%; object-fit:cover; border-radius:13px; transition:transform .8s ease; }
 .gw-gal button.wide img{ border-radius:19px; }
 .gw-gal button:hover img{ transform:scale(1.03); }
-.gw-dots{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible; }
-.gw-dots path{ fill:none; stroke-width:2.4; stroke-linecap:round; stroke-dasharray:0 7; }
+.gw-gal button:hover::before{ padding:2.6px; }
 
 .gw-venue{ margin:0; font-family:var(--gw-serif); font-size:1.4rem; font-weight:600; color:var(--gw-gold); }
 .gw-map{ width:100%; aspect-ratio:16/10; margin-top:14px; border:0; border-radius:14px; filter:saturate(.85); }
@@ -425,7 +460,7 @@
 @media (prefers-reduced-motion: reduce){
   .gw-sky-img, .gw-star, .gw-fly, .gw-cover-body > *, .gw-open::after, .gw-open svg, .gw-btn::before, .gw-cal .on::before, .gw-nf-box, .gw-nf-light, .gw-flare, .gw-nf-art,
   .gw-nf-line, .gw-nf-gem, .gw.gw-landed .gw-first .gw-hero-body > *, .gw-kh-title > span::after, .gw-rings, .gw-rings::after,
-  .gw-story .gw-dot svg, .gw-story .gw-dot::before{ animation:none !important; }
+  .gw-story .gw-dot svg, .gw-story .gw-dot::before, .gw-gal button::before, .gw-gal button::after{ animation:none !important; }
   .gw-fly{ opacity:.6; }
   .gw-nf-art > g{ display:none; }
   .gw-story .gw-dot svg{ transform:none; transition:none; }
@@ -433,6 +468,16 @@
   .gw.js .gw-first .gw-hero-body > *{ opacity:1 !important; }
   .gw.gw-bud .gw-strand{ opacity:1; }
   .gw-cover-top{ transition:none; }
+  .gw-ff, .gw-ff img{ animation:none !important; }
+}
+
+/* ───────── heart cursors (mouse / trackpad only): a cream-gold heart pointing with its tip; a solid gold heart with a
+   little sparkle over anything you can click or tap ───────── */
+@media (hover:hover) and (pointer:fine){
+  .gw{ --gw-cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fff4cf%27%2F%3E%3Cstop%20offset%3D%27.5%27%20stop-color%3D%27%23e2c27d%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23b8913f%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20transform%3D%27translate%28-.4%20-.3%29%20rotate%28135%209.3%209.2%29%20scale%28.062%29%27%20d%3D%27M150%20284C62%20222%208%20162%208%2096C8%2046%2045%2012%2090%2012C118%2012%20140%2028%20150%2048C160%2028%20182%2012%20210%2012C255%2012%20292%2046%20292%2096C292%20162%20238%20222%20150%20284Z%27%20fill%3D%27%23fffaf0%27%20fill-opacity%3D%27.92%27%20stroke%3D%27%230b2413%27%20stroke-width%3D%2726%27%2F%3E%3Cpath%20transform%3D%27translate%28-.4%20-.3%29%20rotate%28135%209.3%209.2%29%20scale%28.062%29%27%20d%3D%27M150%20284C62%20222%208%20162%208%2096C8%2046%2045%2012%2090%2012C118%2012%20140%2028%20150%2048C160%2028%20182%2012%20210%2012C255%2012%20292%2046%20292%2096C292%20162%20238%20222%20150%20284Z%27%20fill%3D%27none%27%20stroke%3D%27url%28%23g%29%27%20stroke-width%3D%2711%27%2F%3E%3C%2Fsvg%3E") 3 3, auto; --gw-cursor-hand:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23fff4cf%27%2F%3E%3Cstop%20offset%3D%27.5%27%20stop-color%3D%27%23e2c27d%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23b8913f%27%2F%3E%3C%2FlinearGradient%3E%3C%2Fdefs%3E%3Cpath%20transform%3D%27translate%28-.4%20-.3%29%20rotate%28135%209.3%209.2%29%20scale%28.062%29%27%20d%3D%27M150%20284C62%20222%208%20162%208%2096C8%2046%2045%2012%2090%2012C118%2012%20140%2028%20150%2048C160%2028%20182%2012%20210%2012C255%2012%20292%2046%20292%2096C292%20162%20238%20222%20150%20284Z%27%20fill%3D%27url%28%23g%29%27%20stroke%3D%27%230b2413%27%20stroke-width%3D%2726%27%2F%3E%3Ccircle%20cx%3D%2713%27%20cy%3D%278%27%20r%3D%271.3%27%20fill%3D%27%23fff%27%2F%3E%3Cpath%20d%3D%27M23%204v4M21%206h4%27%20stroke%3D%27%23fff4cf%27%20stroke-width%3D%271.2%27%20stroke-linecap%3D%27round%27%2F%3E%3C%2Fsvg%3E") 3 3, pointer; }
+  .gw, .gw *{ cursor:var(--gw-cursor); }
+  .gw a, .gw button, .gw [role="radio"], .gw [data-ik-photo], .gw .gw-ff, .gw .gw-curtain, .gw summary, .gw label{ cursor:var(--gw-cursor-hand); }
+  .gw textarea, .gw input{ cursor:text; }
 }
 
 /* ═════════════════ DESKTOP — wide, landscape screens ═════════════════
@@ -448,7 +493,7 @@
   .gw-curtain--wide .gw-cpy--phone{ display:none; }
   .gw-curtain--wide .gw-cpy--desk{ display:block; }
   .gw .gw-cover-body{ display:grid; grid-template-columns:auto minmax(0, 660px); grid-template-rows:1fr auto auto auto auto 1fr;
-    column-gap:clamp(40px, 6vw, 110px); align-items:center; justify-content:center; padding:0 5vw 4svh; }
+    column-gap:clamp(40px, 6vw, 110px); align-items:center; justify-content:center; padding:0 5vw calc(4svh + 70px); }
   .gw .gw-cover-body > *{ grid-column:2; justify-self:center; margin:0; }
   .gw .gw-cover-body > .gw-nf{ grid-column:1; grid-row:1 / -1; width:min(33vw, 54svh); }
   .gw .gw-cover-body > .gw-kh-title{ grid-row:2; font-size:clamp(2.2rem, 3.2vw, 3.5rem); }

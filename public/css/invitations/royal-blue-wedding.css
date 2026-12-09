@@ -1,0 +1,501 @@
+/* Royal Blue Wedding — resources/views/invitations/templates/wedding/royal-blue-wedding.blade.php (prefix rb).
+   Scene 1 = the stage photo (bg-royal-blue.webp): whole picture on landscape screens, rebuilt from its pieces on
+   portrait ones. Scene 2 = a royal-blue gradient made from the photo's colours. Phone layout first; the landscape /
+   desktop page layout is the block at the end (same query as the other wedding templates). */
+
+.rb{
+  --rb-ink:#17337f;            /* text on the light stage wall */
+  --rb-ice:#eef2ff;            /* text on the blue page */
+  --rb-soft:#b6c5ee;
+  --rb-silver:#c9d6ff;
+  --rb-warm:#ffe6b0;           /* the warm light of the moulding */
+  --serif:"Cormorant Garamond","Noto Serif Khmer",serif;
+  --script:"Great Vibes","Moulpali",cursive;
+  --caps:"Cinzel","Noto Serif Khmer",serif;
+  /* the page gradient (also the «lights dim» overlay of the opening, so the hand-over is seamless) */
+  --rb-grad:linear-gradient(172deg, #2f55b5 0%, #21409a 30%, #172f78 62%, #0e2058 100%);
+  --rb-floret:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cg transform='translate(10 10)'%3E%3Cellipse cy='-4.7' rx='3.7' ry='5.1'/%3E%3Cellipse cy='-4.7' rx='3.7' ry='5.1' transform='rotate(90)'/%3E%3Cellipse cy='-4.7' rx='3.7' ry='5.1' transform='rotate(180)'/%3E%3Cellipse cy='-4.7' rx='3.7' ry='5.1' transform='rotate(270)'/%3E%3C/g%3E%3C/svg%3E");
+  --ik-ink:#17337f; --ik-paper:#f4f7ff; --ik-lb-bg:rgba(8,18,52,.92); --ik-cap-font:var(--serif);
+  position:relative; min-height:100vh; overflow-x:clip; background:#0e2058; color:var(--rb-ice);
+  font-family:"Kantumruy Pro",sans-serif; line-height:1.8; text-align:center;
+}
+.rb *{ box-sizing:border-box; }
+.rb img{ display:block; max-width:100%; }
+.rb.js .rb-page{ visibility:hidden; }
+.rb.is-open .rb-page{ visibility:visible; }
+.rb:not(.is-open) .inv-flowers{ opacity:0; }
+
+/* a hydrangea floret (four petals), coloured by --c */
+.rb-floret{ display:inline-block; width:var(--s, 14px); height:var(--s, 14px); vertical-align:middle;
+  background:radial-gradient(circle, #fff 0 12%, var(--c, #fff) 34%); -webkit-mask:var(--rb-floret) center/contain no-repeat; mask:var(--rb-floret) center/contain no-repeat; }
+
+/* ═════════════ scene 2 background: royal-blue gradient ═════════════ */
+.rb-sky{ position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; background:var(--rb-grad); }
+.rb-glow{ position:absolute; left:var(--x); top:var(--y); width:var(--w); height:var(--h); margin:calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+  border-radius:50%; background:radial-gradient(closest-side, var(--c), transparent); animation:rb-float var(--t, 18s) ease-in-out infinite alternate; will-change:transform; }
+.rb-glow.g1{ --x:8%;  --y:26%;  --w:130vw; --h:70vh; --c:rgba(104,140,240,.55); --t:19s; }   /* hydrangea blue */
+.rb-glow.g2{ --x:94%; --y:62%;  --w:120vw; --h:62vh; --c:rgba(140,120,232,.42); --t:23s; animation-delay:-6s; }   /* delphinium violet */
+.rb-glow.g3{ --x:50%; --y:-4%;  --w:140vw; --h:44vh; --c:rgba(255,232,190,.28); --t:15s; animation-delay:-3s; }   /* warm stage light */
+.rb-glow.g4{ --x:50%; --y:104%; --w:150vw; --h:40vh; --c:rgba(190,206,245,.30); --t:21s; animation-delay:-9s; }   /* the lit floor */
+@keyframes rb-float{ from{ transform:translate3d(-4%, -3%, 0) scale(1); } to{ transform:translate3d(5%, 4%, 0) scale(1.12); } }
+.rb-damask{ position:absolute; inset:0; opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='%23ffffff'%3E%3Cg transform='translate(36 36)'%3E%3Cellipse cy='-5' rx='3.4' ry='5'/%3E%3Cellipse cy='-5' rx='3.4' ry='5' transform='rotate(90)'/%3E%3Cellipse cy='-5' rx='3.4' ry='5' transform='rotate(180)'/%3E%3Cellipse cy='-5' rx='3.4' ry='5' transform='rotate(270)'/%3E%3C/g%3E%3Cpath d='M0 -3l3 3-3 3-3-3zM72 -3l3 3-3 3-3-3zM0 69l3 3-3 3-3-3zM72 69l3 3-3 3-3-3z'/%3E%3C/g%3E%3C/svg%3E");
+  background-size:72px 72px; -webkit-mask:radial-gradient(ellipse 80% 70% at 50% 40%, #000, transparent); mask:radial-gradient(ellipse 80% 70% at 50% 40%, #000, transparent); }
+.rb-bokeh{ position:absolute; width:var(--s); height:var(--s); border-radius:50%; opacity:var(--o);
+  background:radial-gradient(circle, rgba(225,234,255,.95), rgba(225,234,255,0) 70%); animation:rb-bokeh var(--d) ease-in-out var(--dl) infinite alternate; will-change:transform; }
+@keyframes rb-bokeh{ from{ transform:translate3d(0, 0, 0); } to{ transform:translate3d(6vw, -14vh, 0); } }
+
+/* ═════════════ scene 1: the stage ═════════════ */
+.rb-cover{ position:fixed; inset:0; z-index:80; overflow:hidden; background:#bccbec;
+  transition:opacity .9s ease, visibility 0s .9s; }
+.rb-cover.is-gone{ opacity:0; visibility:hidden; pointer-events:none; }
+.rb-stage{ position:absolute; inset:0; transform-origin:50% 54%; }
+.rb-depth{ position:absolute; inset:0; transform:translate3d(calc(var(--px, 0) * var(--z) * -16px), calc(var(--py, 0) * var(--z) * -10px), 0);
+  transition:transform .9s cubic-bezier(.2,.7,.3,1); }
+
+/* the stage picture, cropped to fill the screen: portrait shows its centre (the crest on top, the flower bed below),
+   landscape shows the whole stage standing on the floor */
+.rb-stage-full img{ position:absolute; left:-3%; top:-3%; width:106%; height:106%; max-width:none; object-fit:cover; object-position:50% 100%; }
+
+/* portrait: the stage's floral garland (flowers only) flush in both top corners; grows in from its corner, then sways
+   round that corner (--dx: -1 left, 1 right). flush against the screen edges (the image is cut at its top + outer edge). */
+.rb-corners{ position:absolute; inset:0; pointer-events:none; }
+.rb-corners--a{ --cw:min(47vw, 40vh, 380px); }   /* hanging garland */
+.rb-corners--b{ --cw:min(38vw, 32vh, 260px); }   /* corner cascade */
+.rb-corners--c{ --cw:min(40vw, 32vh, 290px); }   /* the stage garland (388 × 401) */
+.rb-corner{ position:absolute; top:-2px; width:var(--cw); height:auto; max-width:none;
+  filter:drop-shadow(0 8px 12px rgba(20,40,110,.22));
+  animation:rb-corner-in 1.5s cubic-bezier(.2,.8,.2,1) both .1s, rb-corner-sway 7s ease-in-out 1.6s infinite alternate; }
+.rb-corner.l{ --dx:-1; left:-2px; transform-origin:0 0; }
+.rb-corner.r{ --dx:1; right:-2px; transform-origin:100% 0; animation-delay:.25s, 2.4s; }
+@keyframes rb-corner-in{ from{ opacity:0; transform:translate(calc(var(--dx) * 30%), -26%) scale(.6) rotate(calc(var(--dx) * 8deg)); } to{ opacity:1; transform:none; } }
+@keyframes rb-corner-sway{ from{ transform:rotate(calc(var(--dx) * 1.2deg)); } to{ transform:rotate(calc(var(--dx) * -1.2deg)); } }
+
+/* a piece of the stage picture ($piece in the Blade — used for the finale's flower bed) */
+.rb-pc{ position:absolute; overflow:hidden; }
+.rb-pc img{ position:absolute; left:var(--ix); top:var(--iy); width:var(--iw); height:auto; max-width:none; }
+
+/* stage light: soft beams from above, sparkles, drifting florets */
+.rb-beam{ position:absolute; top:-12%; width:60vmax; height:125%; margin-left:-30vmax; pointer-events:none; transform-origin:50% 0;
+  background:radial-gradient(ellipse 22% 100% at 50% 0, rgba(255,248,232,.55), rgba(255,248,232,0) 72%); mix-blend-mode:screen; opacity:.55;
+  animation:rb-beam 11s ease-in-out infinite alternate; }
+.rb-beam.b1{ left:30%; --a:-14deg; }
+.rb-beam.b2{ left:70%; --a:14deg; animation-delay:-5s; animation-duration:13s; }
+@keyframes rb-beam{ from{ transform:rotate(calc(var(--a) - 5deg)); opacity:.35; } to{ transform:rotate(calc(var(--a) + 5deg)); opacity:.65; } }
+.rb-spark{ position:absolute; width:var(--s); height:var(--s); border-radius:50%; background:#fff; box-shadow:0 0 6px 2px rgba(255,240,210,.85);
+  animation:rb-twinkle var(--d) ease-in-out var(--dl) infinite; }
+.rb-spark::before, .rb-spark::after{ content:""; position:absolute; left:50%; top:50%; width:calc(var(--s) * 5); height:1px; margin-left:calc(var(--s) * -2.5);
+  background:linear-gradient(90deg, transparent, #fff, transparent); }
+.rb-spark::after{ transform:rotate(90deg); }
+@keyframes rb-twinkle{ 0%, 100%{ opacity:0; transform:scale(.3) rotate(0deg); } 50%{ opacity:1; transform:scale(1) rotate(45deg); } }
+.rb-drift{ position:absolute; top:-6%; filter:drop-shadow(0 2px 3px rgba(20,40,110,.35)); animation:rb-drift var(--d) linear var(--dl) infinite; }
+@keyframes rb-drift{
+  0%{ transform:translate3d(0, 0, 0) rotate(var(--r)); opacity:0; }
+  8%{ opacity:1; }
+  50%{ transform:translate3d(6vw, 56vh, 0) rotate(calc(var(--r) + 180deg)); }
+  92%{ opacity:1; }
+  100%{ transform:translate3d(-3vw, 112vh, 0) rotate(calc(var(--r) + 360deg)); opacity:0; }
+}
+.rb-dusk{ position:absolute; inset:0; overflow:hidden; opacity:0; background:var(--rb-grad); pointer-events:none; }
+
+/* the words on the stage wall */
+.rb-cover-body{ position:absolute; inset:0; z-index:2; isolation:isolate; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:clamp(2px, 1vh, 10px); padding:clamp(108px, 16vh, 200px) 22px 21vh; color:var(--rb-ink); }
+.rb-cover-body::before{ content:""; position:absolute; z-index:-1; left:50%; top:52%; width:min(118vw, 820px); height:74%; transform:translate(-50%, -50%);
+  background:radial-gradient(closest-side, rgba(238,243,255,.82), rgba(238,243,255,.45) 55%, rgba(238,243,255,0)); pointer-events:none; }
+/* the words rise in one by one (the exit on «open» is done in JS with the Web Animations API, which sits above these) */
+.rb-cover-body > *{ animation:rb-rise 1.1s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(.25s + var(--i, 0) * .12s); }
+.rb-cover-body > :nth-child(2){ --i:1; } .rb-cover-body > :nth-child(3){ --i:2; } .rb-cover-body > :nth-child(4){ --i:3; }
+.rb-cover-body > :nth-child(5){ --i:4; } .rb-cover-body > :nth-child(6){ --i:5; } .rb-cover-body > :nth-child(7){ --i:6; }
+.rb-cover-body::before{ transition:opacity .8s ease; }
+.rb-cover.is-opening .rb-cover-body::before{ opacity:0; }
+
+.rb-kh-title{ margin:0; font-family:"Moulpali","Moul",serif; font-weight:400; font-size:clamp(1.05rem, 5.4vw, 1.55rem); line-height:2; }
+.rb-cover .rb-kh-title{ font-size:clamp(1.3rem, 7vw, 2.2rem); line-height:1.9; white-space:nowrap; }
+.rb-kh-title > span{ position:relative; display:inline-block; color:#1d3a8e; text-shadow:0 1px 0 #fff, 0 0 18px rgba(255,255,255,.9); }
+.rb-kh-title > span::after{ content:attr(data-text); position:absolute; inset:0; color:transparent; text-shadow:none; pointer-events:none;
+  background:linear-gradient(105deg, transparent 42%, rgba(255,255,255,.95) 50%, transparent 58%) 0 0/260% 100% no-repeat;
+  -webkit-background-clip:text; background-clip:text; animation:rb-shine 5.5s ease-in-out infinite 1.4s; }
+@keyframes rb-shine{ 0%{ background-position:120% 0; } 55%, 100%{ background-position:-20% 0; } }
+.rb-eyebrow{ margin:0; font-family:var(--caps); font-size:.8rem; letter-spacing:.22em; text-transform:uppercase; color:#2a4aa3; }
+.rb-eyebrow.ik-kh{ letter-spacing:0 !important; text-transform:none; font-size:.95rem; }
+.rb-names{ display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:0 .25em; margin:0; font-family:var(--script); font-weight:400; font-size:clamp(2.2rem, 12.5vw, 3.6rem); line-height:1.12;
+  color:var(--rb-ink); text-shadow:0 1px 0 rgba(255,255,255,.85), 0 0 26px rgba(255,255,255,.95); }
+.rb-names .ik-kh{ font-size:.58em; font-weight:600; line-height:1.6; }
+.rb-amp{ font-family:var(--script); font-style:normal; font-size:.62em; line-height:1; color:var(--rb-accent); }
+.rb-title-img{ max-width:min(78vw, 420px); max-height:22vh; object-fit:contain; filter:drop-shadow(0 0 16px rgba(255,255,255,.9)); }
+
+/* the engraved royal-blue frame with the names in its oval (oval = 58 % × 49 % of the picture, centred).
+   --fh = the frame's height; everything inside is sized from it, so it fits any screen. */
+.rb-frame{ --fh:clamp(220px, 34vh, 420px); position:relative; flex:none; height:var(--fh); aspect-ratio:720/1085; margin:2px 0; }
+.rb-cover-body > .rb-frame{ animation:rb-frame-in 1.6s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(.25s + var(--i, 0) * .12s); }
+@keyframes rb-frame-in{ from{ opacity:0; transform:scale(.86); filter:blur(6px); } to{ opacity:1; transform:none; filter:none; } }
+.rb-frame-art{ width:100%; height:100%; max-width:none; filter:drop-shadow(0 0 1px rgba(255,255,255,.9)) drop-shadow(0 6px 14px rgba(30,60,150,.28)); }
+/* a warm light sweeping across the engraving every 6 s (the frame picture is the mask, so only the ink lights up) */
+.rb-frame-shine{ position:absolute; inset:0; pointer-events:none; opacity:.85;
+  background:linear-gradient(115deg, transparent 38%, rgba(255,246,226,.95) 50%, transparent 62%) 160% 0/260% 100% no-repeat;
+  -webkit-mask:var(--rb-frame) center/100% 100% no-repeat; mask:var(--rb-frame) center/100% 100% no-repeat;
+  animation:rb-frame-shine 6s ease-in-out infinite 2.2s; }
+@keyframes rb-frame-shine{ 0%{ background-position:160% 0; } 50%, 100%{ background-position:-60% 0; } }
+.rb-frame-in{ position:absolute; left:21%; right:21%; top:26.5%; bottom:25%; display:grid; place-items:center; }
+.rb-frame-in::before{ content:""; position:absolute; inset:-4%; z-index:-1; border-radius:50%;
+  background:radial-gradient(closest-side, rgba(246,248,255,.92), rgba(240,244,255,.6) 62%, rgba(240,244,255,0)); }
+.rb-frame .rb-names{ flex-direction:column; align-items:center; flex-wrap:nowrap; gap:0; font-size:calc(var(--fh) * .125); line-height:1; text-align:center; }
+.rb-frame .rb-names .ik-kh{ font-size:.5em; line-height:1.55; }
+.rb-frame .rb-amp{ margin:-.02em 0 -.08em; font-size:.72em; }
+.rb-frame .rb-title-img{ max-width:100%; max-height:100%; }
+.rb-scroll{ display:block; width:min(210px, 56vw); height:auto; margin:0 auto; color:#2c4fae; }
+.rb-scroll .rb-ln{ stroke-width:1.3; stroke-dasharray:1; stroke-dashoffset:1; }
+.rb-cover .rb-scroll .rb-ln{ animation:rb-draw 1.8s ease forwards .9s; }
+@keyframes rb-draw{ to{ stroke-dashoffset:0; } }
+.rb-cover-date{ margin:0; font-weight:600; font-size:clamp(.92rem, 3.8vw, 1.08rem); color:#1f3d8f; }
+.rb-guest{ display:flex; flex-direction:column; align-items:center; margin-top:4px; padding:8px 26px 10px; border-radius:16px;
+  background:rgba(255,255,255,.55); border:1px solid rgba(255,255,255,.95); box-shadow:0 10px 26px -14px rgba(30,60,140,.6); }
+.rb-guest small{ font-size:.8rem; color:#4a64a8; }
+.rb-guest b{ font-family:"Noto Serif Khmer",serif; font-size:clamp(1.05rem, 4.6vw, 1.3rem); font-weight:600; line-height:1.6; color:var(--rb-ink); }
+
+/* buttons */
+.rb-btn{ position:relative; display:inline-flex; align-items:center; justify-content:center; gap:8px; margin-top:10px; padding:12px 28px; overflow:hidden;
+  border:0; border-radius:999px; cursor:pointer; text-decoration:none; color:#fff; font:600 1rem/1.4 "Kantumruy Pro",sans-serif;
+  background:linear-gradient(135deg, #2c50b8, var(--rb-accent) 50%, #1c3a8c);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 4px rgba(255,255,255,.3), 0 14px 28px -12px rgba(16,36,110,.8);
+  transition:transform .2s ease; }
+.rb-btn::after{ content:""; position:absolute; inset:0; background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%) -150% 0/250% 100% no-repeat;
+  animation:rb-sweep 3.6s ease-in-out infinite; pointer-events:none; }
+@keyframes rb-sweep{ 0%{ background-position:150% 0; } 60%, 100%{ background-position:-120% 0; } }
+.rb-btn:active{ transform:scale(.96); }
+.rb-btn svg{ width:18px; height:18px; fill:currentColor; }
+.rb-btn.ghost{ background:rgba(255,255,255,.06); box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7), 0 10px 24px -14px rgba(0,0,0,.6); }
+.rb-btn:focus-visible, .rb button:focus-visible, .rb a:focus-visible{ outline:2px solid #fff; outline-offset:3px; }
+.rb-cover-body > .rb-open{ margin-top:clamp(14px, 3vh, 30px); min-width:min(210px, 60vw); min-height:56px; padding:16px 40px; font-size:1.15rem; /* rises in, then bounces (with a little squash on landing) and pulses until the guest taps it; the heart beats */
+  animation:rb-rise 1.1s cubic-bezier(.2,.8,.2,1) both, rb-bounce 1.9s cubic-bezier(.3,0,.3,1) infinite, rb-call 1.9s ease-in-out infinite;
+  animation-delay:calc(.25s + var(--i, 0) * .12s), 2s, 2s; transform-origin:50% 100%; }
+@keyframes rb-bounce{
+  0%, 52%, 100%{ transform:translateY(0) scale(1, 1); }
+  8%{ transform:translateY(0) scale(1.06, .92); }
+  22%{ transform:translateY(-16px) scale(.97, 1.04); }
+  34%{ transform:translateY(0) scale(1.05, .94); }
+  42%{ transform:translateY(-6px) scale(1, 1); }
+  48%{ transform:translateY(0) scale(1.02, .98); }
+}
+.rb-cover-body > .rb-open svg{ animation:rb-beat 1.9s ease-in-out infinite 2s; }
+@keyframes rb-beat{ 0%, 60%, 100%{ transform:scale(1); } 22%{ transform:scale(1.3); } 30%{ transform:scale(.95); } 38%{ transform:scale(1.18); } }
+.rb-cover.is-opening .rb-open, .rb-cover.is-opening .rb-open svg{ animation-play-state:paused; }
+@keyframes rb-call{ 0%, 100%{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 4px rgba(255,255,255,.3), 0 14px 28px -12px rgba(16,36,110,.8); }
+  50%{ box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 10px rgba(255,255,255,0), 0 14px 28px -12px rgba(16,36,110,.8); } }
+
+/* opening effects layer */
+.rb-fx{ position:fixed; inset:0; z-index:90; overflow:hidden; pointer-events:none; }
+.rb-fx .rb-floret{ position:absolute; left:0; top:0; will-change:transform, opacity; filter:drop-shadow(0 0 4px rgba(255,255,255,.55)); }
+.rb-fx .rb-heart{ position:absolute; left:0; top:0; display:block; will-change:transform, opacity; filter:drop-shadow(0 0 5px rgba(190,210,255,.8)) drop-shadow(0 2px 3px rgba(10,30,100,.35)); }
+.rb-fx .rb-heart svg{ display:block; width:100%; height:100%; overflow:visible; }
+.rb-fx .rb-tap-ring{ position:absolute; left:0; top:0; width:44px; height:44px; border-radius:50%; border:1.5px solid rgba(255,255,255,.85); box-shadow:0 0 12px rgba(160,190,255,.7); }
+
+/* ═════════════ scene 2: the page ═════════════ */
+.rb-page{ position:relative; z-index:1; }
+.rb-sec{ position:relative; width:min(100%, 620px); margin:0 auto; padding:30px 26px; }   /* 26px: clear of the page frame */
+
+/* the page frame (built by frame() in the JS): fixed round the screen, above the page, under the sound button + preview */
+.rb-pframe{ position:fixed; inset:0; z-index:40; pointer-events:none; opacity:0; transition:opacity .6s ease; }
+.rb-pframe.is-shown{ opacity:1; }
+.rb-pframe svg{ position:absolute; left:0; top:0; overflow:visible; }
+.rb-pf-base{ filter:drop-shadow(0 0 3px rgba(150,180,255,.65)); }
+.rb-pf-base .rb-pf-l{ fill:none; stroke:url(#rb-pf-silver); stroke-width:.7px; stroke-linecap:round; }
+.rb-pf-base .rb-pf-l.w{ stroke-width:1.3px; }
+.rb-pf-base .rb-pf-f{ fill:url(#rb-pf-silver); }
+.rb-pf-sheen .rb-pf-l{ fill:none; stroke:url(#rb-pf-sheen); stroke-width:1.6px; stroke-linecap:round; }
+.rb-pf-sheen .rb-pf-f{ fill:url(#rb-pf-sheen); }
+.rb-pf-sheen{ opacity:.9; transition:opacity 1s ease; }
+/* first time: every line traces itself in, the gems and leaves fade in after, the light starts once it is drawn */
+.rb-pframe .rb-pf-l{ stroke-dasharray:1; stroke-dashoffset:0; }
+.rb-pframe.is-drawing .rb-pf-base .rb-pf-l{ stroke-dashoffset:1; animation:rb-draw 2.6s cubic-bezier(.6,0,.25,1) forwards .1s; }
+.rb-pframe.is-drawing .rb-pf-f{ opacity:0; animation:rb-pf-pop .8s ease forwards 1.9s; }
+.rb-pframe.is-drawing .rb-pf-sheen{ opacity:0; }
+@keyframes rb-pf-pop{ to{ opacity:1; } }
+.rb-sec--tight{ padding-block:14px; }
+.rb-center{ text-align:center; }
+.rb-soft{ color:var(--rb-soft); }
+.rb-hi{ color:var(--rb-warm); font-weight:600; }
+.rb-h{ margin:0 0 14px; font-family:"Noto Serif Khmer",serif; font-weight:600; font-size:1.4rem; line-height:1.7; color:#fff; text-shadow:0 0 18px rgba(130,160,255,.55); }
+.rb-h .en{ display:block; font-family:var(--script); font-weight:400; font-size:2.4rem; line-height:1.15; color:var(--rb-silver); text-shadow:0 0 22px rgba(130,160,255,.6); }
+.rb-h::after{ content:""; display:block; width:150px; height:16px; margin:4px auto 0;
+  background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 26'%3E%3Cg fill='none' stroke='%23c9d6ff' stroke-width='1.4' stroke-linecap='round'%3E%3Cpath d='M110 13C96 13 86 5 72 8c-9 2-9 13-1 13 6 0 7-6 2-8M66 13H10'/%3E%3Cpath d='M130 13c14 0 24-8 38-5 9 2 9 13 1 13-6 0-7-6-2-8M174 13h56'/%3E%3C/g%3E%3Cpath d='M120 6l6 7-6 7-6-7z' fill='%23ffe6b0'/%3E%3C/svg%3E"); }
+.rb-glass{ background:linear-gradient(160deg, rgba(255,255,255,.17), rgba(255,255,255,.04)), rgba(16,34,96,.38); border:1px solid rgba(255,255,255,.26); border-radius:22px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.32), 0 24px 50px -24px rgba(3,10,40,.8); }
+.rb-card{ position:relative; padding:30px 22px; }
+.rb-card::before{ content:""; position:absolute; inset:7px; border:1px solid rgba(255,255,255,.14); border-radius:16px; pointer-events:none; }
+
+/* first section: the invitation itself */
+.rb-first{ display:flex; align-items:center; padding-top:24px; }
+.rb-first-grid{ display:grid; gap:6px; width:100%; }
+.rb-first-a, .rb-first-b{ display:flex; flex-direction:column; align-items:center; gap:6px; }
+.rb.js:not(.rb-landed) .rb-rise{ opacity:0; }
+.rb.rb-landed .rb-rise{ animation:rb-rise 1s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(.1s + var(--d, 0) * .13s); }
+@keyframes rb-rise{ from{ opacity:0; transform:translateY(26px); } to{ opacity:1; transform:none; } }
+.rb-first .rb-kh-title > span{ color:#f2f5ff; text-shadow:0 0 22px rgba(140,170,255,.6); }
+.rb-first .rb-kh-title > span::after{ background-image:linear-gradient(105deg, transparent 42%, rgba(255,230,176,.95) 50%, transparent 58%); }
+.rb-first .rb-eyebrow{ color:var(--rb-soft); }
+.rb-crest{ position:relative; width:112px; margin:0 auto; cursor:pointer; }
+.rb-crest svg{ display:block; width:100%; height:auto; overflow:visible; filter:drop-shadow(0 0 8px rgba(160,190,255,.55)); }
+.rb-crest-line{ stroke-dasharray:1; stroke-dashoffset:1; }
+.rb.rb-landed .rb-first .rb-crest-line, .rb-rsvp.is-in .rb-crest-line{ animation:rb-draw 2.4s cubic-bezier(.5,0,.3,1) forwards .2s; }
+.rb:not(.js) .rb-crest-line{ stroke-dashoffset:0; }
+.rb-crest-sheen{ opacity:0; transition:opacity 1s ease 1.6s; }
+.rb.rb-landed .rb-first .rb-crest-sheen, .rb-rsvp.is-in .rb-crest-sheen{ opacity:1; }
+.rb-crest-in{ position:absolute; left:0; right:0; top:53.5%; transform:translateY(-50%); font-family:var(--script); font-size:2.1rem; line-height:1; color:#fff;
+  text-shadow:0 0 14px rgba(160,190,255,.85); }
+.rb-crest-in.ik-kh{ font-size:1.15rem; font-weight:600; }
+.rb-crest.is-tap svg{ animation:rb-pulse .6s ease; }
+@keyframes rb-pulse{ 40%{ transform:scale(1.08); } }
+.rb-arch{ position:relative; display:block; width:min(68vw, 280px); aspect-ratio:3/4; margin:10px auto; padding:0; overflow:hidden; border:0; background:#1c3a8c; cursor:zoom-in;
+  border-radius:999px 999px 16px 16px;
+  box-shadow:0 0 0 1.5px rgba(255,255,255,.9), 0 0 0 7px rgba(255,255,255,.1), 0 0 0 8.5px rgba(201,214,255,.65), 0 30px 60px -24px rgba(0,8,40,.95); }
+.rb-arch img{ width:100%; height:100%; object-fit:cover; transition:transform 1.2s cubic-bezier(.2,.7,.3,1); }
+.rb-arch:hover img{ transform:scale(1.05); }
+.rb-arch::after{ content:""; position:absolute; inset:0; background:linear-gradient(115deg, transparent 40%, rgba(255,255,255,.28) 50%, transparent 60%) 150% 0/250% 100% no-repeat;
+  animation:rb-sweep 7s ease-in-out infinite 2s; pointer-events:none; }
+.rb-invite-couple{ display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:4px 12px; margin:0; font-family:var(--script); font-size:2.5rem; line-height:1.25;
+  color:#fff; text-shadow:0 0 22px rgba(130,160,255,.7); }
+.rb-invite-couple .ik-kh{ font-size:1.35rem; font-weight:600; }
+.rb-invite-couple .rb-amp{ color:var(--rb-silver); }
+.rb-parents{ display:grid; grid-template-columns:1fr 1fr; gap:14px; width:100%; font-size:.95rem; line-height:1.75; }
+.rb-parents small{ display:block; margin-bottom:2px; color:var(--rb-soft); font-size:.78rem; }
+.rb-parents p{ margin:0; }
+.rb-first .rb-h{ margin:14px 0 0; font-size:1.15rem; }
+.rb-first .rb-h .en{ font-size:2rem; }
+.rb-first .rb-h::after{ display:none; }
+.rb-guest-name{ margin:0; padding:2px 18px; font-family:"Noto Serif Khmer",serif; font-weight:600; font-size:1.55rem; line-height:1.7; color:#fff;
+  text-shadow:0 0 20px rgba(150,180,255,.75); border-bottom:1px solid rgba(201,214,255,.5); }
+.rb-reception{ margin:4px 0 0; max-width:440px; color:var(--rb-soft); font-size:.97rem; }
+.rb-when{ margin-top:8px; }
+.rb-when p{ margin:0; }
+.rb-when .rb-scroll{ color:var(--rb-silver); margin-bottom:6px; }
+.rb.rb-landed .rb-when .rb-scroll .rb-ln{ animation:rb-draw 1.6s ease forwards 1.3s; }
+.rb:not(.js) .rb-scroll .rb-ln{ stroke-dashoffset:0; }
+.rb-when-date{ font-weight:600; font-size:1.08rem; color:#fff; }
+
+/* couple */
+.rb-couple{ display:grid; grid-template-columns:repeat(auto-fit, minmax(0, 1fr)); gap:18px; max-width:520px; margin:0 auto; }
+.rb-couple figure{ margin:0; }
+.rb-couple .rb-arch{ width:100%; margin:6px 0 14px; }
+.rb-couple figcaption small{ display:block; color:var(--rb-soft); font-size:.8rem; }
+.rb-couple figcaption b{ font-family:var(--script); font-weight:400; font-size:2rem; line-height:1.3; color:#fff; }
+.rb-couple figcaption b.ik-kh{ font-size:1.1rem; font-weight:600; }
+
+/* note */
+.rb-note{ margin:0; padding:44px 24px 30px; font-family:var(--serif); font-size:1.22rem; font-style:italic; line-height:1.95; }
+.rb-note p{ margin:0; }
+.rb-note-mark{ position:absolute; left:50%; top:-26px; transform:translateX(-50%); font-family:var(--script); font-size:5rem; line-height:1; color:var(--rb-silver); }
+
+/* save the date */
+.rb-date{ display:grid; gap:22px; }
+.rb-cal-title{ margin:0 0 8px; font-family:var(--caps); font-weight:600; font-size:1.05rem; color:#fff; }
+.rb-cal{ display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; max-width:340px; margin:0 auto; }
+.rb-cal span{ position:relative; z-index:0; aspect-ratio:1; display:grid; place-items:center; font-size:.95rem; }
+.rb-cal .on{ color:#fff; font-weight:700; }
+.rb-cal .on::before{ content:""; position:absolute; z-index:-1; inset:6%; border-radius:50%; background:var(--rb-accent);
+  box-shadow:0 0 0 2px rgba(255,255,255,.75), 0 0 18px rgba(120,160,255,.9); }
+.rb-cal .on::after{ content:""; position:absolute; z-index:-1; inset:6%; border-radius:50%; border:1.5px solid #fff; animation:rb-ring 2.4s ease-out infinite; }
+@keyframes rb-ring{ from{ opacity:.9; transform:scale(1); } to{ opacity:0; transform:scale(1.8); } }
+.rb-date-count > p{ margin:0 0 8px; }
+.rb-count{ display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+.rb-count > div{ padding:12px 4px 8px; border-radius:14px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.22); }
+.rb-count b{ display:block; font-family:var(--caps); font-size:1.8rem; line-height:1.3; color:#fff; }
+.rb-count b.flip{ animation:rb-flip .5s ease; }
+@keyframes rb-flip{ from{ transform:rotateX(90deg); opacity:.3; } }
+.rb-count span{ font-size:.8rem; color:var(--rb-soft); }
+
+/* story */
+.rb-story{ position:relative; margin:0; padding:0; list-style:none; text-align:left; }
+.rb-story::before{ content:""; position:absolute; left:17px; top:8px; bottom:8px; width:1px; background:linear-gradient(180deg, transparent, rgba(201,214,255,.7) 8%, rgba(201,214,255,.7) 92%, transparent); }
+.rb-story li{ position:relative; padding:0 0 12px 46px; }
+.rb-dot{ position:absolute; left:4px; top:12px; display:grid; place-items:center; width:27px; height:27px; border-radius:50%; background:var(--rb-accent);
+  box-shadow:0 0 0 3px rgba(255,255,255,.25), 0 0 16px rgba(120,160,255,.8); }
+.rb-story-card{ padding:16px 18px; }
+.rb-story-card b{ font-family:"Noto Serif Khmer",serif; font-size:1.05rem; color:#fff; }
+.rb-story-card small{ display:block; color:var(--rb-warm); font-size:.82rem; }
+.rb-story-card p{ margin:6px 0 0; color:var(--rb-soft); font-size:.95rem; }
+
+/* programme */
+.rb-sched{ margin:0; padding:14px 22px; list-style:none; text-align:left; }
+.rb-sched li{ display:grid; grid-template-columns:auto auto 1fr; align-items:center; gap:12px; padding:12px 2px; border-bottom:1px dashed rgba(255,255,255,.2); }
+.rb-sched li:last-child{ border-bottom:0; }
+.rb-sched b{ font-family:var(--caps); font-weight:600; color:var(--rb-warm); white-space:nowrap; }
+.rb-sched-img{ display:block; width:100%; padding:0; border:0; background:none; cursor:zoom-in; }
+.rb-sched-img img{ width:100%; border-radius:16px; box-shadow:0 0 0 1.5px rgba(255,255,255,.7), 0 24px 50px -24px rgba(0,8,40,.9); }
+
+/* gallery */
+.rb-gal{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; }
+.rb-gal button{ position:relative; aspect-ratio:4/5; padding:0; overflow:hidden; border:0; border-radius:14px; background:#1c3a8c; cursor:zoom-in;
+  box-shadow:0 0 0 1px rgba(255,255,255,.55), 0 18px 34px -20px rgba(0,8,40,.9); }
+.rb-gal button.wide{ grid-column:span 2; aspect-ratio:16/10; }
+.rb-gal img{ width:100%; height:100%; object-fit:cover; transition:transform 1.2s cubic-bezier(.2,.7,.3,1); }
+.rb-gal button:hover img{ transform:scale(1.06); }
+
+/* venue */
+.rb-venue-name{ margin:0 0 4px; font-family:var(--serif); font-weight:600; font-size:1.45rem; color:#fff; }
+.rb-venue-text p{ margin:0; }
+.rb-map{ display:block; width:100%; aspect-ratio:16/10; margin-top:16px; border:0; border-radius:14px; box-shadow:0 0 0 1px rgba(255,255,255,.4); }
+
+/* guest notes */
+.rb-guests{ display:grid; gap:14px; }
+.rb-guests b{ color:#fff; }
+.rb-swatches{ display:flex; flex-wrap:wrap; justify-content:center; gap:14px; margin:16px 0 8px; padding:0; list-style:none; font-size:.85rem; }
+.rb-swatches i{ display:block; width:52px; height:52px; margin:0 auto 6px; border-radius:50%; background:var(--c); box-shadow:0 0 0 3px rgba(255,255,255,.9), 0 8px 16px -6px rgba(0,0,0,.5); }
+.rb-notes{ display:grid; gap:10px; }
+.rb-notes p{ margin:0; padding:14px 18px; }
+.rb-notes small{ display:block; color:var(--rb-warm); font-size:.8rem; }
+
+/* RSVP */
+.rb-rsvp .rb-crest{ width:84px; margin-bottom:6px; }
+.rb-rsvp .rb-crest-in{ font-size:1.6rem; }
+.rb-rsvp .rb-crest-in.ik-kh{ font-size:.88rem; }
+.rb-rsvp .rb-h{ margin-bottom:14px; }
+.rb-opts{ display:grid; gap:10px; margin-top:16px; }
+.rb-opts button{ padding:12px; border-radius:14px; border:1px solid rgba(255,255,255,.55); background:rgba(255,255,255,.06); color:#fff; font:inherit; cursor:pointer;
+  transition:background .25s ease, color .25s ease, transform .15s ease; }
+.rb-opts button:active{ transform:scale(.97); }
+.rb-opts [aria-checked="true"]{ background:#fff; color:var(--rb-ink); font-weight:600; }
+.rb-form{ display:none; margin-top:12px; }
+.rb-form.show{ display:block; }
+.rb-form textarea{ width:100%; padding:12px; border-radius:12px; border:1px solid rgba(255,255,255,.4); background:rgba(255,255,255,.92); color:var(--rb-ink); font:inherit; }
+
+/* gift */
+.rb-qr-plate{ position:relative; width:min(240px, 70vw); margin:0 auto 16px; padding:14px; overflow:hidden; border-radius:18px; background:#fff;
+  box-shadow:0 0 0 6px rgba(255,255,255,.15), 0 20px 40px -20px rgba(0,8,40,.9); }
+.rb-qr{ width:100%; }
+.rb-qr-scan{ position:absolute; left:8%; right:8%; top:10%; height:2px; background:var(--rb-accent); box-shadow:0 0 12px 2px var(--rb-accent); animation:rb-scan 2.8s ease-in-out infinite alternate; }
+@keyframes rb-scan{ to{ transform:translateY(calc(min(240px, 70vw) * .78)); } }
+.rb-gift-text p{ margin:0 0 8px; }
+.rb-pre{ white-space:pre-line; font-weight:600; color:#fff; }
+.rb-row{ display:flex; flex-wrap:wrap; justify-content:center; gap:10px; }
+
+/* contacts + letters */
+.rb-contacts{ display:grid; grid-template-columns:repeat(auto-fit, minmax(160px, 1fr)); gap:10px; }
+.rb-contacts a{ display:flex; flex-direction:column; padding:14px; color:#fff; text-decoration:none; transition:transform .2s ease; }
+.rb-contacts a:active{ transform:scale(.97); }
+.rb-contacts small{ color:var(--rb-soft); font-size:.8rem; }
+.rb-contacts span{ color:var(--rb-warm); }
+.rb-letter p{ margin:0; white-space:pre-line; color:var(--rb-soft); }
+
+/* finale: back on the stage */
+.rb-finale{ padding-bottom:0; }
+.rb-finale .rb-arch{ width:min(76vw, 340px); }
+.rb-closing{ margin:12px 0 4px; font-family:var(--script); font-size:3rem; line-height:1.2; color:#fff; text-shadow:0 0 26px rgba(140,170,255,.85); }
+.rb-closing.ik-kh{ font-size:1.6rem; font-weight:600; }
+.rb-finale-bed{ position:relative; width:100vw; margin:14px 0 0 calc(50% - 50vw); overflow:hidden; }
+/* at least 760px wide so the band keeps some height on phones (its ends are cut off by the screen) */
+.rb-finale-bed .rb-pc{ position:relative; left:50%; width:max(100%, 760px); transform:translateX(-50%);
+  --rb-fade:linear-gradient(180deg, transparent 0%, rgba(0,0,0,.06) 4%, rgba(0,0,0,.2) 9%, rgba(0,0,0,.42) 14%, rgba(0,0,0,.66) 19%,
+    rgba(0,0,0,.85) 24%, rgba(0,0,0,.96) 29%, #000 34%, #000 88%, rgba(0,0,0,.55) 95%, transparent 100%);   /* eased: no visible edge */
+  -webkit-mask:var(--rb-fade); mask:var(--rb-fade); }
+
+/* ═════════════ portrait phone, short screens ═════════════ */
+@media (max-height:680px) and (max-aspect-ratio:13/10){
+  .rb-cover-body{ padding-top:14vh; padding-bottom:17vh; }
+  .rb-frame{ --fh:31vh; }
+  .rb-names{ font-size:clamp(2rem, 10vw, 2.8rem); }
+  .rb-eyebrow{ display:none; }
+}
+
+/* ═════════════ scene 1 on landscape screens: the whole stage ═════════════ */
+@media (min-aspect-ratio:13/10){
+  .rb-corners{ display:none; }   /* the real corners are in the picture */
+  .rb-cover-body{ padding:10vh 22vw 21vh; gap:clamp(2px, .8vh, 9px); }
+  .rb-frame{ --fh:clamp(200px, 38vh, 460px); }
+  .rb-cover-body::before{ top:46%; width:58vw; height:72%; }
+  .rb-cover .rb-kh-title{ font-size:clamp(1.3rem, 4.8vh, 2.5rem); }
+  .rb-names{ flex-wrap:nowrap; gap:.3em; font-size:clamp(2.2rem, 8.5vh, 5rem); }
+  .rb-names .ik-kh{ font-size:.5em; }
+  .rb-scroll{ width:min(240px, 30vh); }
+  .rb-cover-date{ font-size:clamp(.85rem, 2.3vh, 1.15rem); }
+  .rb-guest{ flex-direction:row; gap:10px; align-items:baseline; padding:6px 22px; }
+  .rb-guest b{ font-size:clamp(1rem, 2.8vh, 1.35rem); }
+  .rb-cover-body > .rb-open{ margin-top:clamp(10px, 2.4vh, 26px); min-width:min(240px, 26vw); min-height:clamp(46px, 6.4vh, 60px); padding:clamp(11px, 1.8vh, 17px) 44px; }
+  .rb-beam{ width:40vmax; margin-left:-20vmax; }
+  .rb-glow.g1{ --x:14%; --y:38%; --w:70vw; --h:110vh; }
+  .rb-glow.g2{ --x:88%; --y:60%; --w:64vw; --h:100vh; }
+  .rb-glow.g3{ --x:50%; --y:-8%; --w:90vw; --h:60vh; }
+  .rb-glow.g4{ --x:50%; --y:108%; --w:110vw; --h:56vh; }
+  .rb{ --rb-grad:linear-gradient(180deg, #2b50b2 0%, #1d3b8f 40%, #132a6c 75%, #0e2058 100%); }
+}
+/* landscape phones: very little height */
+@media (min-aspect-ratio:13/10) and (max-height:500px){
+  .rb-cover-body{ padding:4vh 18vw 12vh; gap:2px; }
+  .rb-frame{ --fh:40vh; }
+  .rb-eyebrow, .rb-cover .rb-scroll{ display:none; }
+  .rb-names{ font-size:clamp(1.8rem, 11vh, 2.8rem); }
+  .rb-guest{ margin-top:0; padding:2px 16px; }
+  .rb-cover-body > .rb-open{ min-height:44px; margin-top:4px; padding:10px 32px; font-size:1rem; }
+  .rb-first{ min-height:0; }
+}
+
+/* ═════════════ scene 2 on desktop / landscape: a wider layout (phone layout above is untouched) ═════════════ */
+@media (min-width:900px) and (min-aspect-ratio:5/4){
+  .rb-sec{ width:min(100%, 760px); padding:40px 32px; }
+  .rb-sec--wide, .rb-first, .rb-sec--guests{ width:min(100%, 1120px); }
+  .rb-h{ font-size:1.6rem; }
+  .rb-h .en{ font-size:3rem; }
+  .rb-first-grid{ grid-template-columns:1fr 1.1fr; align-items:center; gap:70px; }
+  .rb-first-a .rb-arch{ width:min(30vw, 340px); }
+  .rb-first-b{ position:relative; padding:36px 34px; border-radius:26px;
+    background:linear-gradient(160deg, rgba(255,255,255,.14), rgba(255,255,255,.03)), rgba(16,34,96,.32); border:1px solid rgba(255,255,255,.22); }
+  .rb-first-b::before{ content:""; position:absolute; inset:8px; border:1px solid rgba(255,255,255,.12); border-radius:19px; pointer-events:none; }
+  .rb-guest-name{ font-size:1.9rem; }
+  .rb-date{ grid-template-columns:1.1fr 1fr; align-items:center; gap:34px; }
+  .rb-date-count{ padding-left:30px; border-left:1px solid rgba(255,255,255,.18); }
+  .rb-count{ grid-template-columns:repeat(2, 1fr); }
+  .rb-count b{ font-size:2.4rem; }
+  .rb-couple{ max-width:680px; gap:40px; }
+  /* story: alternating sides of a centre line */
+  .rb-story::before{ left:50%; }
+  .rb-story li{ width:50%; padding:0 40px 16px 0; text-align:right; }
+  .rb-story li:nth-child(even){ margin-left:50%; padding:0 0 16px 40px; text-align:left; }
+  .rb-story .rb-dot{ left:auto; right:-14px; }
+  .rb-story li:nth-child(even) .rb-dot{ right:auto; left:-13px; }
+  /* rows of the same height; a wide photo takes two columns (wide + 2 · 2 + wide …), dense fills any hole */
+  .rb-gal{ grid-template-columns:repeat(4, minmax(0, 1fr)); grid-auto-rows:clamp(220px, 22vw, 330px); grid-auto-flow:dense; gap:14px; }
+  .rb-gal button, .rb-gal button.wide{ aspect-ratio:auto; }
+  .rb-venue{ display:grid; grid-template-columns:1fr 1.35fr; align-items:center; gap:28px; text-align:left; }
+  .rb-venue .rb-map{ margin:0; }
+  .rb-guests{ grid-template-columns:1.3fr 1fr; align-items:start; gap:18px; }
+  .rb-notes{ text-align:left; }
+  .rb-gift{ display:grid; grid-template-columns:auto 1fr; align-items:center; gap:34px; text-align:left; }
+  .rb-gift .rb-qr-plate{ margin:0; }
+  .rb-gift .rb-row{ justify-content:flex-start; }
+  .rb-contacts{ max-width:760px; margin:0 auto; }
+  .rb-finale .rb-arch{ width:min(30vw, 380px); }
+  .rb-closing{ font-size:4rem; }
+}
+
+@media (prefers-reduced-motion: reduce){
+  .rb-glow, .rb-bokeh, .rb-beam, .rb-spark, .rb-drift, .rb-btn::after, .rb-arch::after, .rb-cal .on::after, .rb-qr-scan,
+  .rb-kh-title > span::after, .rb-cover-body > *, .rb.rb-landed .rb-rise{ animation:none !important; }
+  .rb-drift{ display:none; }
+  .rb-corner{ animation:none !important; }
+  .rb-cover-body > .rb-open svg{ animation:none !important; }
+  .rb-pf-sheen{ display:none; }
+  .rb.js .rb-rise{ opacity:1 !important; }
+  .rb-scroll .rb-ln, .rb-crest-line{ animation:none !important; stroke-dashoffset:0 !important; }
+  .rb-crest-sheen{ display:none; }
+  .rb-depth{ transition:none; transform:none; }
+}
+
+/* ═════════════ intro: the royal curtain opening onto the stage (JS: intro() in royal-blue-wedding.js) ═════════════ */
+.rb-intro{ position:fixed; inset:0; z-index:95; overflow:hidden; pointer-events:auto; cursor:pointer;
+  background:var(--rb-curtain) center/cover no-repeat #dfe6f6; }
+.rb:not(.js) .rb-intro{ display:none; }
+.rb-intro.is-cut{ background:none; }   /* the canvas has taken over */
+.rb-intro.is-gone{ visibility:hidden; pointer-events:none; transition:visibility 0s 1s; }
+/* the curtain cloth is drawn on this canvas (it widens from the middle as the drapes slide out) */
+.rb-intro canvas{ position:absolute; inset:0; width:100%; height:100%; transform-origin:50% 50%; }
+/* a soft spotlight breathing on the closed curtain, and the seam of light in the middle */
+.rb-intro-light{ position:absolute; inset:0; z-index:3; pointer-events:none;
+  background:radial-gradient(ellipse 60% 55% at 50% 42%, rgba(255,248,232,.28), rgba(255,248,232,0) 70%),
+             linear-gradient(90deg, transparent calc(50% - 1px), rgba(255,246,222,.85) 50%, transparent calc(50% + 1px));
+  animation:rb-intro-breathe 3s ease-in-out infinite alternate; transition:opacity .5s ease; }
+@keyframes rb-intro-breathe{ from{ opacity:.55; } to{ opacity:1; } }
+.rb-intro.is-opening .rb-intro-light{ opacity:0; animation:none; }
+/* the cover waits behind the curtain: its entrance animations start when it opens */
+.rb.js.rb-intro-on .rb-cover *, .rb.js.rb-intro-on .rb-cover *::before, .rb.js.rb-intro-on .rb-cover *::after{ animation-play-state:paused !important; }
+@media (prefers-reduced-motion: reduce){ .rb-intro-light{ animation:none; } }
