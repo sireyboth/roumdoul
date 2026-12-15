@@ -74,7 +74,7 @@
     // the floral gold frame (assets/img-frame/3.png, trimmed to 3.webp) with the names + date inside it — no photo.
     // The art is drawn into the frame's own box; .bs-nf-in sits over the inside of the gold octagon.
     $frameArt = $bsAsset('images/invitations/assets/img-frame/3.webp');
-    // the watercolour bouquet (head-flowers/flowers-3.png, trimmed to flower-3.webp) dressing the photo ovals + note card
+    // the watercolour bouquet (head-flowers/flowers-3.webp, trimmed to flower-3.webp) dressing the photo ovals + note card
     $bouquet = $bsAsset('images/invitations/assets/head-flowers/flower-3.webp');
 
     // the Khmer title artwork «សិរីមង្គលអាពាហ៍ពិពាហ៍» (assets/text/kh-wedding.png, trimmed to .webp) between the head

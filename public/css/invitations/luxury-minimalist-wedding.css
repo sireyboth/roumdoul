@@ -29,7 +29,8 @@
   background:radial-gradient(circle, #fff 0 12%, var(--c, #fff) 34%); -webkit-mask:var(--rb-floret) center/contain no-repeat; mask:var(--rb-floret) center/contain no-repeat; }
 
 /* ═════════════ scene 2 background: royal-blue gradient ═════════════ */
-.rb-sky{ position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; background:var(--rb-grad); }
+.rb-sky{ position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; background:#d9dfcb url("/images/invitations/assets/background/image/bg-luxary.png") center/cover no-repeat; }
+.rb-sky .rb-glow, .rb-sky .rb-bloom, .rb-sky .rb-bokeh{ display:none; }
 .rb-glow{ position:absolute; left:var(--x); top:var(--y); width:var(--w); height:var(--h); margin:calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
   border-radius:50%; background:radial-gradient(closest-side, var(--c), transparent); animation:rb-float var(--t, 18s) ease-in-out infinite alternate; will-change:transform; }
 .rb-glow.g1{ --x:8%;  --y:26%;  --w:130vw; --h:70vh; --c:rgba(255,250,232,.75); --t:19s; }   /* cream light */
@@ -118,11 +119,11 @@
   animation:rb-cover-top-in 2.2s cubic-bezier(.22,.61,.36,1) .4s both, rb-cover-top-float 9s ease-in-out 2.6s infinite alternate; }
 @keyframes rb-cover-top-in{ from{ opacity:0; transform:translate3d(-50%,-5%,0); } to{ opacity:1; transform:translate3d(-50%,0,0); } }
 @keyframes rb-cover-top-float{ from{ transform:translate3d(-50%,0,0) scale(1); } to{ transform:translate3d(-50%,1.2%,0) scale(1.012); } }
-@media (min-width:900px){ .rb-cover-top{ height:clamp(100px, 15vw, 270px); } .rb-cover-top .rb-ct-main{ width:var(--wi); } }
+@media (min-width:900px){ .rb-cover-top{ height:calc(min(38vw, 440px) * .36); } .rb-cover-top .rb-ct-main{ width:var(--wi); } }
 /* landscape: extra orchid clusters (crops of the same picture, left 19%) fill the sides out to the screen edges */
 .rb-ct-wide{ display:none; }
 @media (min-width:900px){
-  .rb-cover-top, .rb-topflora{ --wi:min(64vw, 680px); --tw:calc(var(--wi) * .19); --step:calc(var(--tw) * .55); }
+  .rb-cover-top, .rb-topflora{ --wi:min(38vw, 440px); --tw:calc(var(--wi) * .19); --step:calc(var(--tw) * .55); }
   .rb-ct-wide{ display:block; position:absolute; inset:0; }
   .rb-ct-tile{ position:absolute; top:0; width:var(--tw); height:calc(var(--wi) * .398); overflow:hidden; transform-origin:50% 0; opacity:0;
     transform:translate(var(--dx), var(--dy)) rotate(var(--rot)) scale(calc(var(--sc) * var(--fl)), var(--sc));
@@ -184,10 +185,10 @@
   92%{ opacity:1; }
   100%{ transform:translate3d(-3vw, 112vh, 0) rotate(calc(var(--r) + 360deg)); opacity:0; }
 }
-.rb-dusk{ position:absolute; inset:0; overflow:hidden; opacity:0; background:var(--rb-grad); pointer-events:none; }
+.rb-dusk{ position:absolute; inset:0; overflow:hidden; opacity:0; background:#d9dfcb url("/images/invitations/assets/background/image/bg-luxary.png") center/cover no-repeat; pointer-events:none; }
 
 /* the words on the stage wall */
-.rb-cover-body{ position:absolute; inset:0; z-index:1; isolation:isolate; display:flex; flex-direction:column; align-items:center; justify-content:space-evenly;
+.rb-cover-body{ position:absolute; inset:0; z-index:5; isolation:isolate; display:flex; flex-direction:column; align-items:center; justify-content:space-evenly;
   gap:0; padding:clamp(64px, 10vh, 120px) 22px clamp(64px, 10vh, 120px); color:var(--rb-ink); }
 .rb-cover-body::before{ content:""; position:absolute; z-index:-1; left:50%; top:50%; width:min(118vw, 820px); height:80%; transform:translate(-50%, -50%);
   background:radial-gradient(closest-side, rgba(249,246,232,.8), rgba(249,246,232,.42) 55%, rgba(249,246,232,0)); pointer-events:none; }
@@ -696,8 +697,8 @@
 .rb-tf picture img{ display:block; position:absolute; left:50%; top:-2%; width:104%; max-width:none; height:auto; transform:translateX(-50%); will-change:transform; }
 /* computer view: the landscape garland spans the full screen width; tall screens crop the lower part, which fades out softly */
 @media (min-width:900px){
-  .rb-topflora{ height:clamp(100px, 15vw, 270px); }
-  .rb-tf picture img{ width:min(104%, 1100px); }
+  .rb-topflora{ height:calc(min(38vw, 440px) * .36); }
+  .rb-tf picture img{ width:var(--wi); }
   .rb-first{ padding-top:clamp(80px, 11vw, 150px); }
 }
 @keyframes rb-bloom-d{ from{ transform:scale(.72); filter:blur(5px) saturate(.8); } 60%{ filter:blur(0) saturate(1); } to{ transform:none; filter:none; } }

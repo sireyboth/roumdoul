@@ -4,7 +4,7 @@
   Palette: deep-olive ink #3f4d34, sage accent #6b8465, antique gold details, cream/sage page gradient. Fonts: Allura
   (script) + Cormorant Garamond (caps/serif) + Moulpali / Noto Serif Khmer / Kantumruy Pro for Khmer.
   Intro: the warm-cream video (assets/intro-slide/warm-cream.mp4) plays over scene 1, then fades out.
-  Scene 1 (cover): background assets/background/image/bg-warm-cream.png (flowers + lace in its corners), the names inside
+  Scene 1 (cover): background assets/background/image/bg-warm-cream.webp (flowers + lace in its corners), the names inside
     the sage-recoloured engraved frame (assets/img-frame/royal-blue-frame-sage.webp). Tapping «open» walks into scene 2.
   Scene 2 (page): cream/sage gradient with a faint floret damask, drifting bokeh, falling petals (<x-flower-drop>) and a
     gold double-line page frame. The first section has the warm-cream floral frame (assets/img-frame/fram-warm-cream.webp)
@@ -78,7 +78,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Allura&family=Moul&family=Moulpali&family=Noto+Serif+Khmer:wght@400;600&family=Kantumruy+Pro:wght@300;400;500;600&display=swap">
 @php($introSrc = $rbAsset("images/invitations/assets/intro-slide/warm-cream.mp4"))
-<link rel="preload" as="image" href="{{ $rbAsset('images/invitations/assets/background/image/bg-warm-cream.png') }}">
+<link rel="preload" as="image" href="{{ $rbAsset('images/invitations/assets/background/image/bg-warm-cream.webp') }}">
 <link rel="stylesheet" href="{{ $rbAsset('css/invitations/first-love-wedding.css') }}">
 
 <div class="rb{{ $skipCover ? ' is-open' : ' rb-intro-on' }}" style="--ik-accent:{{ $w->accent }}; --rb-accent:{{ $w->accent }};" data-rsvp-url="{{ $w->rsvpUrl }}">
@@ -107,8 +107,8 @@
   @unless ($skipCover)
     <div class="rb-cover" id="rb-cover" role="dialog" aria-modal="true" aria-label="{{ trim('លិខិតអញ្ជើញ '.$w->coupleTitle) }}">
       <div class="rb-stage" id="rb-stage" aria-hidden="true">
-        {{-- scene 1 background: assets/background/image/bg-warm-cream.png (511 × 1079, flowers + lace already in its corners) --}}
-        <div class="rb-stage-full rb-depth" style="--z:.4;--rb-mirror:url('{{ $rbAsset('images/invitations/assets/background/image/bg-warm-cream-mirror.jpg') }}')"><img src="{{ $rbAsset('images/invitations/assets/background/image/bg-warm-cream.png') }}" alt="" draggable="false" decoding="async"></div>
+        {{-- scene 1 background: assets/background/image/bg-warm-cream.webp (511 × 1079, flowers + lace already in its corners) --}}
+        <div class="rb-stage-full rb-depth" style="--z:.4;--rb-mirror:url('{{ $rbAsset('images/invitations/assets/background/image/bg-warm-cream-mirror.jpg') }}')"><img src="{{ $rbAsset('images/invitations/assets/background/image/bg-warm-cream.webp') }}" alt="" draggable="false" decoding="async"></div>
         <i class="rb-beam b1"></i><i class="rb-beam b2"></i>
         @foreach ($sparkles as [$x, $y, $s, $d, $dl])<b class="rb-spark" style="left:{{ $x }}%;top:{{ $y }}%;--s:{{ $s }}px;--d:{{ $d }}s;--dl:{{ $dl }}s"></b>@endforeach
         @foreach ($florets as [$x, $s, $d, $dl, $c, $r])<b class="rb-floret rb-drift" style="left:{{ $x }}%;--s:{{ $s }}px;--d:{{ $d }}s;--dl:{{ $dl }}s;--c:{{ $c }};--r:{{ $r }}deg"></b>@endforeach

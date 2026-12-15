@@ -4,7 +4,7 @@
   Palette: deep-olive ink #3f4d34, sage accent #6b8465, antique gold details, cream/sage page gradient. Fonts: Allura
   (script) + Cormorant Garamond (caps/serif) + Moulpali / Noto Serif Khmer / Kantumruy Pro for Khmer.
   Intro: the warm-cream video (assets/intro-slide/warm-cream.mp4) plays over scene 1, then fades out.
-  Scene 1 (cover): background assets/background/image/bg-warm-cream.png (flowers + lace in its corners), the names inside
+  Scene 1 (cover): background assets/background/image/bg-warm-cream.webp (flowers + lace in its corners), the names inside
     the sage-recoloured engraved frame (assets/img-frame/royal-blue-frame-sage.webp). Tapping «open» walks into scene 2.
   Scene 2 (page): cream/sage gradient with a faint floret damask, drifting bokeh, falling petals (<x-flower-drop>) and a
     gold double-line page frame. The first section has the warm-cream floral frame (assets/img-frame/fram-warm-cream.webp)
@@ -76,7 +76,7 @@
 <title>{{ $w->coupleTitle ?: 'សិរីមង្គលអាពាហ៍ពិពាហ៍' }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Allura&family=Moul&family=Moulpali&family=Noto+Serif+Khmer:wght@400;600&family=Kantumruy+Pro:wght@300;400;500;600&display=swap">
-<link rel="preload" as="image" href="{{ $rbAsset('images/invitations/assets/head-flowers/luxary-top-flower.png') }}">
+<link rel="preload" as="image" href="{{ $rbAsset('images/invitations/assets/head-flowers/luxary-top-flower.webp') }}">
 <link rel="stylesheet" href="{{ $rbAsset('css/invitations/luxury-minimalist-wedding.css') }}">
 
 <div class="rb{{ $skipCover ? ' is-open' : '' }}" style="--ik-accent:{{ $w->accent }}; --rb-accent:{{ $w->accent }};" data-rsvp-url="{{ $w->rsvpUrl }}">
@@ -109,26 +109,26 @@
         <div class="rb-stage-full rb-depth" style="--z:.4">
           {{-- soft clouds behind the pillars, drifting sideways like wind-blown mist (3 layers, different speed / size) --}}
           <div class="rb-clouds" aria-hidden="true"><i class="rb-cloud c1"></i><i class="rb-cloud c2"></i><i class="rb-cloud c3"></i><i class="rb-cloud c4"></i><i class="rb-cloud c5"></i></div>
-          <img class="rb-stage-flora" src="{{ $rbAsset('images/invitations/assets/background/image/luxary-pillar.png') }}" alt="" draggable="false" decoding="async"></div>
+          <img class="rb-stage-flora" src="{{ $rbAsset('images/invitations/assets/background/image/luxary-pillar.webp') }}" alt="" draggable="false" decoding="async"></div>
         <i class="rb-beam b1"></i><i class="rb-beam b2"></i>
         @foreach ($sparkles as [$x, $y, $s, $d, $dl])<b class="rb-spark" style="left:{{ $x }}%;top:{{ $y }}%;--s:{{ $s }}px;--d:{{ $d }}s;--dl:{{ $dl }}s"></b>@endforeach
         @foreach ($florets as [$x, $s, $d, $dl, $c, $r])<b class="rb-floret rb-drift" style="left:{{ $x }}%;--s:{{ $s }}px;--d:{{ $d }}s;--dl:{{ $dl }}s;--c:{{ $c }};--r:{{ $r }}deg"></b>@endforeach
       </div>
-      {{-- bottom flower band on the cover (assets/head-flowers/luxary-footer.png), same as scene 2: phone = one strip, landscape = random mirrored tiles across the width --}}
-      <div class="rb-foot rb-foot-band" aria-hidden="true"><div class="rb-botflora-row">@for ($i = 0; $i < 10; $i++)<img src="{{ $rbAsset('images/invitations/assets/head-flowers/luxary-footer.png') }}" alt="" draggable="false" decoding="async" style="--fl:{{ random_int(0, 1) ? 1 : -1 }};--h:{{ random_int(88, 112) }};--ov:{{ random_int(2, 9) }}%">@endfor</div></div>
-      {{-- bottom corner flowers (assets/head-flowers/luxary-foot-flower.png): left as drawn, right mirrored, over the band --}}
+      {{-- bottom flower band on the cover (assets/head-flowers/luxary-footer.webp), same as scene 2: phone = one strip, landscape = random mirrored tiles across the width --}}
+      <div class="rb-foot rb-foot-band" aria-hidden="true"><div class="rb-botflora-row">@for ($i = 0; $i < 10; $i++)<img src="{{ $rbAsset('images/invitations/assets/head-flowers/luxary-footer.webp') }}" alt="" draggable="false" decoding="async" style="--fl:{{ random_int(0, 1) ? 1 : -1 }};--h:{{ random_int(88, 112) }};--ov:{{ random_int(2, 9) }}%">@endfor</div></div>
+      {{-- bottom corner flowers (assets/head-flowers/luxary-foot-flower.webp): left as drawn, right mirrored, over the band --}}
       <div class="rb-foot" aria-hidden="true">
-        <img class="rb-foot-l" src="{{ $rbAsset('images/invitations/assets/head-flowers/luxary-foot-flower.png') }}" alt="" draggable="false" decoding="async">
-        <img class="rb-foot-r" src="{{ $rbAsset('images/invitations/assets/head-flowers/luxary-foot-flower.png') }}" alt="" draggable="false" decoding="async">
+        <img class="rb-foot-l" src="{{ $rbAsset('images/invitations/assets/head-flowers/luxary-foot-flower.webp') }}" alt="" draggable="false" decoding="async">
+        <img class="rb-foot-r" src="{{ $rbAsset('images/invitations/assets/head-flowers/luxary-foot-flower.webp') }}" alt="" draggable="false" decoding="async">
       </div>
-      {{-- top flower frame on the cover too (assets/head-flowers/luxary-top-flower.png), hangs from the top edge over the arch --}}
+      {{-- top flower frame on the cover too (assets/head-flowers/luxary-top-flower.webp), hangs from the top edge over the arch --}}
       <div class="rb-cover-top" aria-hidden="true">
-        @php($topFlower = $rbAsset('images/invitations/assets/head-flowers/luxary-top-flower.png'))
+        @php($topFlower = $rbAsset('images/invitations/assets/head-flowers/luxary-top-flower.webp'))
         {{-- landscape / computer view: the garland is extended to the full screen width with extra orchid clusters cut from the same
              image, each one placed with a random flip, size, tilt and height so the row never looks repeated (new mix on every load) --}}
         <div class="rb-ct-wide">
           @foreach (['l', 'r'] as $side)
-            @for ($k = 0; $k < 8; $k++)
+            @for ($k = 0; $k < 16; $k++)
               <span class="rb-ct-tile rb-ct-{{ $side }}" style="--k:{{ $k }};--fl:{{ random_int(0, 1) ? 1 : -1 }};--rot:{{ random_int(-50, 50) / 10 }}deg;--sc:{{ random_int(88, 118) / 100 }};--dy:{{ random_int(-9, 5) }}%;--dx:{{ random_int(-12, 12) }}%;--dl:{{ number_format(.7 + $k * .14 + random_int(0, 10) / 100, 2) }}s"><img src="{{ $topFlower }}" alt="" draggable="false" loading="lazy" decoding="async"></span>
             @endfor
           @endforeach
@@ -143,7 +143,7 @@
         @if ($eyebrow)<p class="rb-eyebrow{{ $kh($eyebrow) }}">{{ $eyebrow }}</p>@endif
         {{-- the engraved royal-blue frame (assets/img-frame/royal-blue-frame.webp, made transparent + recoloured from
              royal-blue.webp) with the couple's names inside its oval; a warm light sweeps across the engraving --}}
-        @php($frameSrc = $rbAsset('images/invitations/assets/img-frame/luxary-frame.png'))
+        @php($frameSrc = $rbAsset('images/invitations/assets/img-frame/luxary-frame.webp'))
         <div class="rb-frame" style="--rb-frame:url('{{ $frameSrc }}')">
           <img class="rb-frame-art" src="{{ $frameSrc }}" alt="" draggable="false" decoding="async">
           <i class="rb-frame-shine" aria-hidden="true"></i>
@@ -188,18 +188,18 @@
   @endunless
 
   <main class="rb-page">
-    {{-- top flower frame (assets/head-flowers/luxary-top-flower.png): pinned to the top of the page view (blooms in once) --}}
+    {{-- top flower frame (assets/head-flowers/luxary-top-flower.webp): pinned to the top of the page view (blooms in once) --}}
     <div class="rb-topflora" aria-hidden="true"><div class="rb-tf">
       {{-- computer view: same random orchid clusters as the cover, filling the full width (new mix on every load) --}}
       <div class="rb-ct-wide">
         @foreach (['l', 'r'] as $side)
-          @for ($k = 0; $k < 8; $k++)
-            <span class="rb-ct-tile rb-ct-{{ $side }}" style="--k:{{ $k }};--fl:{{ random_int(0, 1) ? 1 : -1 }};--rot:{{ random_int(-50, 50) / 10 }}deg;--sc:{{ random_int(88, 118) / 100 }};--dy:{{ random_int(-9, 5) }}%;--dx:{{ random_int(-12, 12) }}%;--dl:0s"><img src="{{ $rbAsset('images/invitations/assets/head-flowers/luxary-top-flower.png') }}" alt="" draggable="false" loading="lazy" decoding="async"></span>
+          @for ($k = 0; $k < 16; $k++)
+            <span class="rb-ct-tile rb-ct-{{ $side }}" style="--k:{{ $k }};--fl:{{ random_int(0, 1) ? 1 : -1 }};--rot:{{ random_int(-50, 50) / 10 }}deg;--sc:{{ random_int(88, 118) / 100 }};--dy:{{ random_int(-9, 5) }}%;--dx:{{ random_int(-12, 12) }}%;--dl:0s"><img src="{{ $rbAsset('images/invitations/assets/head-flowers/luxary-top-flower.webp') }}" alt="" draggable="false" loading="lazy" decoding="async"></span>
           @endfor
         @endforeach
-      </div><picture><img src="{{ $rbAsset('images/invitations/assets/head-flowers/luxary-top-flower.png') }}" alt="" draggable="false" decoding="async"></picture></div></div>
-    {{-- bottom flower + lace band (assets/head-flowers/luxary-footer.png): pinned to the bottom of the screen; on computer view it is mirrored side by side to fill the full width --}}
-    <div class="rb-botflora" aria-hidden="true">@for ($i = 0; $i < 10; $i++)<img src="{{ $rbAsset('images/invitations/assets/head-flowers/luxary-footer.png') }}" alt="" draggable="false" decoding="async" style="--fl:{{ random_int(0, 1) ? 1 : -1 }};--h:{{ random_int(88, 112) }};--ov:{{ random_int(2, 9) }}%" @if ($i > 0) loading="lazy" @endif>@endfor</div>
+      </div><picture><img src="{{ $rbAsset('images/invitations/assets/head-flowers/luxary-top-flower.webp') }}" alt="" draggable="false" decoding="async"></picture></div></div>
+    {{-- bottom flower + lace band (assets/head-flowers/luxary-footer.webp): pinned to the bottom of the screen; on computer view it is mirrored side by side to fill the full width --}}
+    <div class="rb-botflora" aria-hidden="true">@for ($i = 0; $i < 10; $i++)<img src="{{ $rbAsset('images/invitations/assets/head-flowers/luxary-footer.webp') }}" alt="" draggable="false" decoding="async" style="--fl:{{ random_int(0, 1) ? 1 : -1 }};--h:{{ random_int(88, 112) }};--ov:{{ random_int(2, 9) }}%" @if ($i > 0) loading="lazy" @endif>@endfor</div>
     {{-- 3D butterflies flying over the bottom flower band (decorative; moved by luxury-minimalist-wedding.js) --}}
     <div class="rb-butterflies" aria-hidden="true">
       @foreach ([['#fff1f4','#f5a9c0','#d9809c'],['#fffbe0','#f7d77a','#d9ad45'],['#effaf0','#9fd6b1','#6fb08a'],['#f6f0ff','#c5b0ea','#9a82cf'],['#fff4ea','#f9bd95','#e0906a']] as $k => [$c1,$c2,$edge])
