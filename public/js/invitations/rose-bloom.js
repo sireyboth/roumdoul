@@ -1,3 +1,17 @@
+const __acc = (function () {
+  // the template's tints of the accent colour: --ac-xxxxxx on its root (App\Support\Invitations\Accent::forTemplate)
+  const cache = {}
+  return function (hex) {
+    if (cache[hex]) return cache[hex]
+    const root = document.querySelector('.rb')
+    if (!root) return hex
+    let key = hex.slice(1).toLowerCase()
+    if (key.length === 3) key = key.replace(/./g, '$&$&')
+    const value = getComputedStyle(root).getPropertyValue('--ac-' + key).trim()
+    return (cache[hex] = value || hex)
+  }
+})();
+
 /* Rose Bloom invitation (resources/views/invitations/templates/anniversary-category/rose-bloom.blade.php).
    All content comes from the JSON in #rb-config, built from the invitation's $fields. */
 (function () {
@@ -86,11 +100,11 @@ const noiseC = mk(160,160);
 
 /* film-photo placeholders for photos the customer hasn't added */
 const THEMES={
-  golden:{ sky:['#f9d48a','#ee9a6c','#8a4b4a'], bok:['#ffd38a','#ffb36b','#fff0c2'] },
+  golden:{ sky:['#f9d48a','#ee9a6c',__acc('#8a4b4a')], bok:['#ffd38a','#ffb36b','#fff0c2'] },
   dusk:  { sky:['#f8bfcb','#c48bb4','#5b4a7a'], bok:['#ffc0d0','#ffd6a0','#e7b8ff'] },
-  night: { sky:['#1f2a4a','#33406a','#6a4a6a'], bok:['#ffcf7a','#ff9fb3','#9fd8ff'] },
+  night: { sky:['#1f2a4a','#33406a','#6a4a6a'], bok:['#ffcf7a',__acc('#ff9fb3'),'#9fd8ff'] },
   sea:   { sky:['#cdeaf0','#86bfcd','#ecd9b6'], bok:['#ffffff','#fff1c9','#d5f3ff'] },
-  blossom:{ sky:['#fde7ea','#f4bccb','#cf93a6'], bok:['#ffffff','#ffe0ea','#fff3d6'] }
+  blossom:{ sky:['#fde7ea','#f4bccb',__acc('#cf93a6')], bok:['#ffffff','#ffe0ea','#fff3d6'] }
 };
 function filmPhoto(theme,seed,w=420,h=520){
   const T=THEMES[theme]||THEMES.golden, c=mk(w,h), x=c.getContext('2d'), r=rng(seed);
@@ -169,8 +183,8 @@ function initGL(){
     {n:8,r:.16,y:-.03,tilt:-1.12,w:.7,h:.6,cup:.42,curl:.88}
   ];
   const ROSEPAL={
-    pink: {base:'#7e1238',tip:'#f590ab',sheen:'#ffd0dc'},
-    blush:{base:'#a8405f',tip:'#f9c6d2',sheen:'#ffe6ec'},
+    pink: {base:__acc('#7e1238'),tip:__acc('#f590ab'),sheen:'#ffd0dc'},
+    blush:{base:__acc('#a8405f'),tip:'#f9c6d2',sheen:'#ffe6ec'},
     peach:{base:'#a8473d',tip:'#f7b99c',sheen:'#ffe2d2'}
   };
   const leafMat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.5});
@@ -211,7 +225,7 @@ function initGL(){
   { const c=pGeo.attributes.color.array, ps=pGeo.attributes.position; for(let i=0;i<ps.count;i++){ const v=ps.getY(i)/.17, s=.72+.28*Math.pow(Math.max(0,v),.6); c[i*3]=c[i*3+1]=c[i*3+2]=s; } }
   const pMat=new THREE.MeshStandardMaterial({vertexColors:true,side:THREE.DoubleSide,roughness:.55});
   const inst=new THREE.InstancedMesh(pGeo,pMat,N); inst.instanceMatrix.setUsage(THREE.DynamicDrawUsage); inst.frustumCulled=false; scene.add(inst);
-  const PCOL=['#f39ab2','#e8708f','#f9c4d0','#fde3e3','#d94f78','#f5b29e','#fbd3dd'].map(c=>new THREE.Color(c).convertSRGBToLinear());
+  const PCOL=[__acc('#f39ab2'),__acc('#e8708f'),'#f9c4d0','#fde3e3',__acc('#d94f78'),'#f5b29e','#fbd3dd'].map(c=>new THREE.Color(c).convertSRGBToLinear());
   const S={ t:new Float32Array(N*3), dl:new Float32Array(N), p:new Float32Array(N*3), v:new Float32Array(N*3), r:new Float32Array(N*3), w:new Float32Array(N*3), s:new Float32Array(N), ph:new Float32Array(N), mode:new Uint8Array(N) };
   const dummy=new THREE.Object3D();
   for(let i=0;i<N;i++){ inst.setColorAt(i,PCOL[i%PCOL.length]); S.ph[i]=Math.random()*6.28; hide(i); }

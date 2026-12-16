@@ -724,7 +724,7 @@
 .rr-nf .rr-names{ font-size:16cqw; }
 .rr-nf .rr-date{ font-size:max(.85rem, 4.2cqw); padding-top:2cqw; }
 
-/* ───────── first section: groom + bride in the gold oval frame (img-frame/wedding-frame.png, 793×1151) ───────── */
+/* ───────── first section: groom + bride in the gold oval frame (img-frame/wedding-frame.webp, 793×1151) ───────── */
 .rr-fpair{ display:flex; justify-content:center; gap:4px; width:100%; margin:10px 0 auto; transform:translateY(0); }
 .rr-fframe{ position:relative; width:min(44%, 190px); aspect-ratio:793/1151; filter:drop-shadow(0 8px 12px rgba(0,0,0,.35)); }
 .rr-fframe-photo{ position:absolute; left:14.6%; top:23%; width:70.5%; height:64%; object-fit:cover; border-radius:50%; }

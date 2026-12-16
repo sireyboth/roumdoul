@@ -106,6 +106,7 @@ class InvitationTemplateDemoController extends Controller
             'message' => 'ពីការជួបគ្នាដោយចៃដន្យ ក្លាយជាមិត្ត ហើយក្លាយជាគូជីវិត។ យើងទាំងពីរពិតជារីករាយណាស់ ដែលបានចែករំលែកថ្ងៃដ៏មានអត្ថន័យនេះជាមួយលោកអ្នក។',
             'story_chapters' => $weddingPlaces,
             'end_time' => '21:00',
+            'dress_code_colors' => ['#F3E9D2', '#D4A62A', '#1E7A55'],
             'dress_code' => 'ពណ៌ក្រែម មាស ឬ sage — សម្លៀកបំពាក់ផ្លូវការ',
             'what_to_bring' => 'ស្នាមញញឹម និងក្តីស្រឡាញ់របស់លោកអ្នក',
             'rsvp_deadline' => '2026-12-05',
@@ -168,6 +169,10 @@ class InvitationTemplateDemoController extends Controller
             'green-wedding' => $fullWeddingSample(['accent_color' => '#e2c27d', 'closing_line' => 'Forever & always', 'dress_code' => 'ពណ៌បៃតងចាស់ ស ឬ មាស — សម្លៀកបំពាក់ផ្លូវការ']),
             // Royal Blue Wedding (blue & white floral stage): every field filled
             'royal-blue-wedding' => $fullWeddingSample(['accent_color' => '#3a64d8', 'closing_line' => 'Forever & always', 'dress_code' => 'ពណ៌ខៀវចាស់ ខៀវខ្ចី ស ឬ ប្រាក់ — សម្លៀកបំពាក់ផ្លូវការ']),
+            // First Love Wedding (clone of Royal Blue): every field filled
+            'first-love-wedding' => $fullWeddingSample(['accent_color' => '#3a64d8', 'closing_line' => 'Forever & always', 'dress_code' => 'ពណ៌ខៀវចាស់ ខៀវខ្ចី ស ឬ ប្រាក់ — សម្លៀកបំពាក់ផ្លូវការ']),
+            'garden-elegance-wedding' => $fullWeddingSample(['accent_color' => '#3a64d8', 'closing_line' => 'Forever & always', 'dress_code' => 'ពណ៌ខៀវចាស់ ខៀវខ្ចី ស ឬ ប្រាក់ — សម្លៀកបំពាក់ផ្លូវការ']),
+            'luxury-minimalist-wedding' =>$fullWeddingSample(['accent_color' => '#3a64d8', 'closing_line' => 'Forever & always', 'dress_code' => 'ពណ៌ខៀវចាស់ ខៀវខ្ចី ស ឬ ប្រាក់ — សម្លៀកបំពាក់ផ្លូវការ']),
             // European Wedding (wisteria conservatory garden, swaying flowers + butterflies): every field filled
             'european-wedding' => $fullWeddingSample(['accent_color' => '#4a6491', 'closing_line' => 'Pour toujours · Forever', 'dress_code' => 'ពណ៌ខៀវខ្ចី ក្រែម ឬ champagne — សម្លៀកបំពាក់ផ្លូវការ', 'song_title' => 'Soft Piano · Château']),
             'kbach-chhouk' => $fullWeddingSample(['accent_color' => '#2f7a5a', 'headline' => 'សិរីមង្គលអាពាហ៍ពិពាហ៍', 'closing_line' => 'សូមអរគុណ', 'dress_code' => 'សម្លៀកបំពាក់ប្រពៃណីខ្មែរ ពណ៌ក្រែម បៃតងខ្ចី ឬមាស']),

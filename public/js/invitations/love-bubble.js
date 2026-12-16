@@ -1,3 +1,17 @@
+const __acc = (function () {
+  // the template's tints of the accent colour: --ac-xxxxxx on its root (App\Support\Invitations\Accent::forTemplate)
+  const cache = {}
+  return function (hex) {
+    if (cache[hex]) return cache[hex]
+    const root = document.querySelector('.lb2')
+    if (!root) return hex
+    let key = hex.slice(1).toLowerCase()
+    if (key.length === 3) key = key.replace(/./g, '$&$&')
+    const value = getComputedStyle(root).getPropertyValue('--ac-' + key).trim()
+    return (cache[hex] = value || hex)
+  }
+})();
+
 /* Love Bubble — resources/views/invitations/templates/wedding/love-bubble.blade.php */
 (function () {
   'use strict';
@@ -13,7 +27,7 @@
   var khDigits = function (v) { return String(v).replace(/\d/g, function (d) { return '០១២៣៤៥៦៧៨៩'[d]; }); };
   var isKh = function (s) { return /[ក-៿]/.test(s || ''); };
   var css = getComputedStyle(root);
-  var accent = css.getPropertyValue('--lb2-accent').trim() || '#ff7eb6';
+  var accent = css.getPropertyValue('--lb2-accent').trim() || __acc('#ff7eb6');
   var $ = function (id) { return document.getElementById(id); };
   var center = function (el) { var r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
   var gate = $('lb2-gate');

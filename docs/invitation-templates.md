@@ -386,7 +386,7 @@ that set it off already play theirs.
 - **Blossom Swing** — `wedding/blossom-swing.blade.php` (prefix `bs`, CSS/JS `public/{css,js}/invitations/blossom-swing.*`,
   demo `/demo/wedding/blossom-swing`, `?open=1` skips the cover). Soft pink watercolour, built on `WeddingData` + the kit.
 - **Roumdoul Wedding** — `wedding/roumdoul-wedding.blade.php` (prefix `rr`, CSS/JS `public/{css,js}/invitations/roumdoul-wedding.*`, demo `/demo/wedding/roumdoul-wedding`). Clone of Blossom Swing with a red smoke background (`bg-roasred.jpg`) and a deep-red default accent.
-  The head-flower frame (`assets/head-flowers/Cover-Frame.png`, cut into `garland-top.webp` + `garland-bottom.webp`) sways
+  The head-flower frame (`assets/head-flowers/Cover-Frame.webp`, cut into `garland-top.webp` + `garland-bottom.webp`) sways
   in an endless breeze. `$swing()` builds each garland as a branch of nested bones (one per flower cluster, the middle one
   the root, each outer one turning round the joint it shares with its neighbour), so pieces never tear apart however far
   they swing and the motion adds up towards the ends. Angles (relative to the parent): three sines with unrelated periods
@@ -477,6 +477,10 @@ that set it off already play theirs.
   gusts as the curtain, and dart away (soft pop) when tapped near; `fall.drop()` releases a few on opening, RSVP and
   «send love». `accent_color` = the gold of the names (default `#e2c27d`).
 
+- **First Love Wedding** — `wedding/first-love-wedding.blade.php` (prefix `rb`, CSS/JS
+  `public/{css,js}/invitations/first-love-wedding.*`, demo `/demo/wedding/first-love-wedding`). Starts as an exact
+  clone of Royal Blue Wedding (same stage/frame/corner assets under `royal-blue*`); restyle from here. Fields: same as Royal Blue below.
+
 - **Royal Blue Wedding** — `wedding/royal-blue-wedding.blade.php` (prefix `rb`, CSS/JS
   `public/{css,js}/invitations/royal-blue-wedding.*`, demo `/demo/wedding/royal-blue-wedding`, `?open=1` skips the cover).
   A grand blue-and-white floral stage, built on `WeddingData` + the kit; every wedding field, each section hiding itself
@@ -529,7 +533,7 @@ that set it off already play theirs.
   A wisteria conservatory garden, built on `WeddingData` + the kit; every wedding field, each section hiding itself when
   empty / locked. **The garden** (behind both scenes, `#eu-garden`, fixed): `assets/background/image/bg-09-tall.webp`
   (1080 × 2000, phones / portrait) and `bg-09-wide.webp` (2560 × 1440, landscape: the scene in the middle, a softly blurred
-  mirrored copy on each side, fading to cream), both made from `assets/background/bg-09.png`: its baked-in names
+  mirrored copy on each side, fading to cream), both made from `assets/background/bg-09.webp`: its baked-in names
   («The Wedding of Khairina & Hafiy») masked by colour and filled in, a soft haze over that arch window, edge-preserving
   denoise, upscale + light sharpen. `.eu-stage` keeps the picture shape (`--ar`) and covers the screen, so pieces cut
   from the same picture line up exactly: `garden()` in the JS adds the wisteria strands (pivot at the top) and the flower
@@ -772,3 +776,26 @@ Include it with `@include('invitations.partials.photo-feed', ['photos' => $urls,
 - Demo: `/templates/khmer-traditional-wedding/demo?photos=15` previews N photos (1–30).
 - `?autoscroll=1` starts the slow auto-scroll (for screen recordings); touch/wheel/key stops it.
 - `?snap=proximity|mandatory` turns on page scroll-snap for testing; the partial defaults to none.
+
+## Accent colour (`--accent`) and dress-code circles
+
+**Accent.** `App\Support\Invitations\Accent` is the one place that decides the colour: a saved `accent_color` counts only
+when it is exactly `#rrggbb`, else the template's own default. Every template puts
+`{{ \App\Support\Invitations\Accent::forTemplate('green-wedding', $accent) }}` at the start of its root `style`, which gives
+`--accent`, `--accent-soft` (18 % of it on white) and `--accent-contrast` (white or near-black, whichever reads better).
+The editor's live preview sets the same three on its panel as the customer picks a colour (`setAccent()` in `livePreview.js`).
+
+Colours that are tints/shades of the accent (the golds and pinks in a template's CSS, JS and SVG attributes) are listed per
+template in `App\Support\Invitations\AccentFamilies` and written as `var(--ac-f6e2a6, #f6e2a6)` — the original hex is the
+fallback, so a template with no saved colour looks exactly as before; with a custom colour `forTemplate()` emits each
+`--ac-xxxxxx` shifted the way the accent moved (`Accent::shift()`). Canvas/JS colours use `__acc('#f6e2a6')` (top of the
+template's JS). Text on accent-filled buttons uses `var(--ac-on, #original)`. A new template: add its default + tints to
+`AccentFamilies`, add `forTemplate()` to its root, and write its accent colours as `var(--ac-…, #hex)` (or use `var(--accent)`).
+Not recoloured on purpose: image artwork (garlands, curtains, frames — `*.webp`) and colours inside `data:` URIs, plus each
+template's multi-colour theme (e.g. Kbach Meas' reds, Paper Bloom's coloured sheets).
+
+**Dress-code circles.** `dress_code_colors` (type `colors`, free): a list of up to 4 `#rrggbb` strings in `field_values`.
+`DressCode::chosen()` cleans it (valid, unique, max 4, preset names); `DressCode::resolve($fields, $text)` returns the circles
+when any are chosen, else the colours named in the `dress_code` text (so older invitations still work). `dress_code` stays as
+an optional «Dress code note». Server rules: `InvitationManagePage::saveRules()`; editor control: `dressColors` Alpine
+component (`resources/js/modules/dressColors.js`).

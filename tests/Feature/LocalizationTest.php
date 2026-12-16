@@ -100,7 +100,7 @@ class LocalizationTest extends TestCase
             $this->get('/')->assertSee("<html lang=\"{$locale}\">", false);
             // dashboard (storefront layout) and invitation workspace layout
             $this->actingAs($customer, 'customer')->get('/dashboard')->assertSee("<html lang=\"{$locale}\">", false);
-            $this->actingAs($customer, 'customer')->get('/dashboard/invitations/'.$invitation->id)->assertSee("<html lang=\"{$locale}\">", false);
+            $this->actingAs($customer, 'customer')->get('/dashboard/invitations/'.$invitation->id.'?tab=overview')->assertSee("<html lang=\"{$locale}\">", false);
         }
     }
 

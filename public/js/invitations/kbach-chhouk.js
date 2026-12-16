@@ -1,3 +1,17 @@
+const __acc = (function () {
+  // the template's tints of the accent colour: --ac-xxxxxx on its root (App\Support\Invitations\Accent::forTemplate)
+  const cache = {}
+  return function (hex) {
+    if (cache[hex]) return cache[hex]
+    const root = document.querySelector('.kc')
+    if (!root) return hex
+    let key = hex.slice(1).toLowerCase()
+    if (key.length === 3) key = key.replace(/./g, '$&$&')
+    const value = getComputedStyle(root).getPropertyValue('--ac-' + key).trim()
+    return (cache[hex] = value || hex)
+  }
+})();
+
 /* Kbach Chhouk — resources/views/invitations/templates/wedding/kbach-chhouk.blade.php */
 (function () {
   'use strict';
@@ -12,7 +26,7 @@
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var khDigits = function (v) { return String(v).replace(/\d/g, function (d) { return '០១២៣៤៥៦៧៨៩'[d]; }); };
   var isKh = function (s) { return /[ក-៿]/.test(s || ''); };
-  var accent = getComputedStyle(root).getPropertyValue('--kc-accent').trim() || '#2f7a5a';
+  var accent = getComputedStyle(root).getPropertyValue('--kc-accent').trim() || __acc('#2f7a5a');
   var gate = document.getElementById('kc-gate');
   var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 

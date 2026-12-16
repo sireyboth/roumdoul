@@ -24,10 +24,18 @@ class InvitationPreviewController extends Controller
             'view' => $invitation->template->view,
             // Placeholder for "this guest's name". The page itself is forced to Khmer
             // (guest.locale), so read the owner's own site language from the session.
-            'recipientName' => __('Honored guest', locale: session(SetLocale::SESSION_KEY, SetLocale::DEFAULT)),
+            'recipientName' => $this->guestName(),
             'recipient' => null,
             'fields' => $invitation->field_values ?? [],
             'invitation' => $invitation,
         ]);
+    }
+
+    /** The editor's «Preview» for one guest passes ?to=Name; otherwise the placeholder. */
+    private function guestName(): string
+    {
+        $to = trim(substr((string) request()->query('to', ''), 0, 80));
+
+        return $to !== '' ? $to : __('Honored guest', locale: session(SetLocale::SESSION_KEY, SetLocale::DEFAULT));
     }
 }

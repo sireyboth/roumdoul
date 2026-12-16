@@ -91,7 +91,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Instrument+Serif:ital@0;1&family=Koulen&family=Noto+Serif+Khmer:wght@400;600&family=Kantumruy+Pro:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="{{ $asset('css/invitations/chrome-bow.css') }}">
 
-<div class="cb{{ $skipCover ? ' is-open' : '' }}" style="--cb-accent:{{ $acc }}; --cb-accent-l:{{ $accL }}; --cb-accent-xl:{{ $accXL }}; --cb-accent-d:{{ $accD }}; --ik-accent:{{ $acc }};">
+<div class="cb{{ $skipCover ? ' is-open' : '' }}" style="{{ \App\Support\Invitations\Accent::forTemplate('chrome-bow', $acc) }} --cb-accent:{{ $acc }}; --cb-accent-l:{{ $accL }}; --cb-accent-xl:{{ $accXL }}; --cb-accent-d:{{ $accD }}; --ik-accent:{{ $acc }};">
 
   {{-- shared drawings (<g> in defs, not <symbol>: a sizeless symbol <use> scales to the whole drawing) --}}
   <svg class="cb-defs" aria-hidden="true" focusable="false">
@@ -337,8 +337,8 @@
           <g fill="{{ $accL }}" stroke="#fff" stroke-width="1">{!! $beads(160, 132, 76, 10, 16, 0, M_PI, 5) !!}</g>
           <g fill="#fff" stroke="#ecdce5" stroke-width="1">{!! $beads(160, 76, 76, 10, 16, 0, M_PI, 4) !!}</g>
           {{-- cherries + bows on the sides --}}
-          <g><circle cx="112" cy="70" r="7" fill="#d61f4f"/><circle cx="110" cy="68" r="2" fill="#fff" fill-opacity=".7"/><path d="M112 63Q116 52 124 50" stroke="#3d6b3a" stroke-width="1.6" fill="none"/></g>
-          <g><circle cx="210" cy="71" r="7" fill="#d61f4f"/><circle cx="208" cy="69" r="2" fill="#fff" fill-opacity=".7"/><path d="M210 64Q206 53 198 51" stroke="#3d6b3a" stroke-width="1.6" fill="none"/></g>
+          <g><circle cx="112" cy="70" r="7" fill="var(--ac-d61f4f, #d61f4f)"/><circle cx="110" cy="68" r="2" fill="#fff" fill-opacity=".7"/><path d="M112 63Q116 52 124 50" stroke="#3d6b3a" stroke-width="1.6" fill="none"/></g>
+          <g><circle cx="210" cy="71" r="7" fill="var(--ac-d61f4f, #d61f4f)"/><circle cx="208" cy="69" r="2" fill="#fff" fill-opacity=".7"/><path d="M210 64Q206 53 198 51" stroke="#3d6b3a" stroke-width="1.6" fill="none"/></g>
           <use href="#cb-bow" transform="translate(28 170) scale(.34)"/><use href="#cb-bow" transform="translate(258 170) scale(.34)"/>
           <use href="#cb-bow" transform="translate(140 100) scale(.4)"/>
         </svg>
@@ -458,10 +458,10 @@
     @endif
 
     {{-- ===== guest notes: dress code as glossy balloons ===== --}}
-    @if ($w->dressCode !== '' || $w->whatToBring !== '' || $w->rsvpBy)
+    @if (($w->dressCode !== '' || $w->dressColours) || $w->whatToBring !== '' || $w->rsvpBy)
       <section class="cb-sec">{!! $decor($sec++) !!}
         <h2 class="cb-h ik-r" data-ik="up"><span class="en">Good to know</span><span class="kh">ព័ត៌មានសម្រាប់ភ្ញៀវ</span></h2>
-        @if ($w->dressCode !== '')
+        @if (($w->dressCode !== '' || $w->dressColours))
           <div class="cb-card cb-dress ik-r" data-ik="up">
             <p class="cb-label">Dress code · ពណ៌សម្លៀកបំពាក់</p>
             @if ($w->dressColours)
@@ -475,7 +475,7 @@
                 @endforeach
               </ul>
             @endif
-            <p class="cb-dress-text">{{ $w->dressCode }}</p>
+            @if ($w->dressCode !== '')<p class="cb-dress-text">{{ $w->dressCode }}</p>@endif
           </div>
         @endif
         <div class="cb-stickers">

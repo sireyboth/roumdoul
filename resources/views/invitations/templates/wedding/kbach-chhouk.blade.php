@@ -125,13 +125,13 @@
 
     // guest notes. Dress code is always colour swatches (DressCode), with the text under them
     $dressCode = trim($fields['dress_code'] ?? '');
-    $dressColours = \App\Support\Invitations\DressCode::colours($dressCode);
+    $dressColours = \App\Support\Invitations\DressCode::resolve($fields, $dressCode);
     $whatToBring = trim($fields['what_to_bring'] ?? '');
     $rsvpBy = null;
     if (! empty($fields['rsvp_deadline']) && ($d = \App\Support\Invitations\EventDate::parse($fields['rsvp_deadline']))) {
         $rsvpBy = $khDate($d);
     }
-    $showNotes = $dressCode !== '' || $whatToBring !== '' || $rsvpBy;
+    $showNotes = ($dressCode !== '' || $dressColours) || $whatToBring !== '' || $rsvpBy;
 
     $showCountdown = $eventDate && ! empty($fields['countdown_enabled']) && $isUnlocked('countdown_enabled');
     $showRsvp = ! empty($fields['rsvp_enabled']) && $isUnlocked('rsvp_enabled');
@@ -367,7 +367,7 @@
 <link rel="stylesheet" href="{{ $kcAsset('css/invitations/kbach-chhouk.css') }}">
 <noscript><style>.kc-gate{display:none}.kc-page{visibility:visible!important}.kc-r{opacity:1!important;transform:none!important;clip-path:none!important}html.kc-locked,html.kc-locked body{overflow:auto!important}</style></noscript>
 
-<div class="kc{{ $skipGate ? ' is-open' : '' }}" style="--kc-accent: {{ $accent }}; --kc-hol: {{ $holSvg }};">
+<div class="kc{{ $skipGate ? ' is-open' : '' }}" style="{{ \App\Support\Invitations\Accent::forTemplate('kbach-chhouk', $accent) }} --kc-accent: {{ $accent }}; --kc-hol: {{ $holSvg }};">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
       {{-- lotus-petal frame (pointed top, round base) for photos --}}
@@ -747,7 +747,7 @@
       <section class="kc-sec" id="kc-notes">
         {!! $deco() !!}
         {!! $head('For our guests', 'ព័ត៌មានសម្រាប់ភ្ញៀវ') !!}
-        @if ($dressCode !== '')
+        @if (($dressCode !== '' || $dressColours))
           <div class="kc-card kc-dress kc-r" data-r="fold">
             <p class="kc-label">ពណ៌សម្លៀកបំពាក់</p>
             <p class="kc-script kc-script-sm">Dress code</p>
@@ -761,7 +761,7 @@
                 @endforeach
               </ul>
             @endif
-            <p class="kc-body">{{ $dressCode }}</p>
+            @if ($dressCode !== '')<p class="kc-body">{{ $dressCode }}</p>@endif
           </div>
         @endif
         @if ($whatToBring !== '' || $rsvpBy)

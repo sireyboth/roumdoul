@@ -442,7 +442,7 @@
   animation:rl-spin 7s linear infinite; animation-play-state:paused;
 }
 .rl-np.is-playing .rl-np-disc{ animation-play-state:running; }
-.rl-np-disc span{ display:grid; place-items:center; width:38%; aspect-ratio:1; border-radius:50%; background:var(--rl-accent); color:#fff; box-shadow:0 0 0 3px rgba(255,255,255,.16); }
+.rl-np-disc span{ display:grid; place-items:center; width:38%; aspect-ratio:1; border-radius:50%; background:var(--rl-accent); color:var(--ac-on, #fff); box-shadow:0 0 0 3px rgba(255,255,255,.16); }
 .rl-np-disc svg{ width:58%; height:58%; }
 .rl-np-k{ display:flex; align-items:center; gap:8px; margin:0 0 6px; font:600 .74rem/1 var(--rl-body); letter-spacing:.22em; text-transform:uppercase; color:var(--rl-soft); }
 .rl-np-k .rl-eq{ color:var(--rl-accent); }
@@ -459,7 +459,7 @@
 .rl-np-time{ display:flex; justify-content:space-between; margin:7px 0 0; font:600 .74rem/1 "Outfit","Kantumruy Pro",sans-serif; letter-spacing:.08em; color:var(--rl-soft); font-variant-numeric:tabular-nums; }
 .rl-np-btn{
   display:grid; place-items:center; width:64px; height:64px; padding:0; border:0; border-radius:50%; cursor:pointer;
-  color:#fff; background:var(--rl-accent); box-shadow:0 12px 24px -10px rgba(60,20,40,.55); transition:transform .25s ease;
+  color:var(--ac-on, #fff); background:var(--rl-accent); box-shadow:0 12px 24px -10px rgba(60,20,40,.55); transition:transform .25s ease;
 }
 .rl-np-btn:hover{ transform:scale(1.06); }
 .rl-np-btn:focus-visible{ outline:2px solid var(--rl-ink); outline-offset:3px; }

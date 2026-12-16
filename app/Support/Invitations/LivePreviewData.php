@@ -75,6 +75,12 @@ class LivePreviewData
         return trim((string) $value);
     }
 
+    /** The field's raw stored value (an array for list fields like `dress_code_colors`). */
+    public function raw(string $key): mixed
+    {
+        return $this->fieldValues[$key] ?? null;
+    }
+
     /** How the script formats the value: 'date' (date / date + time), 'time', or plain 'text'. */
     public function kind(string $key): string
     {

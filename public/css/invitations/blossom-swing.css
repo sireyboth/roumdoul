@@ -51,7 +51,7 @@
 .bs-frame{ position:relative; z-index:2; display:flex; flex-direction:column; justify-content:space-between; width:min(100vw, 520px); height:100%; min-height:100svh;
   overflow:hidden; }
 @media (min-width:560px){
-  .bs-frame{ background:var(--bs-paper); box-shadow:0 0 0 1px rgba(208,102,140,.08), 0 30px 80px -30px rgba(120,60,80,.35); }
+  .bs-frame{ background:var(--bs-paper); box-shadow:0 0 0 1px color-mix(in srgb, var(--ac-d0668c, #d0668c) 8%, transparent), 0 30px 80px -30px rgba(120,60,80,.35); }
   .bs-smoke--frame{ display:block; }
   .bs-smoke--frame i{ background-image:var(--bs-smoke-tall); }
 }
@@ -99,7 +99,7 @@
 
 .bs-eyebrow{ margin:0; font-family:var(--bs-serif); font-size:1rem; font-style:italic; color:var(--bs-soft); }
 .bs-arch{ position:relative; display:block; padding:0; border:0; background:#f3dfe3; overflow:hidden; border-radius:999px 999px 18px 18px;
-  box-shadow:0 0 0 5px #fff, 0 0 0 6px rgba(208,102,140,.35), 0 22px 40px -20px rgba(120,60,80,.55); }
+  box-shadow:0 0 0 5px #fff, 0 0 0 6px color-mix(in srgb, var(--ac-d0668c, #d0668c) 35%, transparent), 0 22px 40px -20px rgba(120,60,80,.55); }
 .bs-arch img{ width:100%; height:100%; object-fit:cover; }
 /* ───────── Khmer title artwork, with a light sweeping across the letters ───────── */
 .bs-kh-title{ position:relative; width:min(80vw, 360px); aspect-ratio:1200/171; margin:4px 0 0; }
@@ -200,7 +200,7 @@
 .bs-amp{ font-family:var(--bs-script); font-style:normal; font-size:.7em; color:var(--bs-sage); }
 .bs-title-img{ max-height:90px; width:auto; }
 .bs-date{ margin:0; font-family:var(--bs-serif); font-size:1.05rem; letter-spacing:0; }
-.bs-guest{ display:grid; margin-top:8px; padding:8px 26px; border-top:1px solid rgba(208,102,140,.3); border-bottom:1px solid rgba(208,102,140,.3); }
+.bs-guest{ display:grid; margin-top:8px; padding:8px 26px; border-top:1px solid color-mix(in srgb, var(--ac-d0668c, #d0668c) 30%, transparent); border-bottom:1px solid color-mix(in srgb, var(--ac-d0668c, #d0668c) 30%, transparent); }
 .bs-guest small{ color:var(--bs-soft); font-size:.8rem; }
 .bs-guest b{ font-family:var(--bs-serif); font-size:1.25rem; font-weight:600; }
 /* ───────── buttons: pink watercolour body inside a double gold hairline (the frame's double gold lines) ─────────
@@ -266,7 +266,7 @@
 .bs-hero > .bs-smoke--panel i{ background-image:var(--bs-smoke-tall); }
 .bs-hero::before{ content:""; position:absolute; inset:0; z-index:-1; background:radial-gradient(70% 38% at 50% 50%, rgba(255,255,255,.85), transparent 80%); pointer-events:none; }
 @media (min-width:560px){
-  .bs-hero{ border-radius:0 0 30px 30px; box-shadow:0 0 0 1px rgba(208,102,140,.08), 0 30px 70px -34px rgba(120,60,80,.45); }
+  .bs-hero{ border-radius:0 0 30px 30px; box-shadow:0 0 0 1px color-mix(in srgb, var(--ac-d0668c, #d0668c) 8%, transparent), 0 30px 70px -34px rgba(120,60,80,.45); }
   .bs-finale{ border-radius:30px 30px 0 0; }
 }
 .bs-hero-body{ position:relative; z-index:4; display:flex; flex-direction:column; align-items:center; gap:8px; padding:0 24px; }
@@ -295,7 +295,7 @@
     radial-gradient(circle, var(--bs-accent) 0 2.4px, transparent 3px) center/12px 12px no-repeat,
     linear-gradient(90deg, transparent, color-mix(in srgb, var(--bs-accent) 45%, transparent) 30% 42%, transparent 44% 56%, color-mix(in srgb, var(--bs-accent) 45%, transparent) 58% 70%, transparent) center/100% 1px no-repeat; }
 .bs-card{ position:relative; padding:30px 22px; border-radius:22px; background:rgba(255,255,255,.88);
-  box-shadow:0 0 0 1px rgba(208,102,140,.12), 0 20px 40px -26px rgba(120,60,80,.45); }
+  box-shadow:0 0 0 1px color-mix(in srgb, var(--ac-d0668c, #d0668c) 12%, transparent), 0 20px 40px -26px rgba(120,60,80,.45); }
 /* the head flowers hang FROM the card's top edge (the art is cut flat along its top, so the card's edge hides the cut,
    like the screen edge on the cover); the card clips it. padding % is of the width, like the garland's height */
 .bs-crowned{ overflow:hidden; padding-top:calc(21% + 10px); }
@@ -305,7 +305,7 @@
 .bs-parents p{ margin:0; }
 .bs-guest-name{ margin:0 0 10px; font-family:var(--bs-serif); font-size:1.7rem; font-weight:600; color:var(--bs-accent); }
 .bs-reception{ margin:0 0 14px; }
-.bs-when{ padding-top:12px; border-top:1px dashed rgba(208,102,140,.35); }
+.bs-when{ padding-top:12px; border-top:1px dashed color-mix(in srgb, var(--ac-d0668c, #d0668c) 35%, transparent); }
 .bs-when p{ margin:0; }
 .ik-r:not(.is-in) [data-ik-words] .ik-w{ opacity:0; transform:translateY(.6em); filter:blur(3px); }
 
@@ -412,7 +412,7 @@
 .bs-story p{ margin:6px 0 0; }
 
 .bs-sched{ margin:0; padding:0; list-style:none; }
-.bs-sched li{ position:relative; display:grid; grid-template-columns:34px 104px 1fr; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px dashed rgba(208,102,140,.3); text-align:left; }
+.bs-sched li{ position:relative; display:grid; grid-template-columns:34px 104px 1fr; gap:12px; align-items:center; padding:12px 4px; border-bottom:1px dashed color-mix(in srgb, var(--ac-d0668c, #d0668c) 30%, transparent); text-align:left; }
 /* the blossom badge: pink flower on white, inside a gold → rose ring; it pops in with its row, then breathes softly */
 .bs-sched-ic{ position:relative; z-index:1; display:grid; place-items:center; width:34px; height:34px; border-radius:50%;
   background:#fff; box-shadow:0 0 0 1.5px var(--bs-gold), 0 0 0 4px #fffaf8, 0 0 0 5px color-mix(in srgb, var(--bs-accent) 45%, transparent), 0 6px 12px -6px rgba(150,60,95,.5);
@@ -472,7 +472,7 @@
 .bs-opts [aria-checked="true"]{ color:#fff; text-shadow:0 1px 2px rgba(110,20,60,.35);
   background:linear-gradient(135deg, color-mix(in srgb, var(--bs-accent) 55%, #ffd3e2), var(--bs-accent) 55%, color-mix(in srgb, var(--bs-accent) 78%, #5a1530)); }
 .bs-form{ display:none; } .bs-form.show{ display:block; }
-.bs-form textarea{ width:100%; margin-top:10px; padding:10px 12px; border-radius:12px; border:1px solid rgba(208,102,140,.35); background:#fff; font:inherit; resize:vertical; }
+.bs-form textarea{ width:100%; margin-top:10px; padding:10px 12px; border-radius:12px; border:1px solid color-mix(in srgb, var(--ac-d0668c, #d0668c) 35%, transparent); background:#fff; font:inherit; resize:vertical; }
 
 .bs-qr{ width:220px; margin:14px auto; border-radius:12px; box-shadow:0 0 0 6px #fff, 0 14px 30px -16px rgba(0,0,0,.4); }
 .bs-pre{ white-space:pre-line; }

@@ -127,13 +127,13 @@
 
     // guest notes. Dress code is always colour swatches (DressCode), with the text under them
     $dressCode = trim($fields['dress_code'] ?? '');
-    $dressColours = \App\Support\Invitations\DressCode::colours($dressCode);
+    $dressColours = \App\Support\Invitations\DressCode::resolve($fields, $dressCode);
     $whatToBring = trim($fields['what_to_bring'] ?? '');
     $rsvpBy = null;
     if (! empty($fields['rsvp_deadline']) && ($d = \App\Support\Invitations\EventDate::parse($fields['rsvp_deadline']))) {
         $rsvpBy = $khDate($d);
     }
-    $showNotes = $dressCode !== '' || $whatToBring !== '' || $rsvpBy;
+    $showNotes = ($dressCode !== '' || $dressColours) || $whatToBring !== '' || $rsvpBy;
 
     $showCountdown = $eventDate && ! empty($fields['countdown_enabled']) && $isUnlocked('countdown_enabled');
     $showRsvp = ! empty($fields['rsvp_enabled']) && $isUnlocked('rsvp_enabled');
@@ -369,7 +369,7 @@
 <link rel="stylesheet" href="{{ $pbAsset('css/invitations/paper-bloom.css') }}">
 <noscript><style>.pb-gate{display:none}.pb-page{visibility:visible!important}.pb-r{opacity:1!important;transform:none!important}</style></noscript>
 
-<div class="pb{{ $skipGate ? ' is-open' : '' }}" style="--pb-accent: {{ $accent }};">
+<div class="pb{{ $skipGate ? ' is-open' : '' }}" style="{{ \App\Support\Invitations\Accent::forTemplate('paper-bloom', $accent) }} --pb-accent: {{ $accent }};">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
       {{-- six-petal paper flower: petals in the flower's colour, a lighter fold on each, a butter centre --}}
@@ -742,7 +742,7 @@
       <section class="pb-sec {{ $sheet() }}" id="pb-notes">
       {!! $decor() !!}
         {!! $head('Good to know', 'ព័ត៌មានសម្រាប់ភ្ញៀវ', 15) !!}
-        @if ($dressCode !== '')
+        @if (($dressCode !== '' || $dressColours))
           <div class="pb-card pb-dress pb-r" data-r="pop">
             <span class="pb-tape tr" aria-hidden="true"></span>
             <p class="pb-label">ពណ៌សម្លៀកបំពាក់</p>
@@ -757,7 +757,7 @@
                 @endforeach
               </ul>
             @endif
-            <p class="pb-body">{{ $dressCode }}</p>
+            @if ($dressCode !== '')<p class="pb-body">{{ $dressCode }}</p>@endif
           </div>
         @endif
         @if ($whatToBring !== '' || $rsvpBy)

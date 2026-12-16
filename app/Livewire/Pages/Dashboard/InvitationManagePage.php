@@ -8,9 +8,10 @@ use App\Models\InvitationTemplate;
 use App\Services\ImageOptimizer;
 use App\Services\InvitationAddons;
 use App\Services\TelegramNotifier;
-use App\Support\Invitations\EventDate;
+use App\Support\Invitations\FieldRules;
+use App\Support\Invitations\InvitationGuests;
 use App\Support\Invitations\LivePreviewData;
-use Carbon\Carbon;
+use App\Support\Invitations\ShareCaption;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
@@ -46,7 +47,7 @@ class InvitationManagePage extends Component
      * A catalog entry's own `section` overrides this (e.g. schedule_image sits under program).
      */
     public const SECTION_FIELD_TYPES = [
-        'details' => ['text', 'textarea', 'datetime', 'date', 'time', 'color', 'boolean'],
+        'details' => ['text', 'textarea', 'datetime', 'date', 'time', 'color', 'colors', 'boolean'],
         'media' => ['image', 'gallery'],
         'program' => ['schedule', 'story'],
     ];
@@ -66,7 +67,7 @@ class InvitationManagePage extends Component
         'when_where' => ['label' => 'When and where', 'icon' => 'calendar', 'fields' => [
             'together_since', 'event_date', 'end_time', 'khmer_date', 'venue_name', 'venue_address', 'map_url',
         ]],
-        'guest_notes' => ['label' => 'Notes for guests', 'icon' => 'light-bulb', 'fields' => ['dress_code', 'what_to_bring', 'rsvp_deadline']],
+        'guest_notes' => ['label' => 'Notes for guests', 'icon' => 'light-bulb', 'fields' => ['dress_code_colors', 'dress_code', 'what_to_bring', 'rsvp_deadline']],
         'words' => ['label' => 'Invitation wording', 'icon' => 'pencil', 'fields' => ['headline', 'opening_line', 'message', 'love_reasons', 'closing_line', 'song_title', 'reception_message', 'rsvp_message', 'thanks_message', 'apology_message']],
         'options' => ['label' => 'On/off features', 'icon' => 'bolt', 'fields' => [
             'rsvp_enabled', 'countdown_enabled', 'gallery_feed',
@@ -82,7 +83,7 @@ class InvitationManagePage extends Component
     ];
 
     /** Field types/keys that take the full width of a card; everything else sits two per row. */
-    protected const FULL_WIDTH_TYPES = ['textarea', 'gallery', 'story'];
+    protected const FULL_WIDTH_TYPES = ['textarea', 'gallery', 'story', 'colors'];
 
     protected const FULL_WIDTH_KEYS = ['venue_address', 'map_url', 'music_url', 'cta_url'];
 
@@ -529,127 +530,17 @@ class InvitationManagePage extends Component
     }
 
     /**
-     * Validation rules built dynamically from this invitation's template fields, so every
-     * field a customer can actually fill in is checked server-side — not just whatever the
-     * dashboard form happens to render client-side (client-side constraints like the file
-     * input's accept="image/*" are trivially bypassed). URL-typed fields (music_url,
-     * cta_url) are restricted to http/https so a recipient clicking the button/link on their
-     * invitation can never be sent to a javascript:/data: URI — that's stored XSS against
-     * the recipient, not the customer, since these render as real anchor hrefs on the
-     * public invitation page. Image uploads are restricted to real image mime types (no
-     * svg — inline <img> won't execute embedded script, but a directly-opened svg URL
-     * would) so a customer can't use "cover image"/"gallery" to store an executable/script
-     * file on the invitation's storage path.
+     * Validation rules for this invitation's template fields (see App\Support\Invitations\FieldRules — the same
+     * rules the step-by-step editor uses), prefixed for the `fieldValues` property, plus the pending uploads' rules.
      */
     protected function saveRules(): array
     {
-        $catalog = InvitationTemplate::FIELD_CATALOG;
-        $overrides = $this->invitation->template->fieldOverrides();
-        $urlFields = ['music_url', 'cta_url'];
         $rules = [];
-
-        foreach ($this->invitation->template->fields ?? [] as $key) {
-            $type = $catalog[$key]['type'] ?? null;
-
-            $rules["fieldValues.{$key}"] = match (true) {
-                in_array($key, $urlFields, true) => ['nullable', 'url', 'starts_with:https://,http://', 'max:2048'],
-                $type === 'textarea' => ['nullable', 'string', 'max:2000'],
-                $type === 'text' => ['nullable', 'string', 'max:'.($overrides[$key]['max'] ?? 255)],
-                $type === 'boolean' => ['nullable', 'boolean'],
-                $type === 'datetime' => ['nullable', 'date'],
-                $type === 'date' => ['nullable', 'date_format:Y-m-d'],
-                $type === 'time' => ['nullable', 'date_format:H:i'],
-                $type === 'color' => ['nullable', 'regex:/^#[0-9a-fA-F]{3,8}$/'],
-                $type === 'schedule' => ['nullable', 'array', 'max:20'],
-                $type === 'story' => ['nullable', 'array', 'max:8'],
-                // photos saved before an admin lowered the plan's limit may stay; just no new ones
-                $type === 'gallery' => ['nullable', 'array', 'max:'.max(
-                    $this->invitation->maxGalleryPhotos(),
-                    count((array) ($this->invitation->field_values[$key] ?? [])),
-                )],
-                $type === 'image', $type === 'audio' => ['nullable', 'string', $this->ownStoragePathRule()],
-                default => null,
-            };
-
-            if ($type === 'gallery') {
-                $rules["fieldValues.{$key}.*"] = ['string', $this->ownStoragePathRule()];
-            }
-
-            if ($type === 'schedule') {
-                $rules["fieldValues.{$key}.*.time"] = ['nullable', 'string', 'max:50'];
-                $rules["fieldValues.{$key}.*.label"] = ['nullable', 'string', 'max:200'];
-            }
-
-            if ($type === 'story') {
-                $rules["fieldValues.{$key}.*.title"] = ['nullable', 'string', 'max:120'];
-                $rules["fieldValues.{$key}.*.text"] = ['nullable', 'string', 'max:600'];
-            }
-        }
-
-        if ($this->invitation->template->usesLatinNames()) {
-            $rules['fieldValues.'.InvitationTemplate::LATIN_NAMES_SWITCH] = ['nullable', 'boolean'];
-        }
-
-        foreach ($this->eventDateRules() as $key => $rule) {
-            if (isset($rules["fieldValues.{$key}"])) {
-                $rules["fieldValues.{$key}"][] = $rule;
-            }
+        foreach (FieldRules::build($this->invitation, $this->invitation->template->fields ?? [], $this->fieldValues) as $key => $rule) {
+            $rules['fieldValues.'.$key] = $rule;
         }
 
         return array_filter([...$rules, ...$this->uploadRules()]);
-    }
-
-    /**
-     * Fields that must fit around the event's own date and start time (`event_date`): the end
-     * time comes after the start, and the reply-by date is on or before the event day. Only
-     * checked when both values are filled in.
-     *
-     * @return array<string, \Closure>
-     */
-    protected function eventDateRules(): array
-    {
-        $start = null;
-        try {
-            $start = filled($this->fieldValues['event_date'] ?? null) ? Carbon::parse($this->fieldValues['event_date']) : null;
-        } catch (\Throwable) {
-            // an unparseable event date already fails its own rule
-        }
-
-        return [
-            'end_time' => function (string $attribute, mixed $value, \Closure $fail) use ($start) {
-                if ($start && is_string($value) && preg_match('/^\d{2}:\d{2}$/', $value) && $value <= $start->format('H:i')) {
-                    $fail(__('The end time must be after the start time (:time).', ['time' => $start->format('g:i A')]));
-                }
-            },
-            'rsvp_deadline' => function (string $attribute, mixed $value, \Closure $fail) use ($start) {
-                if ($start && is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) && $value > $start->toDateString()) {
-                    $fail(__('The reply-by date must be on or before the event date.'));
-                }
-            },
-            // the start of a relationship is today at the latest (Cambodian calendar day)
-            'together_since' => function (string $attribute, mixed $value, \Closure $fail) {
-                if (is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $value) && $value > EventDate::now()->toDateString()) {
-                    $fail(__("The day you started dating can't be in the future."));
-                }
-            },
-        ];
-    }
-
-    /**
-     * Stored photo values must be paths this invitation's own upload flow produced
-     * (invitations/{id}/{file}) — never an external URL (a tracking pixel for every guest) or
-     * another customer's storage key.
-     */
-    protected function ownStoragePathRule(): \Closure
-    {
-        $prefix = 'invitations/'.$this->invitation->id.'/';
-
-        return function (string $attribute, mixed $value, \Closure $fail) use ($prefix) {
-            if (! is_string($value) || ! str_starts_with($value, $prefix)
-                || ! preg_match('#^[A-Za-z0-9._-]+$#', substr($value, strlen($prefix)))) {
-                $fail('That photo is not valid. Please upload it again.');
-            }
-        };
     }
 
     /**
@@ -838,18 +729,7 @@ class InvitationManagePage extends Component
             throw $e;
         }
 
-        // Locks the invitation row for the duration of the check+create, so two rapid/
-        // concurrent submits (double-click, or someone deliberately spamming the request)
-        // can't both pass the count check before either has actually inserted a row.
-        $created = DB::transaction(function () {
-            $invitation = Invitation::whereKey($this->invitation->id)->lockForUpdate()->first();
-
-            if ($invitation->recipients()->count() >= $invitation->max_recipients) {
-                return null;
-            }
-
-            return $invitation->recipients()->create(['recipient_name' => $this->newRecipientName]);
-        });
+        $created = InvitationGuests::add($this->invitation, $this->newRecipientName);
 
         if (! $created) {
             $this->addError('newRecipientName', __('You have reached the guest limit for this plan.'));
@@ -1071,32 +951,7 @@ class InvitationManagePage extends Component
      */
     public function shareCaption(string $recipientName, string $link): string
     {
-        $f = $this->invitation->field_values ?? [];
-        $couple = collect([$f['groom_name'] ?? null, $f['bride_name'] ?? null])->map(fn ($n) => trim((string) $n))->filter()->implode(' & ');
-        $celebrant = trim($f['celebrant_name'] ?? '');
-
-        try {
-            $date = ! empty($f['event_date']) ? Carbon::parse($f['event_date']) : null;
-        } catch (\Throwable) {
-            $date = null;
-        }
-
-        $lines = ["💌 សូមគោរពអញ្ជើញ {$recipientName}"];
-        if ($couple !== '') {
-            $lines[] = "ចូលរួមជាភ្ញៀវកិត្តិយស ក្នុងពិធីអាពាហ៍ពិពាហ៍របស់ {$couple}";
-        } elseif ($celebrant !== '') {
-            $lines[] = "ចូលរួមពិធីខួបកំណើតរបស់ {$celebrant}";
-        } elseif (! empty($f['sender_name'])) {
-            $lines[] = 'ពី '.trim($f['sender_name']);
-        }
-        if ($date) {
-            $lines[] = '📅 '.$date->format('d/m/Y').($date->format('H:i') !== '00:00' ? ' · '.$date->format('g:i A') : '');
-        }
-        if (! empty($f['venue_name'])) {
-            $lines[] = '📍 '.trim($f['venue_name']);
-        }
-
-        return implode("\n", $lines)."\n\nសូមចុចតំណខាងក្រោម ដើម្បីបើកលិខិតអញ្ជើញ 👇\n".$link;
+        return ShareCaption::make($this->invitation->field_values ?? [], $recipientName, $link);
     }
 
     public function render()

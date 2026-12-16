@@ -14,112 +14,16 @@
   $previewUrl = route('dashboard.invitations.preview', $invitation);
 @endphp
 
-<div x-data="{ sidebarOpen: false, dirty: false, justSaved: false }" class="min-h-screen lg:flex"
+<div x-data="{ dirty: false, justSaved: false }" class="min-h-screen"
   x-on:invitation-saved.window="dirty = false; justSaved = true"
   x-init="window.addEventListener('beforeunload', (e) => { if ($data.dirty) { e.preventDefault(); e.returnValue = '' } })">
-  {{-- Mobile top bar --}}
-  <div class="sticky top-0 z-30 flex items-center gap-3 border-b border-plum-200 bg-white/90 px-4 py-3 backdrop-blur lg:hidden dark:border-plum-800 dark:bg-plum-900/90">
-    <button type="button" @click="sidebarOpen = true" aria-label="{{ __('Open menu') }}" class="text-plum-600 dark:text-plum-300">
-      <x-app-icon name="bars" class="h-6 w-6" />
-    </button>
-    <p class="truncate text-sm font-bold text-plum-900 dark:text-white">{{ $invitation->template->name }}</p>
-  </div>
-
-  {{-- Mobile backdrop --}}
-  <div x-cloak x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false" class="fixed inset-0 z-40 bg-plum-950/50 lg:hidden"></div>
-
-  {{-- Sidebar --}}
-  <aside
-    :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-    class="fixed inset-y-0 left-0 z-50 flex w-72 flex-col border-r border-plum-200 bg-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 dark:border-plum-800 dark:bg-plum-900">
-    <div class="flex items-center justify-between px-5 pt-5">
-      <a href="/" class="flex items-center gap-2.5">
-        <img src="/images/Roumdoul_Logo.png" alt="ROUMDOUL" class="h-9 w-9 rounded-full object-contain" />
-        <span class="text-sm font-extrabold tracking-wide text-plum-900 dark:text-white">ROUMDOUL</span>
-      </a>
-      <button type="button" @click="sidebarOpen = false" aria-label="{{ __('Close menu') }}" class="text-plum-400 lg:hidden">
-        <x-app-icon name="x-mark" class="h-5 w-5" />
-      </button>
-    </div>
-
-    {{-- The invitation this workspace is for --}}
-    <div class="mx-4 mt-5 rounded-xl bg-plum-50 p-4 dark:bg-plum-800/50">
-      <p class="text-sm font-bold leading-snug text-plum-900 dark:text-white">{{ $invitation->template->name }}</p>
-      @if ($invitation->plan)
-        <p class="mt-0.5 text-xs text-plum-500 dark:text-plum-400">{{ $invitation->plan->label }}</p>
-      @endif
-      <div class="mt-3 flex items-center gap-2">
-        @if ($invitation->isExpired())
-          <span class="rounded-full bg-red-100 px-2.5 py-0.5 text-[11px] font-bold text-red-700 dark:bg-red-900/30 dark:text-red-400">{{ __('Expired') }}</span>
-        @elseif (! $isPaid)
-          <span class="rounded-full bg-gold-500/15 px-2.5 py-0.5 text-[11px] font-bold text-gold-600 dark:text-gold-400">{{ __('Awaiting payment') }}</span>
-        @else
-          <span class="rounded-full bg-green-100 px-2.5 py-0.5 text-[11px] font-bold text-green-700 dark:bg-green-900/30 dark:text-green-400">{{ __('Active') }}</span>
-        @endif
-        @if ($invitation->expires_at)
-          <span class="text-[11px] text-plum-500 dark:text-plum-400">{{ __('Expires :date', ['date' => $invitation->expires_at->format('d M Y')]) }}</span>
-        @endif
-      </div>
-    </div>
-
-    <nav class="mt-5 flex-1 overflow-y-auto px-3">
-      @foreach ($sections as $key)
-        <button type="button" wire:click="showSection('{{ $key }}')" @click="sidebarOpen = false" wire:key="nav-{{ $key }}"
-          @class([
-            'mb-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm font-semibold transition-colors',
-            'bg-brand-50 text-brand-700 dark:bg-brand-500/10 dark:text-brand-300' => $section === $key,
-            'text-plum-600 hover:bg-plum-50 hover:text-plum-900 dark:text-plum-300 dark:hover:bg-plum-800 dark:hover:text-white' => $section !== $key,
-          ])>
-          <x-app-icon :name="$navItems[$key]['icon']" class="h-5 w-5 shrink-0" />
-          <span class="flex-1">{{ $navItems[$key]['label'] }}</span>
-          @if ($key === 'guests')
-            <span class="text-xs font-bold text-plum-400">{{ $stats['recipients'] }}/{{ $invitation->max_recipients }}</span>
-          @elseif ($key === 'responses' && $stats['attending'] > 0)
-            <span class="rounded-full bg-green-100 px-2 text-xs font-bold text-green-700 dark:bg-green-900/30 dark:text-green-400">{{ $stats['attending'] }}</span>
-          @endif
-        </button>
-      @endforeach
-
-      @if ($isPaid)
-        <a href="{{ $previewUrl }}" target="_blank" rel="noopener"
-          class="mb-1 flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-plum-600 transition-colors hover:bg-plum-50 hover:text-plum-900 dark:text-plum-300 dark:hover:bg-plum-800 dark:hover:text-white">
-          <x-app-icon name="eye" class="h-5 w-5 shrink-0" />
-          <span class="flex-1">{{ __('Preview') }}</span>
-          <x-app-icon name="external" class="h-4 w-4 text-plum-400" />
-        </a>
-      @endif
-    </nav>
-
-    <div class="border-t border-plum-200 p-3 dark:border-plum-800">
-      <a href="/dashboard" class="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-plum-600 hover:bg-plum-50 dark:text-plum-300 dark:hover:bg-plum-800">
-        <x-app-icon name="chevron-left" class="h-5 w-5" /> {{ __('Back to dashboard') }}
-      </a>
-      <div class="flex items-center justify-between px-3 py-2">
-        <span class="flex items-center gap-2 text-sm font-semibold text-plum-500 dark:text-plum-400">
-          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5" aria-hidden="true">
-            <circle cx="12" cy="12" r="9"></circle><path d="M12 3a13 13 0 0 0 0 18 13 13 0 0 0 0-18"></path><path d="M3 12h18"></path>
-          </svg>
-          {{ __('Language') }}
-        </span>
-        <x-language-toggle />
-      </div>
-      <div class="flex items-center justify-between px-3 py-2">
-        <form method="POST" action="/logout">
-          @csrf
-          <button type="submit" class="flex items-center gap-2 text-sm font-semibold text-plum-500 hover:text-red-600 dark:text-plum-400 dark:hover:text-red-400">
-            <x-app-icon name="logout" class="h-5 w-5" /> {{ __('Log out') }}
-          </button>
-        </form>
-        <x-theme-toggle class="flex" />
-      </div>
-    </div>
-  </aside>
+  @include('livewire.pages.dashboard.partials.topbar')
 
   {{-- Main content --}}
   {{-- Thin progress bar while another section loads (only shows if it takes > 200ms) --}}
   <div wire:loading.delay wire:target="showSection" class="ws-progress" aria-hidden="true"></div>
 
-  <main class="min-w-0 flex-1 px-4 py-8 sm:px-8 lg:px-12 lg:py-10">
+  <main class="mx-auto min-w-0 max-w-[1320px] px-4 py-8 sm:px-8 lg:py-10">
     @php
       $wide = $section === 'guide' || ($isPaid && in_array($section, ['details', 'media', 'program', 'addons'], true));
       $roomy = in_array($section, ['guests', 'responses', 'overview'], true);
@@ -203,7 +107,7 @@
 
         @php
           $steps = [
-            ['done' => $stats['filled'] > 0, 'title' => __('Fill in the invitation details'), 'hint' => __(':filled / :total fields filled', ['filled' => $stats['filled'], 'total' => $stats['fields']]), 'section' => $sections[1] ?? null],
+            ['done' => $stats['filled'] > 0, 'title' => __('Fill in the invitation details'), 'hint' => __(':filled / :total fields filled', ['filled' => $stats['filled'], 'total' => $stats['fields']]), 'section' => null, 'url' => route('dashboard.invitations.editor', $invitation)],
             ['done' => $stats['recipients'] > 0, 'title' => __('Add guests'), 'hint' => __('Each guest gets their own personal link'), 'section' => 'guests'],
             ['done' => $stats['viewed'] > 0, 'title' => __('Share the links'), 'hint' => __('Copy each link and send it by Telegram, Messenger…'), 'section' => 'guests'],
           ];
@@ -219,7 +123,7 @@
           <ol class="mt-4 flex flex-col gap-2">
             @foreach ($steps as $i => $step)
               <li>
-                <button type="button" @if ($step['section']) wire:click="showSection('{{ $step['section'] }}')" @endif
+                <button type="button" @if (! empty($step['url'])) @click="window.location = @js($step['url'])" @elseif ($step['section']) wire:click="showSection('{{ $step['section'] }}')" @endif
                   class="flex w-full items-center gap-3 rounded-lg p-3 text-left transition-colors hover:bg-plum-50 dark:hover:bg-plum-800">
                   @if ($step['done'])
                     <x-app-icon name="check-circle" class="h-6 w-6 shrink-0 text-green-600 dark:text-green-400" />

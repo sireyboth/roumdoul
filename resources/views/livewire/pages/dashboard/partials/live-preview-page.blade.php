@@ -106,8 +106,24 @@
 </x-preview.section>
 
 {{-- NOTES FOR GUESTS --}}
-<x-preview.section :label="__('Notes for guests')" :show="$preview->hasAny(['dress_code', 'what_to_bring', 'rsvp_deadline'])">
-  <x-preview.text key="dress_code" size="md" />
+<x-preview.section :label="__('Notes for guests')" :show="$preview->hasAny(['dress_code', 'dress_code_colors', 'what_to_bring', 'rsvp_deadline'])">
+  {{-- dress code: the colour circles + the note, hidden while both are empty (livePreview.js refreshDress) --}}
+  @if ($preview->hasAny(['dress_code', 'dress_code_colors']))
+    @php
+      $dressDots = $preview->has('dress_code_colors') ? \App\Support\Invitations\DressCode::chosen($preview->raw('dress_code_colors')) : [];
+      $dressNote = $preview->has('dress_code') ? $preview->value('dress_code') : '';
+    @endphp
+    <div class="pv-dress" data-preview-dress @if (! $dressDots && $dressNote === '') hidden @endif>
+      <p class="pv-dress-label">សូមស្លៀកពាក់ពណ៌</p>
+      <div class="pv-dress-dots" data-preview-colors="dress_code_colors">
+        @foreach ($dressDots as $c)<span class="pv-dot" style="background: {{ $c['hex'] }}" title="{{ $c['name'] }}"></span>@endforeach
+      </div>
+      @if ($preview->has('dress_code'))
+        <p @class(['pv-text', 'pv-text--md', 'is-empty' => $dressNote === '']) data-preview-slot="dress_code" data-preview-kind="text"
+          data-preview-label="{{ $preview->label('dress_code') }}" data-preview-value="{{ $dressNote }}" @if ($dressNote === '') hidden @endif>{{ $dressNote !== '' ? $dressNote : $preview->label('dress_code') }}</p>
+      @endif
+    </div>
+  @endif
   <x-preview.columns cols="2">
     <x-preview.text key="what_to_bring" size="sm" />
     <x-preview.text key="rsvp_deadline" size="sm" />

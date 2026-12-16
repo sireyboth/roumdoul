@@ -1,3 +1,17 @@
+const __acc = (function () {
+  // the template's tints of the accent colour: --ac-xxxxxx on its root (App\Support\Invitations\Accent::forTemplate)
+  const cache = {}
+  return function (hex) {
+    if (cache[hex]) return cache[hex]
+    const root = document.querySelector('.km')
+    if (!root) return hex
+    let key = hex.slice(1).toLowerCase()
+    if (key.length === 3) key = key.replace(/./g, '$&$&')
+    const value = getComputedStyle(root).getPropertyValue('--ac-' + key).trim()
+    return (cache[hex] = value || hex)
+  }
+})();
+
 /* Kbach Meas — resources/views/invitations/templates/wedding/kbach-meas.blade.php */
 (function () {
   'use strict';
@@ -13,7 +27,7 @@
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   var khDigits = function (v) { return String(v).replace(/\d/g, function (d) { return '០១២៣៤៥៦៧៨៩'[d]; }); };
   var clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
-  var gold = getComputedStyle(root).getPropertyValue('--km-gold').trim() || '#c9a14a';
+  var gold = getComputedStyle(root).getPropertyValue('--km-gold').trim() || __acc('#c9a14a');
   var gate = $('km-gate');
   if (reduce) document.querySelectorAll('.km-shimmer').forEach(function (a) { a.remove(); });
 
@@ -98,7 +112,7 @@
     var ctx = canvas.getContext('2d');
     var W = 0, H = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
     var bits = [], motes = [], running = false;
-    var tones = [gold, '#f3dc95', '#fff3c4', '#e0b85c', '#a3242c', '#fbf4e3'];
+    var tones = [gold, __acc('#f3dc95'), '#fff3c4', __acc('#e0b85c'), '#a3242c', '#fbf4e3'];
     var resize = function () {
       W = window.innerWidth; H = window.innerHeight;
       canvas.width = W * dpr; canvas.height = H * dpr;
@@ -142,7 +156,7 @@
       if (ambientOn) {
         if (motes.length < 22 && Math.random() < .2) motes.push({ x: Math.random() * W, y: H + 10, v: .25 + Math.random() * .5, r: .6 + Math.random() * 1.6, t: Math.random() * 6.28, w: Math.random() * 6.28 });
         if (bits.filter(function (b) { return b.ambient; }).length < 5 && Math.random() < .008) {
-          var b0 = make(Math.random() * W, -20, (Math.random() - .5) * .4, .45 + Math.random() * .5, [gold, '#f3dc95', '#a3242c'][(Math.random() * 3) | 0]);
+          var b0 = make(Math.random() * W, -20, (Math.random() - .5) * .4, .45 + Math.random() * .5, [gold, __acc('#f3dc95'), '#a3242c'][(Math.random() * 3) | 0]);
           b0.ambient = true; bits.push(b0);
         }
       }
@@ -151,7 +165,7 @@
         d.y -= d.v; d.w += .02; d.t += .05; d.x += Math.sin(d.w) * .3;
         if (d.y < -10) { motes.splice(m, 1); continue; }
         ctx.globalAlpha = .25 + Math.abs(Math.sin(d.t)) * .55;
-        ctx.fillStyle = '#ffe3a0';
+        ctx.fillStyle = __acc('#ffe3a0');
         ctx.beginPath(); ctx.arc(d.x, d.y, d.r, 0, 6.28); ctx.fill();
       }
       for (var i = bits.length - 1; i >= 0; i--) {

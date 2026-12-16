@@ -82,7 +82,7 @@
             <div class="mt-auto flex flex-wrap gap-2 pt-3">
               <button type="button" @click="zoom = '{{ $key }}'" class="rounded-full border border-plum-200 px-3 py-1.5 text-xs font-semibold text-plum-600 hover:border-brand-400 dark:border-plum-700 dark:text-plum-300">{{ __('View full screen') }}</button>
               @if ($isPaid)
-                <button type="button" wire:click="editField('{{ $key }}')" class="rounded-full bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700">{{ __('Fill it in now →') }}</button>
+                <a href="{{ route('dashboard.invitations.editor', $invitation) }}" class="rounded-full bg-brand-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-700">{{ __('Fill it in now →') }}</a>
               @endif
             </div>
           </div>

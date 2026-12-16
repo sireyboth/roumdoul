@@ -1,3 +1,17 @@
+const __acc = (function () {
+  // the template's tints of the accent colour: --ac-xxxxxx on its root (App\Support\Invitations\Accent::forTemplate)
+  const cache = {}
+  return function (hex) {
+    if (cache[hex]) return cache[hex]
+    const root = document.querySelector('.rl')
+    if (!root) return hex
+    let key = hex.slice(1).toLowerCase()
+    if (key.length === 3) key = key.replace(/./g, '$&$&')
+    const value = getComputedStyle(root).getPropertyValue('--ac-' + key).trim()
+    return (cache[hex] = value || hex)
+  }
+})();
+
 /* River Love — resources/views/invitations/templates/anniversary-category/river-love.blade.php */
 (function () {
   'use strict';
@@ -58,7 +72,7 @@
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var W = 0, H = 0, items = [];
 
-    var hex = (getComputedStyle(root).getPropertyValue('--rl-accent') || '#e8789a').trim();
+    var hex = (getComputedStyle(root).getPropertyValue('--rl-accent') || __acc('#e8789a')).trim();
     var rgb = /^#([0-9a-f]{6})$/i.test(hex)
       ? [parseInt(hex.slice(1, 3), 16), parseInt(hex.slice(3, 5), 16), parseInt(hex.slice(5, 7), 16)]
       : [232, 120, 154];

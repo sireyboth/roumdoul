@@ -1,3 +1,17 @@
+const __acc = (function () {
+  // the template's tints of the accent colour: --ac-xxxxxx on its root (App\Support\Invitations\Accent::forTemplate)
+  const cache = {}
+  return function (hex) {
+    if (cache[hex]) return cache[hex]
+    const root = document.querySelector('#mh')
+    if (!root) return hex
+    let key = hex.slice(1).toLowerCase()
+    if (key.length === 3) key = key.replace(/./g, '$&$&')
+    const value = getComputedStyle(root).getPropertyValue('--ac-' + key).trim()
+    return (cache[hex] = value || hex)
+  }
+})();
+
 /* Memory Hall — the 3D walk-through wedding hall (template: resources/views/invitations/templates/wedding/memory-hall.blade.php).
    Vite entry (bundles three.js). Everything is built from #mh-data (WeddingData, prepared in the Blade file):
 
@@ -136,7 +150,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 
     /* ── dimensions ── */
     const W = 5.2, HW = W / 2, WALL_H = 3.5, R = HW, EYE = 1.62, DOOR_W = 2.1, DOOR_H = 2.75, DOOR_R = DOOR_W / 2;
-    const ACCENT = new THREE.Color(data.accent || '#c9a24d');
+    const ACCENT = new THREE.Color(data.accent || __acc('#c9a24d'));
     const accentHex = '#' + ACCENT.getHexString();
 
     /* ── canvas helpers ── */
@@ -175,12 +189,12 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
     };
     const goldFill = (ctx, y0, y1) => {
       const g = ctx.createLinearGradient(0, y0, 0, y1);
-      g.addColorStop(0, '#fff0c4'); g.addColorStop(.45, accentHex); g.addColorStop(.55, '#a77d34'); g.addColorStop(1, '#f6d998');
+      g.addColorStop(0, '#fff0c4'); g.addColorStop(.45, accentHex); g.addColorStop(.55, __acc('#a77d34')); g.addColorStop(1, __acc('#f6d998'));
       return g;
     };
     const inkGold = (ctx, y0, y1) => {
       const g = ctx.createLinearGradient(0, y0, 0, y1);
-      g.addColorStop(0, '#9c7230'); g.addColorStop(.5, '#6e4c1a'); g.addColorStop(1, '#a57b35');
+      g.addColorStop(0, __acc('#9c7230')); g.addColorStop(.5, '#6e4c1a'); g.addColorStop(1, __acc('#a57b35'));
       return g;
     };
     const noise = (ctx, w, h, n, a, col) => {
@@ -188,7 +202,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
     };
     const paper = (ctx, w, h) => {
       const g = ctx.createRadialGradient(w / 2, h * .45, 10, w / 2, h / 2, Math.max(w, h) * .75);
-      g.addColorStop(0, '#fdf6e6'); g.addColorStop(1, '#e6d2ac');
+      g.addColorStop(0, '#fdf6e6'); g.addColorStop(1, __acc('#e6d2ac'));
       ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
       noise(ctx, w, h, w * h / 60, .08, '120,80,30');
     };
@@ -209,10 +223,10 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
     /* ── surfaces ── */
     const wallTex = tex(paint(512, 768, (c, w, h) => {
       const g = c.createLinearGradient(0, 0, 0, h);
-      g.addColorStop(0, '#b89c74'); g.addColorStop(.14, '#e4d0ad'); g.addColorStop(.62, '#e8d6b4'); g.addColorStop(.64, '#8a6a40'); g.addColorStop(.66, '#4a2e1c'); g.addColorStop(1, '#2e1a10');
+      g.addColorStop(0, __acc('#b89c74')); g.addColorStop(.14, __acc('#e4d0ad')); g.addColorStop(.62, __acc('#e8d6b4')); g.addColorStop(.64, __acc('#8a6a40')); g.addColorStop(.66, '#4a2e1c'); g.addColorStop(1, '#2e1a10');
       c.fillStyle = g; c.fillRect(0, 0, w, h);
       // damask
-      c.globalAlpha = .07; c.fillStyle = '#8a6a36';
+      c.globalAlpha = .07; c.fillStyle = __acc('#8a6a36');
       for (let y = 30; y < h * .6; y += 64) for (let x = (y / 64 % 2) * 32 + 16; x < w; x += 64) {
         c.beginPath(); c.ellipse(x, y, 9, 15, 0, 0, 7); c.fill();
         c.beginPath(); c.ellipse(x - 12, y + 6, 4, 8, -.6, 0, 7); c.ellipse(x + 12, y + 6, 4, 8, .6, 0, 7); c.fill();
@@ -228,7 +242,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
     }), [1, 1]);
     const floorTex = tex(paint(1024, 1024, (c, w) => {
       const t = w / 2;
-      [[0, 0, '#ece2d0'], [t, t, '#ece2d0'], [t, 0, '#b49572'], [0, t, '#b49572']].forEach(([x, y, col]) => {
+      [[0, 0, '#ece2d0'], [t, t, '#ece2d0'], [t, 0, __acc('#b49572')], [0, t, __acc('#b49572')]].forEach(([x, y, col]) => {
         c.fillStyle = col; c.fillRect(x, y, t, t);
         c.strokeStyle = col === '#ece2d0' ? 'rgba(150,130,110,.35)' : 'rgba(255,245,225,.35)'; c.lineWidth = 1.4;
         for (let v = 0; v < 7; v++) {
@@ -247,18 +261,18 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
       noise(c, w, h, 5000, .1, '190,60,70');
       c.fillStyle = goldFill(c, 0, h);
       [[10, 8], [26, 3], [w - 18, 8], [w - 29, 3]].forEach(([x, ww]) => c.fillRect(x, 0, ww, h));
-      c.globalAlpha = .22; c.strokeStyle = '#e2b866'; c.lineWidth = 3;
+      c.globalAlpha = .22; c.strokeStyle = __acc('#e2b866'); c.lineWidth = 3;
       for (let y = 64; y < h; y += 128) { c.beginPath(); c.moveTo(w / 2, y - 34); c.lineTo(w / 2 + 34, y); c.lineTo(w / 2, y + 34); c.lineTo(w / 2 - 34, y); c.closePath(); c.stroke(); }
       c.globalAlpha = 1;
     }), [1, 1]);
     const vaultTex = tex(paint(512, 512, (c, w) => {
-      c.fillStyle = '#d9c39c'; c.fillRect(0, 0, w, w);
+      c.fillStyle = __acc('#d9c39c'); c.fillRect(0, 0, w, w);
       const n = 4, s = w / n;
       for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
         const x = i * s + 10, y = j * s + 10, z = s - 20;
-        const g = c.createLinearGradient(x, y, x + z, y + z); g.addColorStop(0, '#a88a5c'); g.addColorStop(1, '#efdfbf');
+        const g = c.createLinearGradient(x, y, x + z, y + z); g.addColorStop(0, __acc('#a88a5c')); g.addColorStop(1, '#efdfbf');
         c.fillStyle = g; c.fillRect(x, y, z, z);
-        c.fillStyle = '#dcc7a2'; c.fillRect(x + 12, y + 12, z - 24, z - 24);
+        c.fillStyle = __acc('#dcc7a2'); c.fillRect(x + 12, y + 12, z - 24, z - 24);
         c.fillStyle = goldFill(c, y + z / 2 - 10, y + z / 2 + 10); c.beginPath(); c.arc(x + z / 2, y + z / 2, 9, 0, 7); c.fill();
       }
       noise(c, w, w, 6000, .06, '90,60,20');
@@ -279,8 +293,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
       floor: new THREE.MeshPhongMaterial({ map: floorTex, shininess: 90, specular: new THREE.Color('#5d4c35') }),
       carpet: new THREE.MeshLambertMaterial({ map: carpetTex }),
       vault: new THREE.MeshLambertMaterial({ map: vaultTex, side: THREE.BackSide }),
-      gold: new THREE.MeshStandardMaterial({ color: ACCENT.clone().lerp(new THREE.Color('#e6c27a'), .5), metalness: 1, roughness: .28 }),
-      darkGold: new THREE.MeshStandardMaterial({ color: '#8a6527', metalness: 1, roughness: .4 }),
+      gold: new THREE.MeshStandardMaterial({ color: ACCENT.clone().lerp(new THREE.Color(__acc('#e6c27a')), .5), metalness: 1, roughness: .28 }),
+      darkGold: new THREE.MeshStandardMaterial({ color: __acc('#8a6527'), metalness: 1, roughness: .4 }),
       ivory: new THREE.MeshStandardMaterial({ color: '#efe4cf', roughness: .6 }),
       wood: new THREE.MeshStandardMaterial({ color: '#4a2c19', roughness: .45, metalness: .1 }),
       stone: new THREE.MeshLambertMaterial({ map: stoneTex }),
@@ -304,7 +318,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
       return add(obj);
     };
     const wallPool = (side, z, y, w, h) => {      // warm light pool painted on the wall round a frame
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, color: '#ffc27a' }));
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: .5, blending: THREE.AdditiveBlending, depthWrite: false, color: __acc('#ffc27a') }));
       placeOnWall(m, side, z, y); m.position.x -= side * .01; return m;
     };
 
@@ -353,7 +367,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
         fades.push({ m: pic.material, t: 0 });
       }, undefined, () => {   // no CORS / broken link: a painted placeholder (the HTML preview still opens the real photo)
         pic.material.dispose();
-        pic.material = new THREE.MeshBasicMaterial({ map: tex(paint(256, 320, (c, w, h) => { paper(c, w, h); c.fillStyle = '#8a6a3a'; c.font = SCRIPT(60); c.textAlign = 'center'; c.fillText(data.initials || '♡', w / 2, h / 2 + 20); })) });
+        pic.material = new THREE.MeshBasicMaterial({ map: tex(paint(256, 320, (c, w, h) => { paper(c, w, h); c.fillStyle = __acc('#8a6a3a'); c.font = SCRIPT(60); c.textAlign = 'center'; c.fillText(data.initials || '♡', w / 2, h / 2 + 20); })) });
       });
       return f;
     };
@@ -400,10 +414,10 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
       paper(c, w, h);
       c.strokeStyle = goldFill(c, 0, h); c.lineWidth = 6; c.strokeRect(26, 26, w - 52, h - 52);
       c.lineWidth = 1.5; c.strokeRect(40, 40, w - 80, h - 80);
-      c.textAlign = 'center'; c.fillStyle = '#9a7434';
+      c.textAlign = 'center'; c.fillStyle = __acc('#9a7434');
       c.font = SERIF(30, 600); if (en) c.fillText(en.toUpperCase().split('').join(' '), w / 2, 112);
       c.fillStyle = '#3a2416'; c.font = SERIF(isKh(title) ? 58 : 70, 700, title); c.fillText(title, w / 2, 190, w - 110);
-      ornament(c, w / 2, 232, 300, '#a77d34');
+      ornament(c, w / 2, 232, 300, __acc('#a77d34'));
       let y = 300;
       if (body) y = body(c, w, h, y);
     });
@@ -457,7 +471,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
       // lanterns
       const lx = s * (DOOR_R + 1.75);
       mesh(new THREE.BoxGeometry(.26, .42, .26), M.darkGold, lx, 2.5, .35);
-      mesh(new THREE.BoxGeometry(.2, .32, .2), new THREE.MeshBasicMaterial({ color: '#ffd38a' }), lx, 2.5, .35);
+      mesh(new THREE.BoxGeometry(.2, .32, .2), new THREE.MeshBasicMaterial({ color: __acc('#ffd38a') }), lx, 2.5, .35);
       glows.push([lx, 2.5, .45, 1.4, .9]);
       // topiary in a pot
       mesh(new THREE.CylinderGeometry(.32, .24, .55, 16), M.ivory, s * (DOOR_R + 2.9), .28, 1.2);
@@ -474,7 +488,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
     // a strip of carpet to the door + petals
     const outCarpet = mesh(new THREE.PlaneGeometry(1.5, 9), M.carpet, 0, .13, 5.5); outCarpet.rotation.x = -Math.PI / 2;
     outCarpet.material = M.carpet.clone(); outCarpet.material.map = tex(carpetTex.image, [1, 3]);
-    const outLights = [-1, 1].map((s) => { const l = add(new THREE.PointLight('#ffb86b', 6, 9, 1.6)); l.position.set(s * (DOOR_R + 1.75), 2.5, .9); return l; });
+    const outLights = [-1, 1].map((s) => { const l = add(new THREE.PointLight(__acc('#ffb86b'), 6, 9, 1.6)); l.position.set(s * (DOOR_R + 1.75), 2.5, .9); return l; });
 
     /* ═════════════ doors ═════════════ */
     const leafCanvas = (dark) => paint(256, 640, (c, w, h) => {
@@ -491,7 +505,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
     });
     const leafTex = { dark: tex(leafCanvas(true)), light: tex(leafCanvas(false)) };
     const lightPlane = (z, w, h, op) => {
-      const m = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, color: '#ffd9a0', fog: false }), 0, h / 2 - .2, z);
+      const m = mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, color: __acc('#ffd9a0'), fog: false }), 0, h / 2 - .2, z);
       return m;
     };
     const buildDoor = (z, wing, grand) => {
@@ -563,8 +577,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
           c.fillStyle = '#3a2416'; c.font = SERIF(30, 500); c.fillText('to the wedding of', w / 2, y);
           c.fillStyle = inkGold(c, y + 20, y + 140); c.font = SCRIPT(92, data.names); c.fillText(data.names || '', w / 2, y + 120, w - 100);
           c.fillStyle = '#3a2416'; c.font = SERIF(30, 600, data.dateKh || ''); if (data.dateKh) c.fillText(data.dateKh, w / 2, y + 200, w - 100);
-          ornament(c, w / 2, y + 250, 200, '#a77d34');
-          c.font = SERIF(28, 500, 'សូម'); c.fillStyle = '#7a5a30'; c.fillText('សូមគោរពអញ្ជើញ', w / 2, y + 320);
+          ornament(c, w / 2, y + 250, 200, __acc('#a77d34'));
+          c.font = SERIF(28, 500, 'សូម'); c.fillStyle = __acc('#7a5a30'); c.fillText('សូមគោរពអញ្ជើញ', w / 2, y + 320);
           c.fillStyle = '#3a2416'; c.font = SERIF(isKh(data.guest) ? 40 : 48, 700, data.guest); textBlock(c, data.guest, w / 2, y + 384, w - 120, 56, 2);
           return y;
         });
@@ -584,10 +598,10 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
       message(i, z0) {
         const cv = paint(900, 700, (c, w, h) => {
           paper(c, w, h);
-          c.textAlign = 'center'; c.fillStyle = '#9a7434'; c.font = SCRIPT(90); c.fillText('“', w / 2, 120);
+          c.textAlign = 'center'; c.fillStyle = __acc('#9a7434'); c.font = SCRIPT(90); c.fillText('“', w / 2, 120);
           c.fillStyle = '#3a2416'; c.font = isKh(data.message) ? '400 34px "Noto Serif Khmer", serif' : 'italic 500 42px "Cormorant Garamond", "Noto Serif Khmer", serif';
           const end = textBlock(c, data.message, w / 2, 190, w - 160, isKh(data.message) ? 62 : 54, 7);
-          ornament(c, w / 2, Math.min(h - 60, end + 10), 220, '#a77d34');
+          ornament(c, w / 2, Math.min(h - 60, end + 10), 220, __acc('#a77d34'));
         });
         frameOnWall(canvasFrame(cv, { maxW: 1.55, maxH: 1.25, stop: i }), -1, z0 - 2.0, 1.8, i);
         const mono = canvasFrame(monogramCanvas(), { maxW: .8, maxH: .8, stop: i, border: .06 });
@@ -597,12 +611,12 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
       date(i, z0) {
         const big = paint(600, 820, (c, w, h) => {
           paper(c, w, h);
-          c.textAlign = 'center'; c.fillStyle = '#9a7434'; c.font = SERIF(30, 600); c.fillText('S A V E   T H E   D A T E', w / 2, 90);
+          c.textAlign = 'center'; c.fillStyle = __acc('#9a7434'); c.font = SERIF(30, 600); c.fillText('S A V E   T H E   D A T E', w / 2, 90);
           c.fillStyle = '#3a2416'; c.font = SERIF(40, 600, data.weekday || ''); if (data.weekday) c.fillText(data.weekday, w / 2, 170);
           c.fillStyle = inkGold(c, 200, 440); c.font = '700 260px "Cormorant Garamond", "Noto Serif Khmer", serif'; c.fillText(data.day || '', w / 2, 430);
           c.fillStyle = '#3a2416'; c.font = SERIF(54, 700, data.month || ''); c.fillText((data.month || '') + ' ' + (data.year || ''), w / 2, 530, w - 60);
-          ornament(c, w / 2, 580, 240, '#a77d34');
-          c.font = SERIF(32, 500, data.timeKh || ''); c.fillStyle = '#7a5a30'; textBlock(c, data.timeKh || '', w / 2, 650, w - 80, 46, 2);
+          ornament(c, w / 2, 580, 240, __acc('#a77d34'));
+          c.font = SERIF(32, 500, data.timeKh || ''); c.fillStyle = __acc('#7a5a30'); textBlock(c, data.timeKh || '', w / 2, 650, w - 80, 46, 2);
           if (data.khmerDate) { c.font = SERIF(26, 400, data.khmerDate); textBlock(c, data.khmerDate, w / 2, 744, w - 80, 38, 2); }
         });
         frameOnWall(canvasFrame(big, { maxW: 1.2, maxH: 1.65, stop: i }), -1, z0 - 2.2, 1.85, i);
@@ -610,9 +624,9 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
           const cal = paint(700, 720, (c, w, h) => {
             paper(c, w, h);
             c.textAlign = 'center'; c.fillStyle = '#3a2416'; c.font = SERIF(46, 700, data.calendar.title); c.fillText(data.calendar.title, w / 2, 90);
-            ornament(c, w / 2, 125, 200, '#a77d34');
+            ornament(c, w / 2, 125, 200, __acc('#a77d34'));
             const cw = (w - 100) / 7;
-            c.font = SERIF(26, 600, 'អា'); c.fillStyle = '#9a7434';
+            c.font = SERIF(26, 600, 'អា'); c.fillStyle = __acc('#9a7434');
             data.calendar.heads.forEach((d, k) => c.fillText(d, 50 + cw * k + cw / 2, 185));
             c.font = '600 34px "Cormorant Garamond", "Noto Serif Khmer", serif';
             data.calendar.cells.forEach((v, k) => {
@@ -634,10 +648,10 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
         list.forEach((ch, k) => {
           const cv = paint(600, 760, (c, w, h) => {
             paper(c, w, h);
-            c.textAlign = 'center'; c.fillStyle = '#9a7434'; c.font = SERIF(34, 600); c.fillText('C H A P T E R  ' + (k + 1), w / 2, 90);
+            c.textAlign = 'center'; c.fillStyle = __acc('#9a7434'); c.font = SERIF(34, 600); c.fillText('C H A P T E R  ' + (k + 1), w / 2, 90);
             c.fillStyle = '#3a2416'; c.font = SERIF(isKh(ch.place) ? 44 : 54, 700, ch.place); let y = textBlock(c, ch.place, w / 2, 170, w - 90, 62, 2);
             if (ch.when) { c.fillStyle = '#9b1b30'; c.font = SERIF(30, 600, ch.when); c.fillText(ch.when, w / 2, y + 12); y += 40; }
-            ornament(c, w / 2, y + 20, 180, '#a77d34');
+            ornament(c, w / 2, y + 20, 180, __acc('#a77d34'));
             c.fillStyle = '#4b3424'; c.font = isKh(ch.text) ? '400 27px "Noto Serif Khmer", serif' : 'italic 500 34px "Cormorant Garamond", serif';
             textBlock(c, ch.text, w / 2, y + 86, w - 100, isKh(ch.text) ? 50 : 44, 7);
           });
@@ -680,7 +694,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
           c.beginPath(); c.arc(0, -20, 46, Math.PI, 0); c.quadraticCurveTo(46, 20, 0, 70); c.quadraticCurveTo(-46, 20, -46, -20); c.fill();
           c.fillStyle = '#fdf6e6'; c.beginPath(); c.arc(0, -20, 18, 0, 7); c.fill(); c.restore();
           c.fillStyle = '#3a2416'; c.font = SERIF(isKh(data.venueName) ? 40 : 50, 700, data.venueName || ''); textBlock(c, data.venueName || '', w / 2, y + 250, w - 110, 58, 3);
-          c.fillStyle = '#7a5a30'; c.font = SERIF(26, 500, 'ចុច'); c.fillText('ចុចដើម្បីមើលផែនទី', w / 2, h - 80);
+          c.fillStyle = __acc('#7a5a30'); c.font = SERIF(26, 500, 'ចុច'); c.fillText('ចុចដើម្បីមើលផែនទី', w / 2, h - 80);
           return y;
         });
         const e = easel(cv, -1.45, z0 - 2.0, .5, i);
@@ -714,7 +728,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
         const pageCv = paint(800, 540, (c, w, h) => {
           paper(c, w, h);
           c.fillStyle = 'rgba(120,80,30,.25)'; c.fillRect(w / 2 - 3, 0, 6, h);
-          c.textAlign = 'center'; c.fillStyle = '#9a7434'; c.font = SERIF(26, 600); c.fillText('G U E S T  B O O K', w / 4, 80);
+          c.textAlign = 'center'; c.fillStyle = __acc('#9a7434'); c.font = SERIF(26, 600); c.fillText('G U E S T  B O O K', w / 4, 80);
           c.fillStyle = '#3a2416'; c.font = SERIF(40, 700, 'សៀវភៅភ្ញៀវ'); c.fillText('សៀវភៅភ្ញៀវ', w / 4, 150);
           c.fillStyle = inkGold(c, 180, 260); c.font = SCRIPT(64, data.names); c.fillText(data.names || '', w / 4, 250, w / 2 - 60);
           c.strokeStyle = 'rgba(120,90,50,.35)'; c.lineWidth = 2;
@@ -766,8 +780,8 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
         (data.letters || []).forEach((l, k) => {
           const cv = paint(700, 760, (c, w, h) => {
             paper(c, w, h);
-            c.textAlign = 'center'; c.fillStyle = '#7a5320'; c.font = SERIF(46, 700, l.kh); c.fillText(l.kh, w / 2, 110, w - 80);
-            ornament(c, w / 2, 150, 200, '#a77d34');
+            c.textAlign = 'center'; c.fillStyle = __acc('#7a5320'); c.font = SERIF(46, 700, l.kh); c.fillText(l.kh, w / 2, 110, w - 80);
+            ornament(c, w / 2, 150, 200, __acc('#a77d34'));
             c.fillStyle = '#3a2416'; c.font = isKh(l.text) ? '400 28px "Noto Serif Khmer", serif' : 'italic 500 34px "Cormorant Garamond", serif';
             textBlock(c, l.text, w / 2, 220, w - 110, isKh(l.text) ? 52 : 44, 9);
           });
@@ -811,7 +825,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
         const fin = items[items.length - 1];
         if (fin && fin.key === 'finale') {
           fin.obj.rotation.y = 0; fin.obj.position.set(0, 2.0, endZ + .05); fin.x = 0; fin.z = endZ + .05; fin.y = 2.0;
-          const pool = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, color: '#ffcf96' }));
+          const pool = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 4.4), new THREE.MeshBasicMaterial({ map: glowTex, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, color: __acc('#ffcf96') }));
           pool.position.set(0, 2.1, endZ + .02); add(pool);
         }
         const cl = paint(1024, 260, (c, w, h) => {
@@ -916,18 +930,18 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
       const mat = new THREE.PointsMaterial({ map: glowTex, size, transparent: true, opacity: op, depthWrite: false, blending: THREE.AdditiveBlending, color });
       return add(new THREE.Points(geo, mat));
     };
-    const flames = pointsOf(candleSpots, .22, '#ffd08a', 1);
+    const flames = pointsOf(candleSpots, .22, __acc('#ffd08a'), 1);
     // glows have per-item sizes: one Points object per size bucket keeps it to 3 draws
     [[0, 1.3], [1.3, 2.5], [2.5, 9]].forEach(([lo, hi]) => {
       const set = glows.filter((g) => g[3] >= lo && g[3] < hi);
-      if (set.length) pointsOf(set, set.reduce((a, g) => a + g[3], 0) / set.length, '#ffc98a', .45);
+      if (set.length) pointsOf(set, set.reduce((a, g) => a + g[3], 0) / set.length, __acc('#ffc98a'), .45);
     });
 
     /* lights */
-    add(new THREE.HemisphereLight('#ffd9a8', '#2a160c', .34));
-    const amb = add(new THREE.AmbientLight('#ffcf99', .1));
-    const pls = [0, 1, 2, 3].map(() => add(new THREE.PointLight('#ffb466', 26, 12, 1.55)));
-    const keyLight = add(new THREE.PointLight('#ffd9a0', 0, 7, 1.5)); // the light pouring out through the entrance
+    add(new THREE.HemisphereLight(__acc('#ffd9a8'), '#2a160c', .34));
+    const amb = add(new THREE.AmbientLight(__acc('#ffcf99'), .1));
+    const pls = [0, 1, 2, 3].map(() => add(new THREE.PointLight(__acc('#ffb466'), 26, 12, 1.55)));
+    const keyLight = add(new THREE.PointLight(__acc('#ffd9a0'), 0, 7, 1.5)); // the light pouring out through the entrance
 
     /* petals: falling (instanced) + resting on the floor */
     const petalTex = tex(paint(64, 64, (c) => {
@@ -953,7 +967,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
     const DN = 260, dustGeo = new THREE.BufferGeometry(), dpos = new Float32Array(DN * 3);
     for (let k = 0; k < DN; k++) { dpos[k * 3] = (rnd() - .5) * W; dpos[k * 3 + 1] = rnd() * 4.5; dpos[k * 3 + 2] = -rnd() * 14; }
     dustGeo.setAttribute('position', new THREE.BufferAttribute(dpos, 3));
-    const dust = add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: glowTex, size: .05, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending, color: '#ffd9a0' })));
+    const dust = add(new THREE.Points(dustGeo, new THREE.PointsMaterial({ map: glowTex, size: .05, transparent: true, opacity: .8, depthWrite: false, blending: THREE.AdditiveBlending, color: __acc('#ffd9a0') })));
     let burst = 0;
 
     /* ═════════════ camera + controls ═════════════ */

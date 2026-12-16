@@ -115,13 +115,13 @@
 
     // guest notes. Dress code is always colour swatches (DressCode), with the text under them
     $dressCode = trim($fields['dress_code'] ?? '');
-    $dressColours = \App\Support\Invitations\DressCode::colours($dressCode);
+    $dressColours = \App\Support\Invitations\DressCode::resolve($fields, $dressCode);
     $whatToBring = trim($fields['what_to_bring'] ?? '');
     $rsvpBy = null;
     if (! empty($fields['rsvp_deadline']) && ($d = \App\Support\Invitations\EventDate::parse($fields['rsvp_deadline']))) {
         $rsvpBy = $khDate($d);
     }
-    $showNotes = $dressCode !== '' || $whatToBring !== '' || $rsvpBy;
+    $showNotes = ($dressCode !== '' || $dressColours) || $whatToBring !== '' || $rsvpBy;
 
     $showCountdown = $eventDate && ! empty($fields['countdown_enabled']) && $isUnlocked('countdown_enabled');
     $showRsvp = ! empty($fields['rsvp_enabled']) && $isUnlocked('rsvp_enabled');
@@ -424,7 +424,7 @@
 <link rel="stylesheet" href="{{ $kmAsset('css/invitations/kbach-meas.css') }}">
 <noscript><style>.km-gate{display:none}.km-page{visibility:visible!important}.km-r,.km-r *{opacity:1!important;transform:none!important;clip-path:none!important}.km-hero-photo{opacity:1!important}</style></noscript>
 
-<div class="km{{ $skipGate ? ' is-open' : '' }}" style="--km-gold: {{ $accent }}; --km-lattice-dark: {{ $latticeDark }}; --km-lattice-light: {{ $latticeLight }}; --km-band-tile: {{ $bandTile }}; --km-arch-mask: {{ $archMask }};">
+<div class="km{{ $skipGate ? ' is-open' : '' }}" style="{{ \App\Support\Invitations\Accent::forTemplate('kbach-meas', $accent) }} --km-gold: {{ $accent }}; --km-lattice-dark: {{ $latticeDark }}; --km-lattice-light: {{ $latticeLight }}; --km-band-tile: {{ $bandTile }}; --km-arch-mask: {{ $archMask }};">
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
       {{-- gold leaf: a gradient that slowly slides back and forth, so every ornament using it shimmers --}}
@@ -832,7 +832,7 @@
       <section class="km-sec {{ $tone() }} km-r" data-r="sec" id="km-notes">
         {!! $vines() !!}
         {!! $head('For our honoured guests', 'ព័ត៌មានសម្រាប់ភ្ញៀវកិត្តិយស') !!}
-        @if ($dressCode !== '')
+        @if (($dressCode !== '' || $dressColours))
           <div class="km-card km-dress km-r" data-r="unfold">
             {!! $corners() !!}
             <p class="km-label">ពណ៌សម្លៀកបំពាក់</p>
@@ -848,7 +848,7 @@
                 @endforeach
               </ul>
             @endif
-            <p class="km-body">{{ $dressCode }}</p>
+            @if ($dressCode !== '')<p class="km-body">{{ $dressCode }}</p>@endif
           </div>
         @endif
         @if ($whatToBring !== '' || $rsvpBy)

@@ -136,7 +136,66 @@ function fillSlots(key, rawValue) {
   if (key === 'event_date') {
     updateDaysLeft(value)
   }
+  if (key === 'dress_code') {
+    refreshDress()
+  }
 }
+
+/** White or near-black text, whichever reads better on the accent colour (same rule as Accent::contrast()). */
+function contrastOn(hex) {
+  const n = parseInt(hex.slice(1), 16)
+  const lin = function (c) { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4) }
+  const luminance = 0.2126 * lin(n >> 16) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255)
+  return luminance > 0.36 ? '#1c1412' : '#ffffff'
+}
+
+/** The accent colour picked in the editor → the preview's three accent variables, instantly. */
+function setAccent(value) {
+  const panel = getPanel()
+  if (panel === null) return
+  if (!/^#[0-9a-fA-F]{6}$/.test(value)) return // anything but a 6-digit hex is ignored, like on the server
+
+  panel.style.setProperty('--accent', value)
+  panel.style.setProperty('--accent-soft', 'color-mix(in srgb, ' + value + ' 18%, #fff)')
+  panel.style.setProperty('--accent-contrast', contrastOn(value))
+}
+
+/** The dress-code block: the chosen colour circles + the note. Hidden while both are empty. */
+function refreshDress() {
+  const panel = getPanel()
+  if (panel === null) return
+  const block = panel.querySelector('[data-preview-dress]')
+  if (block === null) return
+
+  const dots = block.querySelectorAll('.pv-dot').length
+  const note = block.querySelector('[data-preview-slot="dress_code"]')
+  const hasNote = note !== null && !note.classList.contains(EMPTY_CLASS)
+
+  if (note !== null) note.hidden = !hasNote
+  block.hidden = dots === 0 && !hasNote
+}
+
+/** Draws the chosen dress-code colours as circles (textContent / style only, never innerHTML). */
+function showDressColors(colors) {
+  const panel = getPanel()
+  if (panel === null) return
+  const row = panel.querySelector('[data-preview-colors]')
+  if (row === null) return
+
+  row.textContent = ''
+  for (let i = 0; i < colors.length; i++) {
+    const dot = document.createElement('span')
+    dot.className = 'pv-dot'
+    dot.style.background = colors[i].hex
+    dot.title = colors[i].name
+    row.appendChild(dot)
+  }
+  refreshDress()
+}
+
+window.addEventListener('dress-colors', function (event) {
+  showDressColors(event.detail.colors || [])
+})
 
 /** Whole days from today until the date (negative once it has passed), or null when it isn't a date. */
 function daysUntil(dateText) {
@@ -198,12 +257,16 @@ function showPhoto(key, file) {
     URL.revokeObjectURL(photoUrls[key])
   }
   photoUrls[key] = URL.createObjectURL(file)
+  showPhotoUrl(key, photoUrls[key])
+}
 
+/** Shows a photo that already has an address (the step-by-step editor, after the upload) in its slot(s). */
+function showPhotoUrl(key, url) {
   const slots = findSlots(key)
   for (let i = 0; i < slots.length; i++) {
     const image = slots[i].querySelector('img')
     const label = slots[i].querySelector('.pv-photo-label')
-    image.src = photoUrls[key]
+    image.src = url
     image.hidden = false
     label.hidden = true
   }
@@ -258,6 +321,8 @@ function start() {
       fillSlots(key, slot.getAttribute('data-preview-value') || '')
     }
   }
+
+  refreshDress()
 
   // Switches (Latin names, countdown, RSVP): the server already drew those parts shown or hidden.
 }
@@ -353,6 +418,7 @@ function fieldKeyOf(element) {
 document.addEventListener('input', function (event) {
   const key = fieldKeyOf(event.target)
   if (key === '' || event.target.type === 'file' || event.target.type === 'checkbox') return
+  if (key === 'accent_color') setAccent(event.target.value)
   fillSlots(key, event.target.value)
 })
 
@@ -416,3 +482,6 @@ window.livePreview = { start: start }
 
 // Also fill the slots once each page has loaded, in case that x-init ran before this file did.
 document.addEventListener('livewire:navigated', start)
+
+// The step-by-step editor (resources/js/modules/invitationEditor.js) drives the same preview page with these.
+export { fillSlots, showPhotoUrl, clearPhoto, applySwitch, setAccent, showDressColors, highlight, start }

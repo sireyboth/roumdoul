@@ -36,7 +36,7 @@
         ['id' => 'schedule', 'wing' => 'day', 'kh' => 'កម្មវិធី', 'en' => 'Programme', 'on' => $w->scheduleImage || $w->schedule->isNotEmpty()],
         ['id' => 'gallery', 'wing' => 'memories', 'kh' => 'រូបអនុស្សាវរីយ៍', 'en' => 'Gallery', 'on' => $w->gallery->isNotEmpty()],
         ['id' => 'venue', 'wing' => 'guests', 'kh' => 'ទីតាំង', 'en' => 'Venue', 'on' => $w->showVenue],
-        ['id' => 'notes', 'wing' => 'guests', 'kh' => 'ព័ត៌មានសម្រាប់ភ្ញៀវ', 'en' => 'Guest notes', 'on' => $w->dressCode !== '' || $w->whatToBring !== '' || (bool) $w->rsvpBy],
+        ['id' => 'notes', 'wing' => 'guests', 'kh' => 'ព័ត៌មានសម្រាប់ភ្ញៀវ', 'en' => 'Guest notes', 'on' => ($w->dressCode !== '' || $w->dressColours) || $w->whatToBring !== '' || (bool) $w->rsvpBy],
         ['id' => 'rsvp', 'wing' => 'guests', 'kh' => 'ការឆ្លើយតប', 'en' => 'RSVP', 'on' => $w->showRsvp],
         ['id' => 'gift', 'wing' => 'guests', 'kh' => 'ចំណងដៃ', 'en' => 'Gift', 'on' => (bool) $w->giftQr],
         ['id' => 'contacts', 'wing' => 'guests', 'kh' => 'ទំនាក់ទំនង', 'en' => 'Contact', 'on' => $w->contacts->isNotEmpty() || (bool) $w->ctaLabel],
@@ -94,7 +94,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Great+Vibes&family=Moulpali&family=Noto+Serif+Khmer:wght@400;600;700&family=Kantumruy+Pro:wght@300;400;500;600&display=swap">
 <link rel="stylesheet" href="{{ asset($css) }}?v={{ @filemtime(public_path($css)) }}">
 
-<div class="mh{{ $skipCover ? ' is-open is-inside' : '' }}" id="mh" style="--ik-accent:{{ $w->accent }}; --mh-gold:{{ $w->accent }};">
+<div class="mh{{ $skipCover ? ' is-open is-inside' : '' }}" id="mh" style="{{ \App\Support\Invitations\Accent::forTemplate('memory-hall', $w->accent) }} --ik-accent:{{ $w->accent }}; --mh-gold:{{ $w->accent }};">
   {{-- the 3D hall --}}
   <canvas class="mh-canvas" id="mh-canvas" aria-hidden="true"></canvas>
   <div class="mh-flash" id="mh-flash" aria-hidden="true"></div>
@@ -269,12 +269,12 @@
             @break
 
           @case('notes')
-            @if ($w->dressCode !== '')
+            @if (($w->dressCode !== '' || $w->dressColours))
               <p class="mh-label">ពណ៌សម្លៀកបំពាក់</p>
               @if ($w->dressColours)
                 <ul class="mh-swatches">@foreach ($w->dressColours as $c)<li style="--c:{{ $c['hex'] }}"><button type="button" data-swatch aria-label="{{ $c['name'] }}"><i></i></button><span class="{{ trim($kh($c['name'])) }}">{{ $c['name'] }}</span></li>@endforeach</ul>
               @endif
-              <p class="mh-text">{{ $w->dressCode }}</p>
+              @if ($w->dressCode !== '')<p class="mh-text">{{ $w->dressCode }}</p>@endif
             @endif
             @if ($w->whatToBring !== '')<p class="mh-note"><b>សូមយកមកជាមួយ</b>{{ $w->whatToBring }}</p>@endif
             @if ($w->rsvpBy)<p class="mh-note"><b>សូមឆ្លើយតបមុន</b>{{ $w->rsvpBy }}</p>@endif
