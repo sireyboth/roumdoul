@@ -228,7 +228,20 @@
      Muted + playsinline so it autoplays. When it ends (or the guest taps it, or it cannot play / stalls) it fades out and
      the stage cover's own entrance plays (.rb-intro-on removed, a moment before the fade finishes). */
   var intro = document.getElementById('rb-intro');
-  var introDone = function () { root.classList.remove('rb-intro-on'); };
+  /* gold sparkle sweep (flash-ligh-black.mp4) laid over scene 1 (the cover): starts when the intro fades out, plays once, fades when the guest taps open */
+  var flash = root.querySelector('.rb-flash'), flashVid = document.getElementById('rb-flash-video'), flashStarted = false;
+  var startFlash = function () {
+    if (flashStarted || !flash || !flashVid || reduce) return;
+    flashStarted = true;
+    flashVid.loop = false;
+    var pr = flashVid.play(); if (pr && pr.catch) pr.catch(function () {});
+    flash.classList.add('is-on');
+    flashVid.addEventListener('timeupdate', function () {
+      if (isFinite(flashVid.duration) && flashVid.duration - flashVid.currentTime < 1.4) flash.classList.remove('is-on');
+    });
+    flashVid.addEventListener('ended', function () { flash.classList.remove('is-on'); });
+  };
+  var introDone = function () { root.classList.remove('rb-intro-on'); setTimeout(startFlash, reduce ? 0 : 1400); /* sparkles join once the dissolve is nearly done */ };
   if (intro) {
     var vid = document.getElementById('rb-intro-video'), introOpened = false, guard;
     var endIntro = function () {
@@ -237,9 +250,14 @@
       clearTimeout(guard);
       kit.sfx('whoosh', .25);
       intro.classList.add('is-gone');
-      setTimeout(introDone, reduce ? 0 : 300);
-      setTimeout(function () { intro.remove(); }, 1100);
+      /* the cover's entrance starts with the dissolve (not after it), so the film melts into the cover as it builds up */
+      introDone();
+      setTimeout(function () { intro.remove(); }, 2200);
     };
+    /* start the slow dissolve while the film is still playing its last (misty) second, so it never cuts / jumps to the cover */
+    if (vid) vid.addEventListener('timeupdate', function () {
+      if (isFinite(vid.duration) && vid.currentTime > 1 && vid.duration - vid.currentTime < .9) endIntro();
+    });
     // never stuck behind the video: if it has not started in 6 s, or runs on past its length, move on
     var arm = function (ms) { clearTimeout(guard); guard = setTimeout(endIntro, ms); };
     arm(6000);
@@ -257,6 +275,7 @@
   document.getElementById('rb-open').addEventListener('click', function () {
     if (opened) return;
     opened = true;
+    if (flash) flash.classList.remove('is-on');
     kit.startSong();
     kit.sfx('reveal', .35);
     var guestName = document.getElementById('rb-guest-name');
@@ -387,7 +406,7 @@
         : [[.2, .32], [.42, .7], [.62, .3], [.82, .68], [.5, .5]];
       for (var q = SLOTS.length - 1; q > 0; q--) { var r2 = (Math.random() * (q + 1)) | 0, t2 = SLOTS[q]; SLOTS[q] = SLOTS[r2]; SLOTS[r2] = t2; }   // random places
       var shown = [];
-      var HOLD = 1500;
+      var HOLD = 750;
       var place = function (i) {
         var s = SLOTS[i % SLOTS.length], h = PH, w = PH * .8;
         var cx = W0 * (s[0] + rnd(-.025, .025)), cy = H0 * (s[1] + rnd(-.02, .02));
@@ -405,7 +424,7 @@
           { opacity: 0, filter: 'blur(18px) brightness(1.3)', transform: 'translateY(34px) scale(.6) rotate(' + (p.rot - 10) + 'deg)' },
           { opacity: 1, filter: 'blur(0) brightness(1)', transform: 'translateY(-4px) scale(1.04) rotate(' + p.rot + 'deg)', offset: .7 },
           { opacity: 1, filter: 'blur(0) brightness(1)', transform: 'translateY(0) scale(1) rotate(' + p.rot + 'deg)' }
-        ], { duration: 1150, easing: 'cubic-bezier(.22,.8,.25,1)', fill: 'forwards' });
+        ], { duration: 650, easing: 'cubic-bezier(.22,.8,.25,1)', fill: 'forwards' });
         p.img.animate([{ transform: 'scale(1.02)' }, { transform: 'scale(1.12)' }], { duration: 9000, easing: 'linear', fill: 'forwards' });
         // a slow float so the collage stays alive
         p.el.animate([{ translate: '0 0' }, { translate: '0 -6px' }, { translate: '0 0' }], { duration: rnd(3600, 5200), iterations: Infinity, easing: 'ease-in-out', delay: 1200 });
@@ -420,17 +439,17 @@
         dots.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' });
         skip.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 400, fill: 'forwards' });
         shown.forEach(function (p, i) {
-          p.el.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(18px) brightness(1.3)' }], { duration: 900, delay: 350 + i * 70, easing: 'ease-in', fill: 'forwards' });
+          p.el.animate([{ opacity: 1, filter: 'blur(0)' }, { opacity: 0, filter: 'blur(18px) brightness(1.3)' }], { duration: 900, delay: 200 + i * 40, easing: 'ease-in', fill: 'forwards' });
         });
         // the smoke thickens until the whole screen is white haze …
         var big = Math.max(W0, H0) * .62;
-        puff(W0 / 2, H0 / 2, W0 * 1.1, H0 * 1.05, 46, { size: big, alpha: .95, delay: 700 });
+        puff(W0 / 2, H0 / 2, W0 * 1.1, H0 * 1.05, 46, { size: big, alpha: .95, delay: 400 });
         // … and while it hides everything, the page is switched in underneath; then the haze thins and drifts off
         later(function () {
           enterPage();
-          veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1300, easing: 'ease-out', fill: 'forwards' });
-        }, 1250);
-        later(function () { show.remove(); removeEventListener('resize', fit); cancelAnimationFrame(raf); }, 4600);
+          veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 900, easing: 'ease-out', fill: 'forwards' });
+        }, 800);
+        later(function () { show.remove(); removeEventListener('resize', fit); cancelAnimationFrame(raf); }, 3600);
       };
 
       var present = function (i) {
@@ -439,10 +458,10 @@
         shown.push(p);
         mark(i);
         // smoke first, the photo climbs out of it
-        puff(p.x, p.y, p.w * .8, p.h * .8, 9, { size: p.h * .8, alpha: .85, delay: 160 });
+        puff(p.x, p.y, p.w * .8, p.h * .8, 9, { size: p.h * .8, alpha: .85, delay: 80 });
         kit.sfx(i === 0 ? 'chime' : 'pop', .24);
-        later(function () { rise(p); }, 200);
-        later(function () { if (i + 1 >= list.length) later(finale, HOLD + 400); else present(i + 1); }, HOLD);
+        later(function () { rise(p); }, 100);
+        later(function () { if (i + 1 >= list.length) later(finale, HOLD + 200); else present(i + 1); }, HOLD);
       };
 
       show.classList.add('is-on');
@@ -451,7 +470,100 @@
       skip.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 900, fill: 'forwards' });
       skip.addEventListener('click', function () { finale(); });
       kit.sfx('whoosh', .25);
-      later(function () { present(0); }, 500);
+      later(function () { present(0); }, 250);
     }
   });
+})();
+
+
+/* 3D butterflies over the bottom flower band: each one follows a smooth wandering path (sum of slow sines, so no loop
+   jumps), turns to face where it flies, drifts nearer / farther (depth + size) and beats its wings with glide pauses.
+   Three of them now and then glide down, land on a flower of the band, rest with slowly opening wings, and take off. */
+(function () {
+  'use strict';
+  var root = document.querySelector('.rb'), box = document.querySelector('.rb-butterflies');
+  if (!root || !box || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  var r = function (a, b) { return a + Math.random() * (b - a); };
+  var ease = function (x) { return x * x * (3 - 2 * x); };
+  /* flower centres in the footer image (fraction of its width / height) */
+  var FLOWERS = [[.11, .58], [.22, .44], [.285, .5], [.5, .44], [.715, .58], [.78, .44], [.89, .56]];
+  var PERCH = { 0: 1, 2: 1, 3: 1 };
+  var list = Array.prototype.slice.call(box.querySelectorAll('.rb-bf')).map(function (el, i) {
+    return {
+      el: el, dir: el.querySelector('.rb-bf-dir'), body: el.querySelector('.rb-bf-body'),
+      ph: [r(0, 6.28), r(0, 6.28), r(0, 6.28), r(0, 6.28)],
+      sp: [r(.045, .075) * (i % 2 ? -1 : 1), r(.11, .17), r(.07, .11), r(.05, .09)],
+      baseY: r(.28, .78), flap: r(9, 13), hd: 0, glide: r(0, 6.28),
+      perch: !!PERCH[i], next: r(6, 14), st: 'fly', t1: 0, hold: 0, spot: null, phd: 0
+    };
+  });
+  var W = 0, H = 0, bandH = 0, desk = false, t0 = performance.now(), on = false;
+  var measure = function () {
+    W = box.clientWidth; H = box.clientHeight;
+    desk = matchMedia('(min-width:900px)').matches;
+    bandH = desk ? Math.max(110, Math.min(190, innerWidth * .12)) : W * 205 / 696;
+  };
+  measure(); addEventListener('resize', measure);
+  var pos = function (b, t) {
+    var x = W * (.5 + .56 * Math.sin(t * b.sp[0] + b.ph[0]) + .08 * Math.sin(t * b.sp[1] * 1.7 + b.ph[1]));
+    var y = H * (b.baseY + .17 * Math.sin(t * b.sp[1] + b.ph[1]) + .07 * Math.sin(t * b.sp[2] * 2.3 + b.ph[2]));
+    return { x: x, y: y, z: 90 * Math.sin(t * b.sp[3] + b.ph[3]) };
+  };
+  /* screen point of flower f on tile n (desktop: 8 tiles side by side, odd ones mirrored; phone: one tile) */
+  var anchor = function (sp) {
+    var tw = desk ? bandH * 696 / 205 : W, off = desk ? (W - 8 * tw) / 2 : 0;
+    var fx = sp.mir ? 1 - sp.f[0] : sp.f[0];
+    return { x: off + sp.tile * tw + fx * tw, y: H - bandH * (1 - sp.f[1]) - 4 };
+  };
+  var pickSpot = function () {
+    var tw = desk ? bandH * 696 / 205 : W, off = desk ? (W - 8 * tw) / 2 : 0, c = [];
+    for (var n = 0; n < (desk ? 8 : 1); n++) FLOWERS.forEach(function (f) {
+      var sp = { f: f, tile: n, mir: desk && n % 2 === 1 }, a = anchor(sp);
+      if (a.x > W * .06 && a.x < W * .94) c.push(sp);
+    });
+    return c[Math.floor(Math.random() * c.length)];
+  };
+  var tick = function (now) {
+    requestAnimationFrame(tick);
+    if (document.hidden) return;
+    if (!on) { if (!root.classList.contains('is-open')) return; on = true; }
+    var t = (now - t0) / 1000, dt = Math.min(.05, Math.max(0, t - (tick.last || t))); tick.last = t;
+    list.forEach(function (b) {
+      /* landing state machine: fly → approach → rest → takeoff → fly; k = how much it is on the flower (0..1) */
+      var k = 0;
+      if (b.perch) {
+        if (b.st === 'fly' && t > b.next) { b.st = 'approach'; b.t1 = t; b.spot = pickSpot(); b.phd = r(-40, 40); b.hold = r(5, 9); }
+        else if (b.st === 'approach') { k = ease(Math.min(1, (t - b.t1) / 3.4)); if (k >= 1) { b.st = 'rest'; b.t1 = t; } }
+        else if (b.st === 'rest') { k = 1; if (t - b.t1 > b.hold) { b.st = 'takeoff'; b.t1 = t; } }
+        else if (b.st === 'takeoff') { k = 1 - ease(Math.min(1, (t - b.t1) / 2.4)); if (k <= 0) { b.st = 'fly'; k = 0; b.next = t + r(9, 18); } }
+      }
+      var p = pos(b, t), q = pos(b, t + .12);
+      var want = Math.atan2(q.y - p.y, q.x - p.x) * 180 / Math.PI + 90;
+      var wob = Math.sin(t * b.flap * .5 + b.ph[0]) * 4, x = p.x, y = p.y + wob, z = p.z;
+      if (k > 0) {
+        var an = anchor(b.spot);
+        x += (an.x - x) * k; y += (an.y - y) * k; z *= (1 - k);
+        if (k > .55) want = b.phd;
+      }
+      var d = ((want - b.hd + 540) % 360) - 180;
+      b.hd += d * .06;
+      var gl = .5 + .5 * Math.sin(t * .55 + b.glide);
+      var flying = gl > .22;
+      var amp = flying ? 62 : 14, rate = flying ? 1 : .35;
+      if (k > .85) { amp = 48; rate = .13; }                /* resting: slow, gentle open and close */
+      else if (k > 0) { amp = 40; rate = .6; }              /* settling: slower beats */
+      b.amp = (b.amp == null ? amp : b.amp + (amp - b.amp) * .06);
+      b.rate = (b.rate == null ? rate : b.rate + (rate - b.rate) * .06);
+      b.ph2 = (b.ph2 || 0) + b.flap * b.rate * dt;
+      var beat = .5 + .5 * Math.sin(b.ph2);
+      var a = 10 + beat * b.amp;
+      var s = (.27 + .1 * (p.z / 90)) * (1 - .12 * k);
+      var bank = Math.max(-18, Math.min(18, d * .35)) * (1 - k);
+      b.el.style.setProperty('--a', a.toFixed(1));
+      b.el.style.transform = 'translate3d(' + x.toFixed(1) + 'px,' + y.toFixed(1) + 'px,' + z.toFixed(1) + 'px) rotateX(' + (52 - 16 * k).toFixed(1) + 'deg) scale(' + s.toFixed(3) + ')';
+      b.dir.style.transform = 'rotateZ(' + b.hd.toFixed(1) + 'deg)';
+      b.body.style.transform = 'rotateY(' + bank.toFixed(1) + 'deg)';
+    });
+  };
+  requestAnimationFrame(tick);
 })();

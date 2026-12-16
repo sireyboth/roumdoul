@@ -73,7 +73,7 @@
 
     // the floral gold frame (assets/img-frame/3.png, trimmed to 3.webp) with the names + date inside it — no photo.
     // The art is drawn into the frame's own box; .rr-nf-in sits over the inside of the gold octagon.
-    // the watercolour bouquet (head-flowers/flowers-3.png, trimmed to flower-3.webp) dressing the photo ovals + note card
+    // the watercolour bouquet (head-flowers/flowers-3.webp, trimmed to flower-3.webp) dressing the photo ovals + note card
     $bouquet = $rrAsset('images/invitations/assets/img-frame/romdoul.png');   // the golden romdoul flower
     // a random corner cluster of romdoul flowers: one big, a few medium, several small and tiny, each with its own spot + tilt
     $cluster = function () use ($bouquet) {
@@ -134,7 +134,7 @@
 <link rel="preload" as="image" href="{{ $garland['bottom']['src'] }}">
 <link rel="stylesheet" href="{{ $rrAsset('css/invitations/rich-black-wedding.css') }}">
 
-<div class="rr{{ $skipCover ? ' is-open' : '' }}" style="--ik-accent:{{ $w->accent }}; --rr-accent:{{ $w->accent }}; --rr-smoke-wide:url('{{ $rrAsset('images/invitations/assets/background/image/bg-rich-black.jpg') }}'); --rr-smoke-tall:url('{{ $rrAsset('images/invitations/assets/background/image/bg-rich-black.jpg') }}');" data-rsvp-url="{{ $w->rsvpUrl }}" data-blooms="{{ collect(range(1, 3))->map(fn ($i) => $rrAsset("images/invitations/assets/head-flowers/flower-{$i}.webp"))->implode('|') }}" data-wall="{{ $rrAsset('images/invitations/assets/img-frame/romdoul.png') }}">
+<div class="rr{{ $skipCover ? ' is-open' : '' }}" style="--ik-accent:{{ $w->accent }}; --rr-accent:{{ $w->accent }}; --rr-smoke-wide:url('{{ $rrAsset('images/invitations/assets/background/image/bg-rich-black.webp') }}'); --rr-smoke-tall:url('{{ $rrAsset('images/invitations/assets/background/image/bg-rich-black.webp') }}');" data-rsvp-url="{{ $w->rsvpUrl }}" data-blooms="{{ collect(range(1, 3))->map(fn ($i) => $rrAsset("images/invitations/assets/head-flowers/flower-{$i}.webp"))->implode('|') }}" data-wall="{{ $rrAsset('images/invitations/assets/img-frame/romdoul.png') }}">
   {{-- the flowers start folded (they bloom open from JS); if the script never runs they show after 3 s anyway --}}
   <script>(function (r) { r.classList.add('js', 'rr-bud'); setTimeout(function () { if (!r.classList.contains('rr-live')) r.classList.remove('rr-bud'); }, 3000); })(document.currentScript.parentNode);</script>
   {{-- red damask background (bg-rich-black.jpg, static) --}}
@@ -193,7 +193,7 @@
         {!! $khTitle() !!}
         @php($ringSrc = $rrAsset('images/invitations/assets/img-frame/ring.webp'))
         @if ($w->groomPhoto || $w->bridePhoto)
-          {{-- the groom and the bride, each in the gold oval frame (img-frame/wedding-frame.png) --}}
+          {{-- the groom and the bride, each in the gold oval frame (img-frame/wedding-frame.webp) --}}
           <div class="rr-fpair">
             @foreach ([[$w->groomPhoto, $w->groom, $w->groomParents, 'ខាងកូនប្រុស'], [$w->bridePhoto, $w->bride, $w->brideParents, 'ខាងកូនស្រី']] as [$photo, $name, $parents, $side])
               @if ($photo)
@@ -203,7 +203,7 @@
                   @endif
                   <div class="rr-fframe">
                     <img class="rr-fframe-photo" src="{{ $photo }}" alt="{{ $name }}" loading="lazy">
-                    <img class="rr-fframe-art" src="{{ $rrAsset('images/invitations/assets/img-frame/wedding-frame.png') }}" alt="" draggable="false">
+                    <img class="rr-fframe-art" src="{{ $rrAsset('images/invitations/assets/img-frame/wedding-frame.webp') }}" alt="" draggable="false">
                   </div>
                   <b class="rr-fname {{ trim($kh($name)) }}">{{ $name }}</b>
                 </div>

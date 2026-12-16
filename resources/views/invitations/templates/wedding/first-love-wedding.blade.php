@@ -4,7 +4,7 @@
   Palette: deep-olive ink #3f4d34, sage accent #6b8465, antique gold details, cream/sage page gradient. Fonts: Allura
   (script) + Cormorant Garamond (caps/serif) + Moulpali / Noto Serif Khmer / Kantumruy Pro for Khmer.
   Intro: the warm-cream video (assets/intro-slide/warm-cream.mp4) plays over scene 1, then fades out.
-  Scene 1 (cover): background assets/background/image/bg-warm-cream.png (flowers + lace in its corners), the names inside
+  Scene 1 (cover): background assets/background/image/bg-warm-cream.webp (flowers + lace in its corners), the names inside
     the sage-recoloured engraved frame (assets/img-frame/royal-blue-frame-sage.webp). Tapping «open» walks into scene 2.
   Scene 2 (page): cream/sage gradient with a faint floret damask, drifting bokeh, falling petals (<x-flower-drop>) and a
     gold double-line page frame. The first section has the warm-cream floral frame (assets/img-frame/fram-warm-cream.webp)
@@ -71,13 +71,14 @@
     // a new scatter on every load: cover sparkles + drifting florets, page bokeh
     $sparkles = collect(range(1, 22))->map(fn () => [mt_rand(4, 96), mt_rand(4, 70), mt_rand(16, 34) / 10, mt_rand(26, 60) / 10, -mt_rand(0, 60) / 10]);
     $florets = collect(range(1, 12))->map(fn () => [mt_rand(2, 98), mt_rand(8, 16), mt_rand(140, 260) / 10, -mt_rand(0, 260) / 10, ['#ffffff', '#e8e2c6', '#b9c9a6', '#8da07c'][mt_rand(0, 3)], mt_rand(-40, 40)]);
+    $blurs = collect(range(1, 9))->map(fn () => [mt_rand(0, 100), mt_rand(0, 100), mt_rand(140, 340), mt_rand(18, 46), mt_rand(120, 260) / 10, -mt_rand(0, 200) / 10, mt_rand(35, 65) / 100, mt_rand(-30, 30), mt_rand(-26, 26), ['rgba(255,252,236,.95)', 'rgba(190,210,170,.85)', 'rgba(255,236,200,.85)', 'rgba(215,228,235,.85)'][mt_rand(0, 3)]]);
     $bokeh = collect(range(1, 16))->map(fn () => [mt_rand(0, 100), mt_rand(0, 100), mt_rand(30, 120), mt_rand(160, 320) / 10, -mt_rand(0, 300) / 10, mt_rand(8, 22) / 100]);
 @endphp
 <title>{{ $w->coupleTitle ?: 'សិរីមង្គលអាពាហ៍ពិពាហ៍' }}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Allura&family=Moul&family=Moulpali&family=Noto+Serif+Khmer:wght@400;600&family=Kantumruy+Pro:wght@300;400;500;600&display=swap">
 @php($introSrc = $rbAsset("images/invitations/assets/intro-slide/warm-cream.mp4"))
-<link rel="preload" as="image" href="{{ $rbAsset('images/invitations/assets/background/image/bg-warm-cream.png') }}">
+<link rel="preload" as="image" href="{{ $rbAsset('images/invitations/assets/background/image/bg-warm-cream.webp') }}">
 <link rel="stylesheet" href="{{ $rbAsset('css/invitations/first-love-wedding.css') }}">
 
 <div class="rb{{ $skipCover ? ' is-open' : ' rb-intro-on' }}" style="--ik-accent:{{ $w->accent }}; --rb-accent:{{ $w->accent }};" data-rsvp-url="{{ $w->rsvpUrl }}">
@@ -98,6 +99,7 @@
   <div class="rb-sky" aria-hidden="true">
     <i class="rb-glow g1"></i><i class="rb-glow g2"></i><i class="rb-glow g3"></i><i class="rb-glow g4"></i>
     <i class="rb-damask"></i>
+    @foreach ($blurs as [$x, $y, $s, $b, $d, $dl, $o, $mx, $my, $c])<i class="rb-blur" style="left:{{ $x }}%;top:{{ $y }}%;--s:{{ $s }}px;--b:{{ $b }}px;--d:{{ $d }}s;--dl:{{ $dl }}s;--o:{{ $o }};--mx:{{ $mx }}vw;--my:{{ $my }}vh;--c:{{ $c }}"></i>@endforeach
     @foreach ($bokeh as [$x, $y, $s, $d, $dl, $o])<b class="rb-bokeh" style="left:{{ $x }}%;top:{{ $y }}%;--s:{{ $s }}px;--d:{{ $d }}s;--dl:{{ $dl }}s;--o:{{ $o }}"></b>@endforeach
   </div>
 
@@ -105,8 +107,8 @@
   @unless ($skipCover)
     <div class="rb-cover" id="rb-cover" role="dialog" aria-modal="true" aria-label="{{ trim('លិខិតអញ្ជើញ '.$w->coupleTitle) }}">
       <div class="rb-stage" id="rb-stage" aria-hidden="true">
-        {{-- scene 1 background: assets/background/image/bg-warm-cream.png (511 × 1079, flowers + lace already in its corners) --}}
-        <div class="rb-stage-full rb-depth" style="--z:.4;--rb-mirror:url('{{ $rbAsset('images/invitations/assets/background/image/bg-warm-cream-mirror.jpg') }}')"><img src="{{ $rbAsset('images/invitations/assets/background/image/bg-warm-cream.png') }}" alt="" draggable="false" decoding="async"></div>
+        {{-- scene 1 background: assets/background/image/bg-warm-cream.webp (511 × 1079, flowers + lace already in its corners) --}}
+        <div class="rb-stage-full rb-depth" style="--z:.4;--rb-mirror:url('{{ $rbAsset('images/invitations/assets/background/image/bg-warm-cream-mirror.jpg') }}')"><img src="{{ $rbAsset('images/invitations/assets/background/image/bg-warm-cream.webp') }}" alt="" draggable="false" decoding="async"></div>
         <i class="rb-beam b1"></i><i class="rb-beam b2"></i>
         @foreach ($sparkles as [$x, $y, $s, $d, $dl])<b class="rb-spark" style="left:{{ $x }}%;top:{{ $y }}%;--s:{{ $s }}px;--d:{{ $d }}s;--dl:{{ $dl }}s"></b>@endforeach
         @foreach ($florets as [$x, $s, $d, $dl, $c, $r])<b class="rb-floret rb-drift" style="left:{{ $x }}%;--s:{{ $s }}px;--d:{{ $d }}s;--dl:{{ $dl }}s;--c:{{ $c }};--r:{{ $r }}deg"></b>@endforeach
@@ -158,13 +160,40 @@
         <button type="button" class="rb-show-skip" id="rb-show-skip">រំលង</button>
       </div>
     @endif
+    {{-- gold sparkle sweep (flash-ligh-black.mp4): top-layer overlay, black = fully transparent through «screen» blending.
+         Starts when the intro fades out, plays once, fades in/out softly, fades when the guest taps open --}}
+    <div class="rb-flash" aria-hidden="true"><video id="rb-flash-video" src="{{ $rbAsset('images/invitations/assets/intro-slide/flash-ligh-black.mp4') }}" muted playsinline preload="auto" disablepictureinpicture disableremoteplayback></video></div>
   @endunless
 
   <main class="rb-page">
+    {{-- top flower frame (assets/head-flowers/first-love-top-frame.webp): overlays the top of scene 2 (blooms in once); computer view (≥900px) uses first-love-landscape-frame.webp --}}
+    <div class="rb-topflora" aria-hidden="true"><div class="rb-tf"><picture><img src="{{ $rbAsset('images/invitations/assets/head-flowers/first-love-top-frame.webp') }}" alt="" draggable="false" decoding="async"></picture>@for ($i = 0; $i < 8; $i++)<img class="rb-tf-d" src="{{ $rbAsset('images/invitations/assets/head-flowers/first-love-landscape-frame.webp') }}" alt="" draggable="false" decoding="async">@endfor</div></div>
+    {{-- bottom flower + lace band (assets/head-flowers/first-love-footer.webp): pinned to the bottom of the screen; on computer view it is mirrored side by side to fill the full width --}}
+    <div class="rb-botflora" aria-hidden="true">@for ($i = 0; $i < 8; $i++)<img src="{{ $rbAsset('images/invitations/assets/head-flowers/first-love-footer.webp') }}" alt="" draggable="false" decoding="async" @if ($i > 0) loading="lazy" @endif>@endfor</div>
+    {{-- 3D butterflies flying over the bottom flower band (decorative; moved by first-love-wedding.js) --}}
+    <div class="rb-butterflies" aria-hidden="true">
+      @foreach ([['#fff1f4','#f5a9c0','#d9809c'],['#fffbe0','#f7d77a','#d9ad45'],['#effaf0','#9fd6b1','#6fb08a'],['#f6f0ff','#c5b0ea','#9a82cf'],['#fff4ea','#f9bd95','#e0906a']] as $k => [$c1,$c2,$edge])
+      <div class="rb-bf"><div class="rb-bf-dir"><div class="rb-bf-body">
+        @foreach (['l','r'] as $side)
+        <div class="rb-wing rb-wing-{{ $side }}"><svg viewBox="0 0 60 80" width="60" height="80">
+          @if ($side === 'r')<defs><radialGradient id="rbw{{ $k }}" cx="0" cy=".45" r="1.05"><stop offset="0" stop-color="{{ $c2 }}"/><stop offset=".55" stop-color="{{ $c1 }}"/><stop offset="1" stop-color="{{ $c1 }}"/></radialGradient></defs>@endif
+          <path d="M0 39C-3 14 20 -2 38 7C53 15 46 35 0 43Z" fill="url(#rbw{{ $k }})" stroke="{{ $edge }}" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M0 43C20 41 36 47 33 58C30 69 10 68 0 54Z" fill="url(#rbw{{ $k }})" stroke="{{ $edge }}" stroke-width="1.6" stroke-linejoin="round"/>
+          <ellipse cx="17" cy="19" rx="9" ry="6" transform="rotate(-28 17 19)" fill="#fff" fill-opacity=".45"/>
+          <circle cx="31" cy="17" r="4.6" fill="#fff" fill-opacity=".85"/><circle cx="31" cy="17" r="2" fill="{{ $edge }}" fill-opacity=".55"/>
+          <circle cx="22" cy="55" r="3.6" fill="#fff" fill-opacity=".85"/><circle cx="22" cy="55" r="1.5" fill="{{ $edge }}" fill-opacity=".55"/>
+          <circle cx="40" cy="33" r="1.6" fill="#fff" fill-opacity=".8"/>
+        </svg></div>
+        @endforeach
+        <i class="rb-bf-torso"></i><i class="rb-bf-head"></i>
+      </div></div></div>
+      @endforeach
+    </div>
     {{-- ===== first section: the invitation itself; its lines rise in one by one once the guest is on stage ===== --}}
     <section class="rb-sec rb-first">
       <div class="rb-first-grid">
         <div class="rb-first-a">
+          <div class="rb-first-head">
           <div class="rb-rise" style="--d:1">{!! $khTitle !!}</div>
           @if ($eyebrow)<p class="rb-eyebrow rb-rise{{ $kh($eyebrow) }}" style="--d:2">{{ $eyebrow }}</p>@endif
           @if ($w->groomParents || $w->brideParents)
@@ -173,8 +202,9 @@
               <div><small>ខាងកូនស្រី</small>@foreach ($w->brideParents as $p)<p>{{ $p }}</p>@endforeach</div>
             </div>
           @endif
+          </div>
           @if ($w->cover)
-            <div class="rb-rise" style="--d:3">
+            <div class="rb-rise rb-first-photo" style="--d:3">
               <button type="button" class="rb-arch rb-hero-photo" data-ik-photo data-group="cover" data-full="{{ $w->cover }}" data-cap="{{ $w->coupleTitle }}"><img src="{{ $w->cover }}" alt="{{ $w->coupleTitle }}"></button>
             </div>
           @endif
@@ -212,7 +242,7 @@
     @if ($w->message !== '')
       <section class="rb-sec rb-sec--tight">
         <blockquote class="rb-card rb-glass rb-note ik-r" data-ik="up">
-          <span class="rb-note-mark" aria-hidden="true">“</span>
+          <span class="rb-note-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><g fill="currentColor"><ellipse cx="12" cy="6" rx="3" ry="4.2"/><ellipse cx="12" cy="6" rx="3" ry="4.2" transform="rotate(72 12 12)"/><ellipse cx="12" cy="6" rx="3" ry="4.2" transform="rotate(144 12 12)"/><ellipse cx="12" cy="6" rx="3" ry="4.2" transform="rotate(216 12 12)"/><ellipse cx="12" cy="6" rx="3" ry="4.2" transform="rotate(288 12 12)"/></g><circle cx="12" cy="12" r="2.4" fill="#fff" fill-opacity=".85"/></svg></span>
           <p class="{{ trim($kh($w->message)) }}" data-ik-words>{{ $w->message }}</p>
         </blockquote>
       </section>
@@ -248,7 +278,7 @@
         <ol class="rb-story">
           @foreach ($w->story as $c)
             <li class="ik-r" data-ik="{{ $loop->odd ? 'left' : 'right' }}">
-              <span class="rb-dot" aria-hidden="true"><b class="rb-floret" style="--c:#ffffff;--s:16px"></b></span>
+              <span class="rb-dot" aria-hidden="true"><svg viewBox="-16 -16 32 32"><g fill="#fffaf0" stroke="#d9cdb2" stroke-width=".6"><ellipse cy="-8" rx="5.2" ry="7.2"/><ellipse cy="-8" rx="5.2" ry="7.2" transform="rotate(72)"/><ellipse cy="-8" rx="5.2" ry="7.2" transform="rotate(144)"/><ellipse cy="-8" rx="5.2" ry="7.2" transform="rotate(216)"/><ellipse cy="-8" rx="5.2" ry="7.2" transform="rotate(288)"/></g><circle r="4" fill="#c9a24e" stroke="#a8823a" stroke-width=".6"/><g fill="#7a5a1c"><circle cy="-1.6" r=".7"/><circle cx="1.5" cy=".9" r=".7"/><circle cx="-1.5" cy=".9" r=".7"/></g></svg></span>
               <div class="rb-story-card rb-glass">
                 <b class="{{ trim($kh($c['place'])) }}">{{ $c['place'] }}</b>@if ($c['when'])<small>{{ $c['when'] }}</small>@endif
                 @if ($c['text'])<p>{{ $c['text'] }}</p>@endif
@@ -392,7 +422,7 @@
       style="--inv-footer-bg:#3f4b36; --inv-footer-text:#f6f2e2; --inv-footer-muted:#c9d1b8; --inv-footer-accent:#e0c37a; --inv-footer-names-font:'Allura','Moulpali',cursive; --inv-footer-kh-font:'Kantumruy Pro',sans-serif;" />
   </main>
 
-  <x-flower-drop color="#9db38c" :leaves="false" density=".55" :tap="false" />
+  <x-flower-drop color="#f2e8d6" shape="blossom" :leaves="true" leafColor="#93aa83" density=".6" :tap="false" />
   <x-invite-kit :w="$w" :sfx="['whoosh' => 'whoosh.wav']" wait />
 </div>
 
