@@ -7,6 +7,7 @@
 //
 // Sections: helpers · state · saving · uploads · field renderers · steps · share step · live preview · events.
 
+import { computeProgress, firstBlocking } from '../editor/progress.js'
 import { fillSlots, showPhotoUrl, clearPhoto, applySwitch, setAccent, showDressColors, highlight, start } from './livePreview.js'
 
 const cfg = JSON.parse(document.getElementById('ed-config').textContent)
@@ -39,7 +40,9 @@ let undoTimer = null
 let musicMode = V.music_file || !F.music?.keys?.includes('music_url') ? 'file' : V.music_url ? 'link' : 'file'
 const moreOpen = {}
 const doneKey = 'roumdoul:editor-done:' + cfg.invitation
-let done = new Set()
+let done = new Set() // steps passed with «Next» (only steps with nothing required rely on it, see editor/progress.js)
+const started = new Set() // steps the customer typed in or visited and left, this session
+let P = null // the progress, from computeProgress() — recalculated by updateProgress(), the only place it is computed
 try { done = new Set(JSON.parse(localStorage.getItem(doneKey) || '[]')) } catch (e) { /* storage unavailable */ }
 
 const filled = (v) => (Array.isArray(v) ? v.length > 0 : typeof v === 'string' ? v.trim().length > 0 : !!v)
@@ -49,7 +52,6 @@ const isToggleOn = (v) => v === true || v === 1 || v === '1'
 const visible = (f) => !f.show_if || (F[f.show_if]?.type === 'toggle' ? isToggleOn(V[f.show_if]) : filled(V[f.show_if]))
 
 const stepFields = (stepId) => STEPS.find((s) => s.id === stepId).fields.map((k) => F[k])
-const requiredIn = (stepId) => stepFields(stepId).filter((f) => f.required && !f.locked)
 const SHARE = STEPS[STEPS.length - 1].id
 
 const km = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩']
@@ -75,12 +77,13 @@ function setStatus(kind, text, retry = false) {
   const el = $('saved')
   el.className = kind === 'saving' ? 'is-saving' : kind === 'error' ? 'is-error' : ''
   const icon = kind === 'saving' ? 'ti-loader-2' : kind === 'error' ? 'ti-alert-triangle' : 'ti-cloud-check'
-  el.innerHTML = '<i class="ti ' + icon + '"></i> ' + esc(text) + (retry ? ' <button type="button" id="retry">' + esc(t('Retry')) + '</button>' : '')
+  el.innerHTML = '<i class="ti ' + icon + '"></i> <span class="saved-t">' + esc(text) + '</span>' + (retry ? ' <button type="button" id="retry">' + esc(t('Retry')) + '</button>' : '')
 }
 
 /** A field changed: remember it, and save ~1.5 s after the last keystroke. */
 function changed(...keys) {
-  keys.forEach((k) => { pending.add(k); syncPreview(k) })
+  keys.forEach((k) => { pending.add(k); syncPreview(k); if (F[k]) started.add(F[k].step) })
+  updateProgress()
   setStatus('saving', t('Saving…'))
   clearTimeout(saveTimer)
   saveTimer = setTimeout(save, 1500)
@@ -533,34 +536,12 @@ const stepAt = (id) => STEPS.find((s) => s.id === id)
 const idx = () => STEPS.findIndex((s) => s.id === cur)
 const stepName = (s) => (cfg.locale === 'km' ? s.label_km : s.label_en)
 
-/** Can the customer jump to this step? Back always; forward only up to the first step not done yet. */
-function canGo(id) {
-  const target = STEPS.findIndex((s) => s.id === id)
-  const here = idx()
-  if (target <= here) return true
-  return STEPS.slice(0, target).every((s) => done.has(s.id) || s.id === SHARE)
-}
-
-function stepSub(s) {
-  if (done.has(s.id)) return t('Done')
-  if (s.id === SHARE) return t('Send to guests')
-  const n = requiredIn(s.id).length
-  return n ? t(':n required', { n }) : t('Optional')
-}
-
 function render() {
   const s = stepAt(cur)
   const i = idx()
   const last = STEPS.length - 1
 
-  $('steps').innerHTML = STEPS.map((x) => {
-    const c = x.id === cur ? 'cur' : done.has(x.id) ? 'done' : canGo(x.id) ? '' : 'locked'
-    return '<button type="button" class="st ' + c + '" data-s="' + x.id + '"' + (c === 'locked' ? ' aria-disabled="true"' : '') + '><span class="dot">' + (c === 'done' ? '<i class="ti ti-check"></i>' : '<i class="ti ' + x.icon + '"></i>') + '</span><span class="nm">' + esc(x.label_en) + '<span class="sub">' + esc(stepSub(x)) + '</span></span></button>'
-  }).join('')
-  $('msteps').innerHTML = STEPS.map((x, n) => '<button type="button" class="' + (x.id === cur ? 'cur' : done.has(x.id) ? 'done' : '') + '" data-s="' + x.id + '">' + (n + 1) + '. ' + esc(x.label_en) + '</button>').join('')
-  const pct = Math.round((STEPS.filter((x) => done.has(x.id)).length / (STEPS.length - 1)) * 100)
-  $('progtxt').textContent = t('Step :n of :total', { n: i + 1, total: STEPS.length }) + ' · ' + t(':pct% complete', { pct })
-  $('bar').style.width = ((i + 1) / STEPS.length) * 100 + '%'
+  updateProgress()
   $('back').style.visibility = i ? 'visible' : 'hidden'
   $('eyebrow').textContent = t('Step :n of :total', { n: i + 1, total: STEPS.length }) + ' · ' + s.label_km
   $('stitle').textContent = s.label_en
@@ -582,6 +563,7 @@ function render() {
 }
 
 function go(id) {
+  if (id !== cur) started.add(cur) // leaving a step counts as having visited it
   cur = id
   $('pubmsg').textContent = ''
   render()
@@ -618,6 +600,77 @@ function check(stepId) {
   const keys = Object.keys(E)
   keys.forEach((k) => { if (F[k]?.more) moreOpen[stepId] = true })
   return keys.length === 0
+}
+
+// ---------------------------------------------------------------------------------------------
+// Step progress: the laptop / tablet stepper (#stepper), the phone bar (#pm) and the «All steps» sheet (#sheet)
+// are three views of ONE computeProgress() result (resources/js/editor/progress.js). The elements are built once and
+// then only get new classes / text, so the colour and width changes animate.
+// ---------------------------------------------------------------------------------------------
+
+const STATUS_TEXT = () => ({ done: t('Done'), current: t('Current'), incomplete: t('Incomplete'), todo: t('Not started') })
+const dotHtml = (status, n) => (status === 'done' ? '<i class="ti ti-check"></i>' : String(n))
+
+function buildProgress() {
+  document.querySelectorAll('#stepper, #pm').forEach((el) => el.style.setProperty('--n', STEPS.length))
+  $('stp-list').innerHTML = STEPS.map((x) => '<li><button type="button" class="stp-btn" data-s="' + x.id + '"><span class="stp-dot"></span><span class="stp-name">' + esc(stepName(x)) + '</span></button></li>').join('')
+  $('pm-bar').innerHTML = STEPS.map(() => '<span class="pm-seg"></span>').join('')
+  $('sheet-list').innerHTML = STEPS.map((x) => '<li><button type="button" class="sheet-row" data-s="' + x.id + '"><span class="stp-dot"></span><span class="nm">' + esc(stepName(x)) + '</span><span class="st-txt"></span></button></li>').join('')
+}
+
+/** Recalculates the progress and repaints every view. Called on every change and every step change. */
+function updateProgress() {
+  P = computeProgress({ steps: STEPS, fields: F, values: V, doneIds: done, startedIds: started, currentId: cur, isVisible: visible })
+  const words = STATUS_TEXT()
+  const here = STEPS[P.currentIndex]
+  const stepOf = t('Step :n of :total', { n: P.currentIndex + 1, total: P.total })
+  const summary = t(':n of :total steps complete (:pct%)', { n: P.doneCount, total: P.total, pct: P.percent }) + '. ' + stepOf + ', ' + stepName(here)
+
+  $('stp-label').textContent = stepOf + ' · ' + here.label_km
+  $('stp-count').textContent = t(':n of :total done', { n: P.doneCount, total: P.total }) + ' · ' + P.percent + '%'
+  $('stp-fill').style.width = P.percent + '%'
+  $('pm-txt').textContent = stepOf + ' · ' + t(':pct% done', { pct: P.percent })
+  $('sheet-sum').textContent = t(':n of :total done', { n: P.doneCount, total: P.total }) + ' · ' + P.percent + '%'
+  ;['stp-track', 'pm-bar'].forEach((id) => {
+    const el = $(id)
+    el.setAttribute('aria-valuenow', P.percent)
+    el.setAttribute('aria-valuetext', summary)
+    el.setAttribute('aria-label', t('Your progress'))
+  })
+  $('stp-sr').textContent = $('pm-sr').textContent = summary
+
+  const btns = $('stp-list').children
+  const segs = $('pm-bar').children
+  const rows = $('sheet-list').children
+  P.steps.forEach((p, i) => {
+    const name = stepName(STEPS[i])
+    const cls = 's-' + p.status + (p.current ? ' is-cur' : '')
+    const btn = btns[i].firstChild
+    const row = rows[i].firstChild
+    btn.className = 'stp-btn ' + cls
+    row.className = 'sheet-row ' + cls
+    segs[i].className = 'pm-seg ' + cls
+    ;[btn, row].forEach((el) => {
+      if (p.current) el.setAttribute('aria-current', 'step')
+      else el.removeAttribute('aria-current')
+      const dot = el.firstChild
+      if (dot.dataset.st !== p.status) { dot.dataset.st = p.status; dot.innerHTML = dotHtml(p.status, i + 1) }
+    })
+    btn.setAttribute('aria-label', t('Step :n, :name, :status', { n: i + 1, name, status: words[p.status] }))
+    btn.title = name + ' · ' + words[p.status]
+    row.querySelector('.st-txt').textContent = words[p.status]
+  })
+}
+
+/** Opens a step from a dot or a sheet row. Going forward stops at the first earlier step that still lacks a required field. */
+function openStep(id) {
+  const target = STEPS.findIndex((s) => s.id === id)
+  const block = target > idx() ? firstBlocking(P, target) : null
+  if (!block) return void go(id)
+  go(block.id)
+  check(block.id)
+  render()
+  document.querySelector('.has-err')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -922,10 +975,11 @@ form.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id =
 
 document.addEventListener('click', (e) => {
   const s = e.target.closest('[data-s]')
-  if (s && (s.closest('#steps') || s.closest('#msteps'))) {
-    const id = +s.dataset.s
-    if (canGo(id)) go(id)
+  if (s && (s.closest('#stp-list') || s.closest('#sheet-list'))) {
+    $('sheet').open && $('sheet').close()
+    openStep(+s.dataset.s)
   }
+  if (e.target === $('sheet') || e.target.closest('#sheet-x')) $('sheet').close() // backdrop or ✕
   if (e.target.closest('#retry')) { setStatus('saving', t('Saving…')); save() }
   if (e.target.closest('#reload')) location.reload()
 })
@@ -946,6 +1000,8 @@ $('next').onclick = () => {
   markDone(cur)
   go(STEPS[idx() + 1].id)
 }
+$('pm-all').onclick = () => $('sheet').showModal()
+matchMedia('(min-width: 768px)').addEventListener('change', (m) => { if (m.matches && $('sheet').open) $('sheet').close() })
 $('fab').onclick = () => document.body.classList.add('show-pv')
 $('pvclose').onclick = () => document.body.classList.remove('show-pv')
 
@@ -953,8 +1009,7 @@ $('pvclose').onclick = () => document.body.classList.remove('show-pv')
 // Start
 // ---------------------------------------------------------------------------------------------
 
-// a step is «done» on load when it has required fields and all are filled in (nothing was lost on a refresh)
-STEPS.forEach((s) => { if (s.id !== SHARE && requiredIn(s.id).length && requiredIn(s.id).every((f) => filled(V[f.key]))) done.add(s.id) })
+buildProgress()
 render()
 refreshPreview()
 // the field being edited is outlined in the preview, which scrolls to it

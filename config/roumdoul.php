@@ -26,6 +26,9 @@ return [
     // the «Chat on Telegram» button (same chat as the storefront footer)
     'telegram_chat' => env('ROUMDOUL_TELEGRAM_CHAT_URL', 'https://t.me/+85515578707'),
 
+    // team contact numbers shown in the invitation footer (tap to call)
+    'phones' => ['015 578 707', '071 260 078'],
+
     // How customers pay (manual for now): the KHQR shown on the order confirmation page and on a
     // pending order in the dashboard (resources/views/components/shop/payment-modal.blade.php).
     // One tab per method; the first one is the default tab (ABA first, it's the one we prefer).

@@ -462,6 +462,8 @@
     "QR code image": "QR code image",
     "Quality": "Quality",
     "Quick help": "Quick help",
+    "Follow us": "Follow us",
+    "Follow us for new designs and updates": "Follow us for new designs and updates",
     "Rate your shopping experience": "Rate your shopping experience",
     "Rating": "Rating",
     "Read how it works and what each field means": "Read how it works and what each field means",
@@ -940,5 +942,13 @@
     "Check everything, then send it to your guests.": "Check everything, then send it to your guests.",
     "Also show names in Latin letters": "Also show names in Latin letters",
     "This photo is too large (max 8000 × 8000 pixels).": "This photo is too large (max 8000 × 8000 pixels).",
-    "Back to shop": "Back to shop"
+    "Back to shop": "Back to shop",
+    "Current": "Current",
+    "Incomplete": "Incomplete",
+    "Not started": "Not started",
+    ":n of :total done": ":n of :total done",
+    ":pct% done": ":pct% done",
+    "Step :n, :name, :status": "Step :n, :name, :status",
+    ":n of :total steps complete (:pct%)": ":n of :total steps complete (:pct%)",
+    "All steps": "All steps"
 }

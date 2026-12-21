@@ -462,6 +462,8 @@
     "QR code image": "រូបភាព QR កូដ",
     "Quality": "គុណភាព",
     "Quick help": "ជំនួយរហ័ស",
+    "Follow us": "តាមដានយើងខ្ញុំ",
+    "Follow us for new designs and updates": "តាមដានយើងខ្ញុំ ដើម្បីទទួលបានគំរូថ្មីៗ និងព័ត៌មានថ្មីៗ",
     "Rate your shopping experience": "សូមវាយតម្លៃបទពិសោធន៍ទិញទំនិញរបស់អ្នក",
     "Rating": "ការវាយតម្លៃ",
     "Read how it works and what each field means": "អានការណែនាំពីរបៀបប្រើប្រាស់ និងអត្ថន័យនៃប្រអប់ព័ត៌មាននីមួយៗ",
@@ -940,5 +942,13 @@
     "Check everything, then send it to your guests.": "ពិនិត្យអ្វីៗទាំងអស់ រួចផ្ញើទៅភ្ញៀវរបស់អ្នក។",
     "Also show names in Latin letters": "បង្ហាញឈ្មោះជាអក្សរឡាតាំងផងដែរ",
     "This photo is too large (max 8000 × 8000 pixels).": "រូបភាពនេះធំពេក (អតិបរមា 8000 × 8000 ភីកសែល)។",
-    "Back to shop": "ត្រឡប់ទៅហាង"
+    "Back to shop": "ត្រឡប់ទៅហាង",
+    "Current": "បច្ចុប្បន្ន",
+    "Incomplete": "មិនទាន់ពេញលេញ",
+    "Not started": "មិនទាន់ចាប់ផ្តើម",
+    ":n of :total done": ":n ក្នុងចំណោម :total រួចរាល់",
+    ":pct% done": "រួចរាល់ :pct%",
+    "Step :n, :name, :status": "ជំហានទី :n, :name, :status",
+    ":n of :total steps complete (:pct%)": "បានបញ្ចប់ :n ជំហាន ក្នុងចំណោម :total (:pct%)",
+    "All steps": "ជំហានទាំងអស់"
 }

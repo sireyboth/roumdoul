@@ -29,13 +29,25 @@ button:where(.inv-footer__top):hover{ transform:translateY(-3px); }
 :where(.inv-footer__love) .hb{ display:inline-block; color:var(--inv-footer-accent, #e0575b); animation:inv-footer-beat 1.6s ease-in-out infinite; }
 @keyframes inv-footer-beat{ 0%,100%{ transform:scale(1); } 15%{ transform:scale(1.25); } 30%{ transform:scale(1); } 45%{ transform:scale(1.15); } }
 
-/* social icons: tinted from the footer's own text colour, so they suit light and dark footers alike */
-:where(.inv-footer__social){ display:flex; justify-content:center; flex-wrap:wrap; gap:12px; margin-top:20px; }
-:where(.inv-footer__social) a{ display:grid; place-items:center; width:40px; height:40px; border-radius:50%; color:inherit; text-decoration:none;
-  background:color-mix(in srgb, currentColor 10%, transparent); box-shadow:inset 0 0 0 1px color-mix(in srgb, currentColor 22%, transparent);
-  transition:transform .2s ease, background-color .2s ease, color .2s ease; }
-:where(.inv-footer__social) a:hover,:where(.inv-footer__social) a:focus-visible{ transform:translateY(-2px); background:var(--inv-footer-accent, #d65f7f); color:#fff; box-shadow:none; }
-:where(.inv-footer__social) svg{ width:18px; height:18px; }
+/* «Follow us» strip: brand-coloured icons so they read as tappable on light and dark footers alike */
+:where(.inv-footer__follow){ margin:18px auto 0; text-align:center; }
+:where(.inv-footer__follow-title){ font-family:var(--inv-footer-kh-font, "Kantumruy Pro", sans-serif); font-size:1.05rem; font-weight:700; color:var(--inv-footer-accent, #d65f7f); }
+:where(.inv-footer__follow-text){ margin-top:2px; font-family:var(--inv-footer-kh-font, "Kantumruy Pro", sans-serif); font-size:.85rem; line-height:1.7; color:var(--inv-footer-muted, currentColor); }
+:where(.inv-footer__social){ display:flex; justify-content:center; flex-wrap:wrap; gap:14px; margin-top:14px; }
+:where(.inv-footer__social) a{ position:relative; display:grid; place-items:center; width:48px; height:48px; border-radius:50%; color:#fff; text-decoration:none;
+  background:var(--sb, #555); box-shadow:0 0 0 2px rgba(255,255,255,.85), 0 6px 16px rgba(0,0,0,.28);
+  transition:transform .2s ease, filter .2s ease; }
+:where(.inv-footer__social) a.is-facebook{ --sb:#1877f2; }
+:where(.inv-footer__social) a.is-instagram{ --sb:radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285aeb 90%); }
+:where(.inv-footer__social) a.is-tiktok{ --sb:#111; }
+:where(.inv-footer__social) a.is-telegram{ --sb:#27a7e7; }
+:where(.inv-footer__social) a:hover,:where(.inv-footer__social) a:focus-visible{ transform:translateY(-3px) scale(1.08); filter:brightness(1.1); }
+:where(.inv-footer__social) a:focus-visible{ outline:2px solid var(--inv-footer-accent, #d65f7f); outline-offset:3px; }
+:where(.inv-footer__social) svg{ width:22px; height:22px; }
+/* a soft ring pulses from one icon at a time (4 icons x 1.6s = 6.4s loop) */
+:where(.inv-footer__social) a::after{ content:""; position:absolute; inset:0; border-radius:50%; border:2px solid var(--inv-footer-accent, #d65f7f); opacity:0; pointer-events:none;
+  animation:inv-footer-ring 6.4s ease-out infinite; animation-delay:calc(var(--i, 0) * 1.6s); }
+@keyframes inv-footer-ring{ 0%{ transform:scale(1); opacity:.9; } 20%,100%{ transform:scale(1.7); opacity:0; } }
 
 /* «Created with love by» label */
 :where(.inv-footer__brand){ margin-top:30px; font-size:.72rem; font-weight:600; letter-spacing:.24em; text-transform:uppercase; color:var(--inv-footer-muted, currentColor); }
@@ -52,8 +64,12 @@ button:where(.inv-footer__top):hover{ transform:translateY(-3px); }
 :where(.inv-footer__rd-text),:where(.inv-footer__rd-row){ font-family:var(--inv-footer-kh-font, "Kantumruy Pro", sans-serif); font-size:.88rem; line-height:1.75; color:var(--inv-footer-muted, currentColor); }
 :where(.inv-footer__rd-row){ display:flex; align-items:flex-start; gap:8px; }
 :where(.inv-footer__rd-row) svg{ width:17px; height:17px; flex:none; margin-top:.3em; opacity:.8; }
+.inv-footer__rd .inv-footer__rd-phones{ margin:0; justify-content:flex-start; text-align:left; }
+.inv-footer__rd .inv-footer__rd-phones svg{ margin-top:.45em; }
+.inv-footer__rd-sep{ font-style:normal; margin:0 8px; opacity:.6; }
+:where(.inv-footer__rd-phone){ color:inherit; font-weight:600; text-decoration:none; letter-spacing:.02em; }
+:where(.inv-footer__rd-phone):hover,:where(.inv-footer__rd-phone):focus-visible{ color:var(--inv-footer-accent, #d65f7f); }
 :where(.inv-footer__rd-title){ font-family:var(--inv-footer-kh-font, "Kantumruy Pro", sans-serif); font-size:.95rem; font-weight:700; color:var(--inv-footer-accent, #d65f7f); }
-:where(.inv-footer__rd .inv-footer__social){ justify-content:flex-start; margin-top:2px; gap:10px; }
 :where(.inv-footer__rd-btn){ display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:11px 20px; border-radius:999px;
   font-family:var(--inv-footer-kh-font, "Kantumruy Pro", sans-serif); font-size:.9rem; font-weight:600; text-decoration:none;
   background:var(--inv-footer-accent, #d65f7f); color:#fff; transition:transform .2s ease, filter .2s ease; }
@@ -68,5 +84,6 @@ button:where(.inv-footer__top):hover{ transform:translateY(-3px); }
 
 @media (prefers-reduced-motion: reduce){
   :where(.inv-footer__love) .hb{ animation:none; }
+  :where(.inv-footer__social) a::after{ animation:none; }
   :where(.inv-footer__top),:where(.inv-footer__rd-btn),:where(.inv-footer__social) a{ transition:none; }
 }

@@ -45,7 +45,7 @@
         <a href="{{ route('shop') }}"><i class="ti ti-arrow-left"></i> {{ __('Back to shop') }}</a>
       </nav>
       <div class="top-r">
-      <span id="saved" role="status" aria-live="polite"><i class="ti ti-cloud-check"></i> {{ __('All changes saved') }}</span>
+      <span id="saved" role="status" aria-live="polite"><i class="ti ti-cloud-check"></i> <span class="saved-t">{{ __('All changes saved') }}</span></span>
       <div class="langsw" role="group" aria-label="{{ __('Choose language') }}">
         @foreach (['km' => 'ខ្មែរ', 'en' => 'EN'] as $code => $name)
           <a href="{{ route('locale.switch', $code) }}" rel="nofollow" lang="{{ $code }}" @if (app()->getLocale() === $code) aria-current="true" @endif>{{ $name }}</a>
@@ -58,16 +58,24 @@
 
   <div class="banner" id="banner" hidden></div>
 
-  <main class="wrap">
-    <div class="mobile-steps" id="msteps"></div>
-
-    <aside class="rail">
-      <div class="rail-card">
-        <p class="rail-h">{{ __('Your progress') }}</p>
-        <p class="rail-p" id="progtxt"></p>
-        <div class="prog"><div id="bar"></div></div>
-        <div id="steps"></div>
+  {{-- Step progress, laptop + tablet (≥768px). Drawn by invitationEditor.js from progress.js — the phone bar and the
+       «All steps» sheet below show the same data. --}}
+  <nav class="stepper" id="stepper" aria-label="{{ __('Your progress') }}">
+    <div class="stepper-in">
+      <div class="stp-row">
+        <span class="stp-label" id="stp-label"></span>
+        <span class="stp-count" id="stp-count"></span>
       </div>
+      <div class="stp-track" id="stp-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="stp-line" aria-hidden="true"><span class="stp-fill" id="stp-fill"></span></span>
+        <ol class="stp-list" id="stp-list"></ol>
+      </div>
+      <p class="sr" id="stp-sr" aria-live="polite"></p>
+    </div>
+  </nav>
+
+  <main class="wrap">
+    <aside class="rail">
       <a class="help" href="{{ config('roumdoul.telegram_chat') }}" target="_blank" rel="noopener">
         <i class="ti ti-brand-telegram"></i>
         <div><b>{{ __('Need help?') }}</b><br>{{ __('Message us on Telegram, we reply in minutes.') }}</div>
@@ -79,6 +87,15 @@
         <div class="eyebrow" id="eyebrow"></div>
         <h1 id="stitle"></h1>
         <p id="ssub"></p>
+        {{-- phone (<768px): «Step X of 7 · p% done», a 7-segment bar and the «All steps» sheet --}}
+        <div class="pm" id="pm">
+          <div class="pm-row">
+            <span id="pm-txt"></span>
+            <button type="button" class="pm-all" id="pm-all"><i class="ti ti-list-check"></i> {{ __('All steps') }}</button>
+          </div>
+          <div class="pm-bar" id="pm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+          <p class="sr" id="pm-sr"></p>
+        </div>
       </div>
       <div id="form"></div>
       <p id="pubmsg" role="status"></p>
@@ -122,6 +139,16 @@
   </main>
 
   <button type="button" class="btn pri fab" id="fab"><i class="ti ti-device-mobile"></i> {{ __('Live preview') }}</button>
+
+  <dialog class="sheet" id="sheet" aria-labelledby="sheet-h">
+    <div class="sheet-grip" aria-hidden="true"></div>
+    <div class="sheet-head">
+      <h2 id="sheet-h">{{ __('All steps') }}</h2>
+      <button type="button" class="btn sm icon-btn" id="sheet-x" aria-label="{{ __('Close') }}"><i class="ti ti-x"></i></button>
+    </div>
+    <p class="sheet-sum" id="sheet-sum"></p>
+    <ol class="sheet-list" id="sheet-list"></ol>
+  </dialog>
 
   <script type="application/json" id="ed-config">@json($config, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP)</script>
 </body>

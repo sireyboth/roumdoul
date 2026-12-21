@@ -69,6 +69,22 @@
   <div class="inv-footer__rd">
     <p class="inv-footer__brand{{ $p('brand') }}">{{ $credit }}</p>
 
+    @if ($social->isNotEmpty())
+      <div class="inv-footer__follow">
+        <p class="inv-footer__follow-title">{{ __('Follow us', [], $lang) }}</p>
+        <p class="inv-footer__follow-text">{{ __('Follow us for new designs and updates', [], $lang) }}</p>
+        <div class="inv-footer__social">
+          @foreach ($social as $network => $url)
+            @if (isset($icons[$network]))
+              <a class="is-{{ $network }}" href="{{ $url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ config('roumdoul.brand') }} on {{ $labels[$network] }}" title="{{ $labels[$network] }}" style="--i: {{ $loop->index }}">
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{!! $icons[$network] !!}</svg>
+              </a>
+            @endif
+          @endforeach
+        </div>
+      </div>
+    @endif
+
     <div class="inv-footer__rd-grid">
       <div class="inv-footer__rd-about">
         <a class="inv-footer__rd-logo" href="{{ $site }}" target="_blank" rel="noopener">
@@ -76,16 +92,15 @@
           <span>{{ config('roumdoul.brand') }}</span>
         </a>
         <p class="inv-footer__rd-text">{{ __('Roumdoul — a premium digital services shop, plus many other popular apps, safe and affordable.', [], $lang) }}</p>
-        @if ($social->isNotEmpty())
-          <div class="inv-footer__social">
-            @foreach ($social as $network => $url)
-              @if (isset($icons[$network]))
-                <a href="{{ $url }}" target="_blank" rel="noopener noreferrer" aria-label="{{ config('roumdoul.brand') }} on {{ $labels[$network] }}">
-                  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">{!! $icons[$network] !!}</svg>
-                </a>
-              @endif
-            @endforeach
-          </div>
+        @if (! empty(config('roumdoul.phones')))
+          <p class="inv-footer__rd-row inv-footer__rd-phones">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.8 19.8 0 01-8.63-3.07 19.5 19.5 0 01-6-6A19.8 19.8 0 012.12 4.18 2 2 0 014.11 2h3a2 2 0 012 1.72c.13.96.36 1.9.7 2.81a2 2 0 01-.45 2.11L8.09 9.91a16 16 0 006 6l1.27-1.27a2 2 0 012.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0122 16.92z"/></svg>
+            <span>
+              @foreach ((array) config('roumdoul.phones') as $phone)
+                <a class="inv-footer__rd-phone" href="tel:+855{{ ltrim(preg_replace('/\D/', '', $phone), '0') }}">{{ $phone }}</a>@if (! $loop->last)<i class="inv-footer__rd-sep" aria-hidden="true">·</i>@endif
+              @endforeach
+            </span>
+          </p>
         @endif
       </div>
 
