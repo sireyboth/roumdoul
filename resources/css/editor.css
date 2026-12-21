@@ -83,6 +83,7 @@ a { color: var(--brand-ink); }
 .tname { display: flex; flex-direction: column; line-height: 1.3; padding-left: 16px; border-left: 1px solid var(--line); min-width: 0; }
 .tname small { color: var(--ink3); font-size: 12px; }
 .tname b { font-weight: 700; font-size: 15px; }
+.tname small, .tname b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* top bar: logo left · pages centre · saved + language + dark mode right.
    Two rows while the window is too narrow for one (row 1: logo ↔ tools, row 2: the pages centred). */
 .top-in { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "l r" "c c"; }
