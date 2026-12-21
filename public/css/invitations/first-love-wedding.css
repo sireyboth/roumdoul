@@ -31,12 +31,24 @@
 /* ═════════════ scene 2 background: royal-blue gradient ═════════════ */
 .rb-sky{ position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none; background:var(--rb-grad); }
 .rb-glow{ position:absolute; left:var(--x); top:var(--y); width:var(--w); height:var(--h); margin:calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
-  border-radius:50%; background:radial-gradient(closest-side, var(--c), transparent); animation:rb-float var(--t, 18s) ease-in-out infinite alternate; will-change:transform; }
+  border-radius:50%; background:radial-gradient(closest-side, var(--c), transparent); animation:rb-glow-drift var(--t, 18s) ease-in-out infinite alternate; will-change:transform; }
 .rb-glow.g1{ --x:8%;  --y:26%;  --w:130vw; --h:70vh; --c:rgba(255,250,232,.75); --t:19s; }   /* cream light */
 .rb-glow.g2{ --x:94%; --y:62%;  --w:120vw; --h:62vh; --c:rgba(158,180,138,.45); --t:23s; animation-delay:-6s; }   /* sage */
 .rb-glow.g3{ --x:50%; --y:-4%;  --w:140vw; --h:44vh; --c:rgba(255,240,205,.5); --t:15s; animation-delay:-3s; }   /* warm light */
 .rb-glow.g4{ --x:50%; --y:104%; --w:150vw; --h:40vh; --c:rgba(255,255,255,.4); --t:21s; animation-delay:-9s; }   /* soft floor light */
-@keyframes rb-float{ from{ transform:translate3d(-4%, -3%, 0) scale(1); } to{ transform:translate3d(5%, 4%, 0) scale(1.12); } }
+@keyframes rb-glow-drift{ 0%{ transform:translate3d(-8%, -6%, 0) scale(1); } 50%{ transform:translate3d(6%, 7%, 0) scale(1.18); } 100%{ transform:translate3d(10%, -4%, 0) scale(1.05); } }
+/* smooth colour wash: the whole gradient slowly breathes */
+.rb-sky{ background-size:140% 140%; animation:rb-wash 26s ease-in-out infinite alternate; }
+@keyframes rb-wash{ from{ background-position:0% 0%; } to{ background-position:100% 100%; } }
+/* random soft blurred orbs: each wanders on its own path, size, speed and colour (set per load by the blade) */
+.rb-blur{ position:absolute; width:var(--s); height:var(--s); border-radius:50%; opacity:0; filter:blur(var(--b));
+  background:radial-gradient(circle, var(--c), transparent 70%); animation:rb-blur-roam var(--d) ease-in-out var(--dl) infinite; will-change:transform, opacity; }
+@keyframes rb-blur-roam{
+  0%{ opacity:0; transform:translate3d(0,0,0) scale(.7); }
+  20%{ opacity:var(--o); }
+  50%{ transform:translate3d(var(--mx), var(--my), 0) scale(1.25); }
+  80%{ opacity:var(--o); }
+  100%{ opacity:0; transform:translate3d(calc(var(--mx) * -.6), calc(var(--my) * 1.4), 0) scale(.8); } }
 .rb-damask{ position:absolute; inset:0; opacity:.08;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'%3E%3Cg fill='%23788a66'%3E%3Cg transform='translate(36 36)'%3E%3Cellipse cy='-5' rx='3.4' ry='5'/%3E%3Cellipse cy='-5' rx='3.4' ry='5' transform='rotate(90)'/%3E%3Cellipse cy='-5' rx='3.4' ry='5' transform='rotate(180)'/%3E%3Cellipse cy='-5' rx='3.4' ry='5' transform='rotate(270)'/%3E%3C/g%3E%3Cpath d='M0 -3l3 3-3 3-3-3zM72 -3l3 3-3 3-3-3zM0 69l3 3-3 3-3-3zM72 69l3 3-3 3-3-3z'/%3E%3C/g%3E%3C/svg%3E");
   background-size:72px 72px; -webkit-mask:radial-gradient(ellipse 80% 70% at 50% 40%, #000, transparent); mask:radial-gradient(ellipse 80% 70% at 50% 40%, #000, transparent); }
@@ -167,7 +179,7 @@
 /* buttons */
 .rb-btn{ position:relative; display:inline-flex; align-items:center; justify-content:center; gap:8px; margin-top:10px; padding:12px 28px; overflow:hidden;
   border:0; border-radius:999px; cursor:pointer; text-decoration:none; color:#fff; font:600 1rem/1.4 "Kantumruy Pro",sans-serif;
-  background:linear-gradient(135deg, #86a07e, var(--rb-accent) 50%, #566e4f);
+  background:linear-gradient(135deg, #a3b995, #86a07e 50%, #66815e);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.55), 0 0 0 4px rgba(255,255,255,.4), 0 14px 28px -12px rgba(50,70,40,.65);
   transition:transform .2s ease; }
 .rb-btn::after{ content:""; position:absolute; inset:0; background:linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%) -150% 0/250% 100% no-repeat;
@@ -246,7 +258,7 @@
 .rb-card::before{ content:""; position:absolute; inset:7px; border:1px solid rgba(168,130,58,.35); border-radius:16px; pointer-events:none; }
 
 /* first section: the invitation itself */
-.rb-first{ display:flex; align-items:center; padding-top:24px; }
+.rb-first{ display:flex; align-items:center; padding-top:84px; }   /* clear of the top flower frame */
 .rb-first-grid{ display:grid; gap:6px; width:100%; position:relative; z-index:1; }
 /* warm-cream floral frame down both edges of the screen (the section is narrower than the screen on desktop, so the
    images are positioned from the screen edge); the right one is the mirror image */
@@ -257,6 +269,7 @@
 .rb-edge.r{ right:calc(50% - 50vw); transform:scaleX(-1); }
 .rb:not(.js) .rb-edge, .rb.rb-landed .rb-edge{ opacity:1; }
 @media (min-width:900px){ .rb-edge{ width:min(22vw, 300px); } }
+.rb-first-head{ display:flex; flex-direction:column; align-items:center; gap:6px; width:100%; }
 .rb-first-a, .rb-first-b{ display:flex; flex-direction:column; align-items:center; gap:6px; }
 .rb.js:not(.rb-landed) .rb-rise{ opacity:0; }
 .rb.rb-landed .rb-rise{ animation:rb-rise 1s cubic-bezier(.2,.8,.2,1) both; animation-delay:calc(.1s + var(--d, 0) * .13s); }
@@ -303,7 +316,7 @@
 .rb-when .rb-scroll{ color:var(--rb-silver); margin-bottom:6px; }
 .rb.rb-landed .rb-when .rb-scroll .rb-ln{ animation:rb-draw 1.6s ease forwards 1.3s; }
 .rb:not(.js) .rb-scroll .rb-ln{ stroke-dashoffset:0; }
-.rb-when-date{ font-weight:600; font-size:1.1rem; color:var(--rb-ink); }
+.rb-when-date{ font-weight:600; font-size:clamp(2.66rem, 13.3vw, 3.92rem); line-height:1.5; text-wrap:balance; color:var(--rb-ink); }
 
 /* couple */
 .rb-couple{ display:grid; grid-template-columns:repeat(auto-fit, minmax(0, 1fr)); gap:18px; max-width:520px; margin:0 auto; }
@@ -316,7 +329,8 @@
 /* note */
 .rb-note{ margin:0; padding:44px 24px 30px; font-family:var(--serif); font-size:1.22rem; font-style:italic; line-height:1.95; }
 .rb-note p{ margin:0; }
-.rb-note-mark{ position:absolute; left:50%; top:-26px; transform:translateX(-50%); font-family:var(--script); font-size:5rem; line-height:1; color:var(--rb-silver); }
+.rb-note-mark{ position:absolute; left:50%; top:0; transform:translate(-50%, -50%); display:grid; place-items:center; width:44px; height:44px; border-radius:50%; background:#f7f6ee; color:var(--rb-silver); }
+.rb-note-mark svg{ width:28px; height:28px; display:block; }
 
 /* save the date */
 .rb-date{ display:grid; gap:22px; }
@@ -324,9 +338,11 @@
 .rb-cal{ display:grid; grid-template-columns:repeat(7, 1fr); gap:4px; max-width:340px; margin:0 auto; }
 .rb-cal span{ position:relative; z-index:0; aspect-ratio:1; display:grid; place-items:center; font-size:.95rem; }
 .rb-cal .on{ color:#fff; font-weight:700; }
-.rb-cal .on::before{ content:""; position:absolute; z-index:-1; inset:6%; border-radius:50%; background:var(--rb-accent);
-  box-shadow:0 0 0 2px rgba(255,255,255,.85), 0 0 16px rgba(107,132,101,.55); }
-.rb-cal .on::after{ content:""; position:absolute; z-index:-1; inset:6%; border-radius:50%; border:1.5px solid var(--rb-accent); animation:rb-ring 2.4s ease-out infinite; }
+.rb-cal .on{ --rb-heart:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 21.5C5 16 1.5 12.2 1.5 8.1 1.5 5 3.9 2.7 6.9 2.7c2 0 3.9 1 5.1 3 1.2-2 3.1-3 5.1-3 3 0 5.4 2.3 5.4 5.4 0 4.1-3.5 7.9-10.5 13.4z'/></svg>"); }
+.rb-cal .on::before, .rb-cal .on::after{ content:""; position:absolute; z-index:-1; inset:-4%; background:var(--rb-accent);
+  -webkit-mask:var(--rb-heart) center/contain no-repeat; mask:var(--rb-heart) center/contain no-repeat; }
+.rb-cal .on::before{ filter:drop-shadow(0 0 6px rgba(107,132,101,.55)); }
+.rb-cal .on::after{ opacity:.6; animation:rb-ring 2.4s ease-out infinite; }
 @keyframes rb-ring{ from{ opacity:.9; transform:scale(1); } to{ opacity:0; transform:scale(1.8); } }
 .rb-date-count > p{ margin:0 0 8px; }
 .rb-count{ display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
@@ -340,8 +356,9 @@
 .rb-story{ position:relative; margin:0; padding:0; list-style:none; text-align:left; }
 .rb-story::before{ content:""; position:absolute; left:17px; top:8px; bottom:8px; width:1px; background:linear-gradient(180deg, transparent, rgba(107,132,101,.55) 8%, rgba(107,132,101,.55) 92%, transparent); }
 .rb-story li{ position:relative; padding:0 0 12px 46px; }
-.rb-dot{ position:absolute; left:4px; top:12px; display:grid; place-items:center; width:27px; height:27px; border-radius:50%; background:var(--rb-accent);
-  box-shadow:0 0 0 3px rgba(255,255,255,.7), 0 0 14px rgba(107,132,101,.5); }
+.rb-dot{ position:absolute; left:1px; top:calc((100% - 12px) / 2); transform:translateY(-50%); display:grid; place-items:center; width:33px; height:33px; border-radius:50%; background:radial-gradient(circle, #f4f0de 55%, #cfdabf);
+  box-shadow:0 0 0 2px rgba(147,170,131,.75), 0 4px 10px -2px rgba(80,100,65,.45); }
+.rb-dot svg{ display:block; width:28px; height:28px; filter:drop-shadow(0 1px 1px rgba(80,70,40,.3)); }
 .rb-story-card{ padding:16px 18px; }
 .rb-story-card b{ font-family:"Noto Serif Khmer",serif; font-size:1.05rem; color:var(--rb-ink); }
 .rb-story-card small{ display:block; color:var(--rb-warm); font-size:.82rem; }
@@ -460,8 +477,13 @@
   .rb-sec--wide, .rb-first, .rb-sec--guests{ width:min(100%, 1120px); }
   .rb-h{ font-size:1.6rem; }
   .rb-h .en{ font-size:3rem; }
-  .rb-first-grid{ grid-template-columns:1fr 1.1fr; align-items:center; gap:70px; }
-  .rb-first-a .rb-arch{ width:min(30vw, 340px); }
+  /* left: title + parents on top, the text frame moved down under them; right: the couple photo spanning both rows */
+  .rb-first-grid{ grid-template-columns:1fr 1fr; grid-template-rows:auto 1fr; align-items:start; column-gap:70px; row-gap:44px; }
+  .rb-first-a{ display:contents; }
+  .rb-first-head{ grid-column:1; grid-row:1; display:flex; flex-direction:column; align-items:center; gap:6px; }
+  .rb-first-photo{ grid-column:2; grid-row:1 / span 2; align-self:center; justify-self:center; }
+  .rb-first-b{ grid-column:1; grid-row:2; }
+  .rb-first-a .rb-arch{ width:min(34vw, 400px); }
   .rb-first-b{ position:relative; padding:36px 34px; border-radius:26px;
     background:linear-gradient(160deg, rgba(255,255,255,.7), rgba(255,255,255,.35)), rgba(250,247,234,.45); border:1px solid rgba(255,255,255,.9); box-shadow:0 22px 44px -28px rgba(70,85,55,.5); }
   .rb-first-b::before{ content:""; position:absolute; inset:8px; border:1px solid rgba(168,130,58,.35); border-radius:19px; pointer-events:none; }
@@ -475,8 +497,8 @@
   .rb-story::before{ left:50%; }
   .rb-story li{ width:50%; padding:0 40px 16px 0; text-align:right; }
   .rb-story li:nth-child(even){ margin-left:50%; padding:0 0 16px 40px; text-align:left; }
-  .rb-story .rb-dot{ left:auto; right:-14px; }
-  .rb-story li:nth-child(even) .rb-dot{ right:auto; left:-13px; }
+  .rb-story .rb-dot{ left:auto; right:-17px; }
+  .rb-story li:nth-child(even) .rb-dot{ right:auto; left:-17px; }
   /* rows of the same height; a wide photo takes two columns (wide + 2 · 2 + wide …), dense fills any hole */
   .rb-gal{ grid-template-columns:repeat(4, minmax(0, 1fr)); grid-auto-rows:clamp(220px, 22vw, 330px); grid-auto-flow:dense; gap:14px; }
   .rb-gal button, .rb-gal button.wide{ aspect-ratio:auto; }
@@ -493,7 +515,8 @@
 }
 
 @media (prefers-reduced-motion: reduce){
-  .rb-glow, .rb-bokeh, .rb-beam, .rb-spark, .rb-drift, .rb-btn::after, .rb-arch::after, .rb-cal .on::after, .rb-qr-scan,
+  .rb:not(.rb-intro-on) .rb-tf, .rb:not(.rb-intro-on) .rb-tf img{ animation:none !important; -webkit-mask-image:none; mask-image:none; }
+  .rb-sky, .rb-blur, .rb-glow, .rb-bokeh, .rb-beam, .rb-spark, .rb-drift, .rb-btn::after, .rb-arch::after, .rb-cal .on::after, .rb-qr-scan,
   .rb-kh-title > span::after, .rb-cover-body > *, .rb.rb-landed .rb-rise{ animation:none !important; }
   .rb-drift{ display:none; }
   .rb-corner{ animation:none !important; }
@@ -507,10 +530,15 @@
 
 /* ═════════════ intro: the warm-cream video over the cover (JS: intro in first-love-wedding.js) ═════════════ */
 .rb-intro{ position:fixed; inset:0; z-index:95; overflow:hidden; pointer-events:auto; cursor:pointer; background:#f4ecdc;
-  transition:opacity 1s ease; }
+  transition:opacity 1.9s cubic-bezier(.45,0,.35,1); }
 .rb:not(.js) .rb-intro{ display:none; }
-.rb-intro.is-gone{ opacity:0; visibility:hidden; pointer-events:none; transition:opacity 1s ease, visibility 0s 1s; }
+/* long, soft dissolve: the film's last misty frames melt into the cover picture (the video keeps playing underneath until it is gone) */
+.rb-intro.is-gone{ opacity:0; visibility:hidden; pointer-events:none; transition:opacity 1.9s cubic-bezier(.45,0,.35,1), visibility 0s 1.9s; }
 .rb-intro video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+/* gold sparkle sweep laid over the background + photo show: starts 5 s after «open», plays 7 s once */
+.rb-flash{ position:fixed; inset:0; z-index:200; pointer-events:none; overflow:hidden; opacity:0; transition:opacity 1.4s ease-in-out; mix-blend-mode:screen; }
+.rb-flash.is-on{ opacity:1; }
+.rb-flash video{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; transform:scale(1.9); transform-origin:50% 50%; }
 /* the cover waits behind the video: its entrance animations start when it opens */
 .rb.js.rb-intro-on .rb-cover *, .rb.js.rb-intro-on .rb-cover *::before, .rb.js.rb-intro-on .rb-cover *::after{ animation-play-state:paused !important; }
 
@@ -519,7 +547,8 @@
    and cream of the real picture carry on to both screen edges with no seam. The tile starts at the left edge of the sharp
    picture (same size: 106% of the screen height), so the real picture sits exactly on top of its own copy. */
 @media (min-aspect-ratio:13/10){
-  .rb-stage-full{ background:var(--rb-mirror) repeat-x calc(50% - 25.2vh) 50% / auto 106%, #cdd4c3; }
+  /* desktop: only the real picture in the middle; the sides are plain */
+  .rb-stage-full{ background:#cdd4c3; }
 }
 
 /* ═════════════ photo show after «open»: arch photos pop up, smoke between them ═════════════ */
@@ -536,12 +565,13 @@
   clip-path:polygon(0 8%, 4% 0, 8% 10%, 12% 0, 100% 0, 96% 50%, 100% 100%, 8% 100%, 4% 90%, 0 100%, 3% 50%); }
 .rb-show-in{ width:100%; height:100%; overflow:hidden; background:#e7e3d3; box-shadow:inset 0 0 0 1px rgba(0,0,0,.06); }
 .rb-show-photo img{ display:block; width:100%; height:100%; object-fit:cover; object-position:50% 22%; will-change:transform; }
-.rb-show-dots{ position:absolute; left:0; right:0; bottom:max(34px, 6vh); display:flex; justify-content:center; gap:8px; opacity:0; }
+.rb-show-dots{ position:absolute; left:0; right:0; bottom:max(66px, 9vh); display:flex; justify-content:center; gap:8px; opacity:0; }
 .rb-show-dots i{ width:7px; height:7px; border-radius:50%; background:rgba(107,132,101,.35); transition:all .5s ease; }
 .rb-show-dots i.on{ width:22px; border-radius:6px; background:#a98a35; }
 .rb-show-smoke{ position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-.rb-show-skip{ position:absolute; right:18px; top:max(18px, env(safe-area-inset-top)); padding:7px 16px; border:0; border-radius:999px; cursor:pointer; opacity:0;
-  font:600 .82rem/1.4 "Kantumruy Pro",sans-serif; color:#4a5c3b; background:rgba(255,255,255,.6); box-shadow:inset 0 0 0 1px rgba(255,255,255,.9), 0 6px 16px -8px rgba(50,70,40,.5); }
+.rb-show-skip{ position:absolute; left:50%; transform:translateX(-50%); bottom:max(16px, calc(env(safe-area-inset-bottom) + 10px)); padding:9px 28px; border:1px solid rgba(168,130,58,.6); border-radius:14px; cursor:pointer; opacity:0;
+  font:600 .85rem/1.4 "Kantumruy Pro",sans-serif; color:#4a5c3b; background:rgba(250,248,238,.85);
+  box-shadow:inset 0 0 0 3px rgba(250,248,238,.85), inset 0 0 0 4px rgba(168,130,58,.35), 0 8px 18px -10px rgba(50,70,40,.5); }
 @media (prefers-reduced-motion:reduce){ .rb-show{ display:none !important; } }
 
 /* hero photo: no hard frame — a soft, rounded oval vignette; the photo's grey backdrop multiplies into the page gradient */
@@ -551,3 +581,60 @@
   -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, rgba(0,0,0,.55) 78%, transparent 100%);
           mask-image:radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, rgba(0,0,0,.55) 78%, transparent 100%); }
 .rb-hero-photo:hover img{ transform:none; }
+
+/* top flower frame over scene 2: full width, sways left/right on an uneven path (hangs from the top edge) */
+.rb-topflora{ position:fixed; left:0; right:0; top:0; z-index:82; height:min(58vw, 400px); overflow:hidden; pointer-events:none; user-select:none; }
+.rb-tf{ position:absolute; inset:0; opacity:0; }
+/* bloom: once the invitation opens, the garland opens outward from the top centre (soft radial reveal) while the flowers swell from small with a little overshoot */
+@property --rb-bl{ syntax:'<number>'; inherits:false; initial-value:0; }
+.rb:not(.rb-intro-on) .rb-tf{ opacity:1; -webkit-mask-image:radial-gradient(ellipse 85% 120% at 50% 0%, #000 calc(var(--rb-bl) * 1%), transparent calc(var(--rb-bl) * 1% + 22%)); mask-image:radial-gradient(ellipse 85% 120% at 50% 0%, #000 calc(var(--rb-bl) * 1%), transparent calc(var(--rb-bl) * 1% + 22%));
+  animation:rb-bloom-mask 2.4s cubic-bezier(.3,.6,.3,1) .3s both; }
+.rb:not(.rb-intro-on) .rb-tf img{ transform-origin:50% 0; animation:rb-bloom 2.2s cubic-bezier(.2,1.25,.4,1) .3s both; }
+@keyframes rb-bloom-mask{ from{ --rb-bl:-22; } to{ --rb-bl:100; } }
+@keyframes rb-bloom{ from{ transform:translateX(-50%) scale(.72); filter:blur(5px) saturate(.8); } 60%{ filter:blur(0) saturate(1); } to{ transform:translateX(-50%) scale(1); filter:none; } }
+.rb-tf .rb-tf-d{ display:none; }
+.rb-tf img{ display:block; position:absolute; left:50%; top:-2%; width:104%; max-width:none; height:auto; transform:translateX(-50%); will-change:transform; }
+/* computer view: the landscape garland spans the full screen width; tall screens crop the lower part, which fades out softly */
+@media (min-width:900px){
+  /* exactly 4 copies (alternate mirrored) share the screen width: 25% each, height follows the picture ratio (1621×608) */
+  .rb-topflora{ height:calc(25vw * 608 / 1621); }
+  .rb-tf{ display:flex; justify-content:center; }
+  .rb-tf picture{ display:none; }
+  .rb-tf img.rb-tf-d{ position:static; display:block; flex:0 0 25%; width:25%; height:auto; max-width:none; transform:none; }
+  .rb-tf img.rb-tf-d:nth-of-type(n+5){ display:none; }
+  .rb-tf img.rb-tf-d:nth-of-type(even){ scale:-1 1; }
+  .rb:not(.rb-intro-on) .rb-tf img{ animation-name:rb-bloom-d; }
+  .rb-first{ padding-top:calc(25vw * 608 / 1621 + 24px); }
+}
+@keyframes rb-bloom-d{ from{ transform:scale(.72); filter:blur(5px) saturate(.8); } 60%{ filter:blur(0) saturate(1); } to{ transform:none; filter:none; } }
+
+/* bottom flower + lace band, pinned to the screen bottom. Phone: one image across the width. Computer: copies side by side, every other one mirrored so the edges meet, centred to fill the full width */
+.rb-botflora{ position:fixed; left:0; right:0; bottom:0; z-index:30; display:flex; justify-content:center; overflow:hidden; pointer-events:none; user-select:none; opacity:0; }
+.rb-botflora img{ flex:0 0 auto; display:block; width:100%; height:auto; max-width:none; }
+.rb-botflora img:nth-child(n+2){ display:none; }
+.rb.is-open .rb-botflora{ opacity:1; animation:rb-botrise 1.8s cubic-bezier(.2,.8,.3,1) .5s both; }
+@keyframes rb-botrise{ from{ opacity:0; transform:translateY(40%); } to{ opacity:1; transform:none; } }
+@media (min-width:900px){
+  .rb-botflora img{ width:auto; height:clamp(110px, 12vw, 190px); }
+  .rb-botflora img:nth-child(n+2){ display:block; }
+  .rb-botflora img:nth-child(even){ transform:scaleX(-1); }
+}
+/* 3D butterflies: the path, heading and wing beat are driven by first-love-wedding.js (smooth, never a loop jump); here only the 3D rig */
+.rb-butterflies{ position:fixed; left:0; right:0; bottom:0; height:340px; z-index:31; overflow:hidden; pointer-events:none; opacity:0; perspective:650px; perspective-origin:50% 40%; }
+.rb.is-open .rb-butterflies{ opacity:1; transition:opacity 1.6s ease 2s; }
+.rb-bf{ position:absolute; left:0; top:0; width:120px; height:80px; margin:-40px 0 0 -60px; transform-style:preserve-3d; will-change:transform; }
+.rb-bf-dir, .rb-bf-body{ position:absolute; inset:0; transform-style:preserve-3d; }
+.rb-wing{ position:absolute; top:0; width:60px; height:80px; transform-style:preserve-3d; backface-visibility:visible; }
+.rb-wing svg{ display:block; overflow:visible; }
+.rb-wing-r{ left:60px; transform-origin:0 50%; transform:rotateY(calc(var(--a, 0) * -1deg)); }
+.rb-wing-l{ left:0; transform-origin:100% 50%; transform:rotateY(calc(var(--a, 0) * 1deg)); }
+.rb-wing-l svg{ transform:scaleX(-1); }
+.rb-bf-torso{ position:absolute; left:56px; top:30px; width:8px; height:32px; border-radius:50% 50% 60% 60%; background:linear-gradient(90deg,#8a6a58,#b99580 50%,#8a6a58); transform:translateZ(1px); }
+.rb-bf-head{ position:absolute; left:54.5px; top:19px; width:11px; height:11px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#d8b8a2,#a98068); transform:translateZ(1.5px); }
+.rb-bf-head::before, .rb-bf-head::after{ content:""; position:absolute; top:-12px; width:6px; height:14px; border-top:1.4px solid #8a6a58; border-radius:50% 50% 0 0; }
+.rb-bf-head::before{ left:-3px; transform:rotate(-18deg); }
+.rb-bf-head::after{ right:-3px; transform:rotate(18deg); }
+@media (prefers-reduced-motion:reduce){ .rb-butterflies{ display:none; } }
+@media (prefers-reduced-motion:reduce){ .rb.is-open .rb-botflora{ animation:none; opacity:1; } }
+.rb-page{ padding-bottom:30vw; }   /* the end of the page (footer) scrolls clear of the pinned bottom band */
+@media (min-width:900px){ .rb-page{ padding-bottom:clamp(110px, 12vw, 190px); } }

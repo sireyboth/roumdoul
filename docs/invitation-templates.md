@@ -386,7 +386,7 @@ that set it off already play theirs.
 - **Blossom Swing** — `wedding/blossom-swing.blade.php` (prefix `bs`, CSS/JS `public/{css,js}/invitations/blossom-swing.*`,
   demo `/demo/wedding/blossom-swing`, `?open=1` skips the cover). Soft pink watercolour, built on `WeddingData` + the kit.
 - **Roumdoul Wedding** — `wedding/roumdoul-wedding.blade.php` (prefix `rr`, CSS/JS `public/{css,js}/invitations/roumdoul-wedding.*`, demo `/demo/wedding/roumdoul-wedding`). Clone of Blossom Swing with a red smoke background (`bg-roasred.jpg`) and a deep-red default accent.
-  The head-flower frame (`assets/head-flowers/Cover-Frame.png`, cut into `garland-top.webp` + `garland-bottom.webp`) sways
+  The head-flower frame (`assets/head-flowers/Cover-Frame.webp`, cut into `garland-top.webp` + `garland-bottom.webp`) sways
   in an endless breeze. `$swing()` builds each garland as a branch of nested bones (one per flower cluster, the middle one
   the root, each outer one turning round the joint it shares with its neighbour), so pieces never tear apart however far
   they swing and the motion adds up towards the ends. Angles (relative to the parent): three sines with unrelated periods
@@ -533,7 +533,7 @@ that set it off already play theirs.
   A wisteria conservatory garden, built on `WeddingData` + the kit; every wedding field, each section hiding itself when
   empty / locked. **The garden** (behind both scenes, `#eu-garden`, fixed): `assets/background/image/bg-09-tall.webp`
   (1080 × 2000, phones / portrait) and `bg-09-wide.webp` (2560 × 1440, landscape: the scene in the middle, a softly blurred
-  mirrored copy on each side, fading to cream), both made from `assets/background/bg-09.png`: its baked-in names
+  mirrored copy on each side, fading to cream), both made from `assets/background/bg-09.webp`: its baked-in names
   («The Wedding of Khairina & Hafiy») masked by colour and filled in, a soft haze over that arch window, edge-preserving
   denoise, upscale + light sharpen. `.eu-stage` keeps the picture shape (`--ar`) and covers the screen, so pieces cut
   from the same picture line up exactly: `garden()` in the JS adds the wisteria strands (pivot at the top) and the flower

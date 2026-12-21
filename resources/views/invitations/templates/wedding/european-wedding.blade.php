@@ -3,7 +3,7 @@
   field, each section hiding itself when its field is empty / locked.
 
   The garden (both scenes): one fixed stage behind everything, sized like object-fit:cover, showing the wisteria
-    conservatory assets/background/image/bg-09-{tall,wide}.webp (from background/bg-09.png: its baked-in names removed,
+    conservatory assets/background/image/bg-09-{tall,wide}.webp (from background/bg-09.webp: its baked-in names removed,
     denoised, upscaled; wide = the scene with soft mirrored wings). Pieces of the same picture sit on top of it — the
     wisteria strands (hanging from the top) and the flower clumps (rooted at the bottom) — and sway on a spring
     (JS `garden()`); butterflies fly from flower to flower and their wing beats push the flowers they touch.

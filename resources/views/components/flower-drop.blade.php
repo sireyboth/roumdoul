@@ -9,7 +9,9 @@
     <x-flower-drop :color="$accent" shape="rose" :leaves="false" density=".6" />
 
   color     petal colour (hex #rrggbb); three tones are made from it, paler towards the rim. Default blush pink.
-  shape     'blossom' (cherry petal, notch at the tip) or 'rose' (round, cupped rose petal). Default blossom.
+  shape     'blossom' (cherry petal, notch at the tip), 'rose' (round, cupped rose petal) or 'orchid'
+            (a whole moth-orchid bloom, five petals). Default blossom.
+            or 'orchid' (a whole moth-orchid bloom).
   leaves    mix in a few green leaves (default true). leafColor = their base green.
   density   1 = normal, .5 = half as many, 1.5 = more (default 1)
   size      1 = normal, .6 = smaller petals and leaves (default 1)
@@ -47,6 +49,6 @@
 @endonce
 
 <canvas {{ $attributes->class(['inv-flowers']) }} data-inv-flowers aria-hidden="true"
-  data-color="{{ $hex($color, '#e8789a') }}" data-shape="{{ $shape === 'rose' ? 'rose' : 'blossom' }}"
+  data-color="{{ $hex($color, '#e8789a') }}" data-shape="{{ in_array($shape, ['rose', 'orchid']) ? $shape : 'blossom' }}"
   data-leaves="{{ $leaves ? $hex($leafColor, '#8cc068') : '' }}" data-density="{{ max(.2, min(2, (float) $density)) }}" data-size="{{ max(.3, min(2, (float) $size)) }}"
   data-tap="{{ $tap ? '1' : '0' }}" data-bursts="{{ $bursts ? '1' : '0' }}"></canvas>
