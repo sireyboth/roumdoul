@@ -25,5 +25,7 @@ class AccentFamilies
         'river-love' => ['default' => '#e8789a', 'tints' => ['#e8789a']],
         'rose-bloom' => ['default' => '#d65f7f', 'tints' => ['#7e1238', '#8a4b4a', '#a8405f', '#cf93a6', '#d65f7f', '#d94f78', '#e8708f', '#f39ab2', '#f590ab', '#ff9fb3']],
         'chrome-bow' => ['default' => '#ff4fa0', 'tints' => ['#d61f4f', '#ff4fa0', '#ff9ad5']],
+        // Paper Christmas (christmas/starlight) mixes every tint of its gold from --accent in CSS (color-mix)
+        'starlight' => ['default' => '#c9a35a', 'tints' => []],
     ];
 }

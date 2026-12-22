@@ -353,6 +353,23 @@ something happens with your own CSS (`.tpl:not(.is-open) .inv-flowers{ opacity:0
 `window.InvFlowers.drop(x, y, scale)`, `.pause()`, `.resume()`. No sound of its own: the taps, scratches and pins
 that set it off already play theirs.
 
+## Christmas templates (`templates/christmas/`)
+
+- **Paper Christmas** — `christmas/starlight.blade.php` (prefix `sl`, CSS/JS `public/{css,js}/invitations/christmas-starlight.*`,
+  no build step, no three.js; demo `/demo/christmas/starlight`, `?open=1` skips the cover; sample data `christmasDemoFields()`).
+  A Christmas **party** in a cut-paper style, built on `WeddingData` + the kit (the wedding names just stay empty). All the art
+  is inline SVG in the Blade file (honeycomb paper balls, folded stars, a geometric ornament, folded pines, the village, berry
+  branches, a gold deer) with soft paper shadows on cream paper grain. The hero is the cover: the hanging lamps / stars swing
+  like pendulums (breeze + tap + mouse + scroll, JS writes `--sw`), `headline` «Christmas | Party» = green serif line + red
+  script line (no « | »: the last word of a Latin headline goes script), then the paper village (windows flicker, chimney
+  smoke) and the guest tag; «បើកលិខិតអញ្ជើញ» starts the music (`jingle.wav`) and shows the page. Then the poster block
+  (`cover_image` in a round frame, guest name + `reception_message`, date + time, venue + address + map, phone, reply-by) and
+  paper cards (two columns from 860px): `message`, calendar + `khmer_date` + countdown, schedule, `host_names`, guest notes
+  (dress-code colours as little swinging paper balls), `story_chapters` as advent doors, `photo_gallery` + `photo_captions`
+  as polaroids pegged on strings (they swing too), RSVP, gift QR, custom button, letters, and the finale (`background_image`,
+  `closing_line`, «ផ្ញើពរណូអែល ✦»). Not used: the wedding / birthday / anniversary / ceremony-only fields and `gallery_feed`.
+  `accent_color` is the gold (default `#c9a35a`).
+
 ## Wedding templates (`templates/wedding/`)
 
 - **Memory Hall** — `wedding/memory-hall.blade.php` (prefix `mh`, CSS `public/css/invitations/memory-hall.css`, 3D scene
