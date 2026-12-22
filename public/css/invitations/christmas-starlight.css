@@ -175,6 +175,13 @@
     radial-gradient(circle at 70% 70%, rgba(201, 163, 90, .35) 0 1px, transparent 1.6px) 0 0 / 58px 44px,
     linear-gradient(#f8f3e9, #f1e8d8);
 }
+/* a soft row of snow drifts along the top edge of the snow field */
+.sl-cover-bar::before{
+  content: ""; position: absolute; left: 0; right: 0; top: -15px; height: 16px; pointer-events: none;
+  background: radial-gradient(30px 16px at 50% 100%, #f8f3e9 96%, transparent 100%) 0 0 / 52px 16px repeat-x,
+              radial-gradient(22px 11px at 50% 100%, #f8f3e9 96%, transparent 100%) 26px 5px / 52px 11px repeat-x;
+  filter: drop-shadow(0 -2px 2px rgba(80, 58, 28, .08));
+}
 .sl-cover-in{ position: relative; width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 
 /* the gift tag: notched corners, stitched gold border, eyelet, holly, hangs from a twine bow and sways */
@@ -223,6 +230,10 @@
 @keyframes sl-drip{ 0%{ transform: scaleY(0); } 60%{ transform: scaleY(1); opacity: 1; } 100%{ transform: scaleY(1); opacity: 0; } }
 .sl.is-open .sl-scroll-hint{ display: flex; }
 .sl.is-open .sl-cover-in, .sl.is-open #sl-open{ display: none; }
+/* while the invitation is closed (page locked), the tag + open button are fixed to the bottom of the screen,
+   so they show on every screen size; the hero keeps their height free (--bar, measured by the JS) */
+.sl:not(.is-open) .sl-hero{ padding-bottom: var(--bar, 170px); }
+.sl:not(.is-open) .sl-cover-bar{ position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; }
 
 /* ───────── open transition: the screen is wrapped like a present, then unwrapped ───────── */
 .sl-wrap{ position: fixed; inset: 0; z-index: 90; pointer-events: none; overflow: hidden; }
@@ -249,6 +260,14 @@
 .sl-wrap.is-out .wl{ transform: translateX(-104%) rotate(-4deg); transition-duration: .8s; }
 .sl-wrap.is-out .wr{ transform: translateX(104%) rotate(4deg); transition-duration: .8s; }
 .sl-btn.sl-gift-btn.is-press{ transform: scale(.94); }
+
+/* short desktop windows (laptops with browser bars): scale the cover by height */
+@media (min-width: 860px) and (max-height: 880px){
+  .sl-heading{ padding-top: calc(5vh + 96px); }
+  .sl-title .l1{ font-size: clamp(60px, 14vh, 128px); }
+  .sl-title .l2{ font-size: clamp(66px, 15.5vh, 140px); }
+  .sl-cover-bar{ padding-bottom: 14px; }
+}
 
 /* ───────── buttons ───────── */
 .sl-btn{
@@ -299,6 +318,19 @@
 .sl-branch-l{ left: -24px; bottom: -6px; width: 120px; height: 120px; }
 
 /* cards */
+/* nativity band: a cut-out crib scene on the paper; a star glows over the stable */
+.sl-nativity{ position: relative; max-width: 640px; margin: -30px auto 34px; padding: 0 16px; text-align: center; }
+.sl-nat{ position: relative; display: block; width: 100%; padding: 46px 0 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sl-nat img{ position: relative; display: block; width: 100%; height: auto;
+  -webkit-mask-image: linear-gradient(transparent 0, #000 6%, #000 90%, transparent); mask-image: linear-gradient(transparent 0, #000 6%, #000 90%, transparent); }   /* background cut out to transparent */
+.sl-nat-star{ position: absolute; left: 50%; top: 0; z-index: 1; width: 44px; height: 44px; margin-left: -22px; filter: drop-shadow(0 0 10px rgba(243, 213, 138, .9)); animation: sl-natstar 3s ease-in-out infinite; }
+.sl-nat-glow{ position: absolute; left: 50%; top: -30px; width: 260px; height: 260px; margin-left: -130px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(250, 226, 160, .55), rgba(250, 226, 160, .18) 40%, transparent 70%); animation: sl-natglow 3s ease-in-out infinite; }
+.sl-nat::after{ content: ""; position: absolute; left: 50%; top: 30px; width: 2px; height: 34%; margin-left: -1px; background: linear-gradient(rgba(243, 213, 138, .9), transparent); }
+.sl-nat.is-ring .sl-nat-star{ animation: sl-natring .7s ease-out; }
+@keyframes sl-natstar{ 50%{ transform: scale(1.12) rotate(12deg); } }
+@keyframes sl-natglow{ 50%{ transform: scale(1.15); opacity: .75; } }
+@keyframes sl-natring{ 40%{ transform: scale(1.6) rotate(72deg); } }
 .sl-grid{ display: grid; grid-template-columns: 1fr; gap: 22px; max-width: 1080px; margin: 0 auto; padding: 0 16px 30px; }
 .sl-card{
   position: relative; padding: 30px 22px 28px; text-align: center; border-radius: 6px;
@@ -417,7 +449,7 @@
   .sl-deer{ width: 130px; height: 118px; right: -40px; }
   .sl-branch-l{ left: -80px; width: 170px; height: 170px; }
   .sl-branch-r{ width: 200px; height: 200px; right: 2vw; top: 34%; }
-  .sl{ --vw: clamp(520px, calc((100svh - 580px) * 1.68), 780px); }
+  .sl{ --vw: clamp(400px, calc((100svh - 570px) * 1.68), 780px); }
   .sl-heading{ padding-top: calc(3vh + 140px); }
   .sl-village > path.pp{ display: none; }   /* the full-width hills are the ground here */
   /* one wide row on desktop: presents · tag · button · presents */
@@ -437,7 +469,7 @@
 @media (prefers-reduced-motion: reduce){
   .sl-spark, .sl-branch-r, .sl-smoke circle, .sl-village .win, .sl-scroll-hint i, .sl-hang, .sl-hang .orn, .sl-title .l1, .sl-title .l2{ animation: none !important; }
   .sl-snow{ display: none; }
-  .sl-cloud, .sl-tagwrap, .sl-gift-btn, .sl-gift-btn .shine{ animation: none; }
+  .sl-nat-star, .sl-nat-glow, .sl-cloud, .sl-tagwrap, .sl-gift-btn, .sl-gift-btn .shine{ animation: none; }
   .sl-sleigh-svg, .sl-sled, .sl-wave, .sl-pom, .rd, .rd *{ animation: none !important; }
   .sl-sky{ position: absolute; top: 41vh; height: 27vh; }
   .sl-sleigh{ opacity: 1; left: auto; right: 4%; top: 62%; }

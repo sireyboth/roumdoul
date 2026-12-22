@@ -345,6 +345,16 @@
       <svg class="sl-deer" aria-hidden="true"><use href="#sl-deer"/></svg>
     </section>
 
+    {{-- the nativity: carved-wood crib scene, the star of Bethlehem glows above it; a tap rings a chime --}}
+    <section class="sl-nativity ik-r" data-ik="up">
+      <p class="sl-kicker">រាត្រីដ៏វិសុទ្ធ <em>O Holy Night</em></p>
+      <button type="button" class="sl-nat" id="sl-nat" aria-label="រាត្រីដ៏វិសុទ្ធ">
+        <span class="sl-nat-glow" aria-hidden="true"></span>
+        <svg class="sl-nat-star" aria-hidden="true"><use href="#sl-star"/></svg>
+        <img src="{{ asset('images/invitations/christmas-starlight/nativity.png') }}" alt="" loading="lazy" width="603" height="240">
+      </button>
+    </section>
+
     <div class="sl-grid">
       @if ($w->message !== '')
         <section class="sl-card sl-span ik-r" data-ik="up">

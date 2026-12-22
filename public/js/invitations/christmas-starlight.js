@@ -148,6 +148,15 @@
     requestAnimationFrame(fly);
   }
 
+  // the nativity: a tap rings a chime and the star of Bethlehem sparkles
+  var nat = $('sl-nat');
+  if (nat) nat.addEventListener('click', function () {
+    kit.sfx('chime', .3);
+    nat.classList.remove('is-ring'); void nat.offsetWidth; nat.classList.add('is-ring');
+    var st = nat.querySelector('.sl-nat-star').getBoundingClientRect();
+    kit.burst(st.left + st.width / 2, st.top + st.height / 2, { n: 18, chars: ['✦', '★'], colors: [accent, '#f3d58a', '#ffffff'] });
+  });
+
   // the presents on the snow hop when tapped
   document.querySelectorAll('[data-gift]').forEach(function (g) {
     g.addEventListener('click', function () {
@@ -211,6 +220,12 @@
   });
 
   /* ───────── cover → open ───────── */
+  // the cover bar is fixed while closed: keep its height free at the bottom of the hero
+  var bar = document.querySelector('.sl-cover-bar');
+  var fitBar = function () { if (bar && !root.classList.contains('is-open')) root.style.setProperty('--bar', bar.offsetHeight + 'px'); };
+  fitBar();
+  window.addEventListener('resize', fitBar);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBar);
   var start = function () { kit.settle(function () { kit.reveal('.ik-r'); }); };
   var openBtn = $('sl-open');
   if (!openAtStart && openBtn) {
