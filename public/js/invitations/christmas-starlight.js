@@ -100,6 +100,7 @@
       var w = sleigh.offsetWidth * sc, h = sleigh.offsetHeight * sc, top = h / 2 + 4, bot = Math.max(top + 1, H - h / 2 - 4);
       var dir = Math.random() < .5 ? 1 : -1, x0 = -w / 2 - 30, x1 = W + w / 2 + 30;
       fl = {
+        lo: top, hi: bot,
         t0: now, dur: (x1 - x0) / rnd(55, 95) * 1000, dir: dir, sc: sc, w: w, h: h,
         x0: dir > 0 ? x0 : x1, x1: dir > 0 ? x1 : x0,
         y: [rnd(top, bot), rnd(top, bot), rnd(top, bot), rnd(top, bot)],   // bezier heights
@@ -114,7 +115,7 @@
       var x = f.x0 + (f.x1 - f.x0) * t;
       by += Math.sin(t * Math.PI * 2 * f.wk + f.wp) * f.wa;
       if (f.loop > 0) by -= Math.exp(-Math.pow((t - f.loop) / .07, 2)) * f.h * .9;  // quick climb and drop
-      return [x, by];
+      return [x, Math.max(f.lo, Math.min(f.hi, by))];   // stay inside the band
     };
     var spark = function (x, y) {
       var i = document.createElement('i');

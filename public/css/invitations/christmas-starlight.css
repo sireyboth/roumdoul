@@ -73,7 +73,7 @@
 @keyframes sl-drift{ from{ translate: -14px 0; } to{ translate: 14px 0; } }
 
 /* Santa's sleigh: the JS flies it on random curves; the reindeer are rigged */
-.sl-sky{ position: fixed; left: 0; right: 0; top: 41%; height: 27%; z-index: 1; overflow: hidden; pointer-events: none; }
+.sl-sky{ position: fixed; left: 0; right: 0; top: 41%; height: 27%; z-index: 1; overflow: visible; pointer-events: none; }   /* fixed + full width: the screen edges clip it; never cut the sleigh flat */
 /* once the guest is in the content, the sleigh flies over the whole screen (above the cards, never blocking taps) */
 .sl-sky.in-content{ z-index: 7; top: 6%; height: 74%; }
 .sl-sky.in-content .sl-sleigh{ pointer-events: none; }
