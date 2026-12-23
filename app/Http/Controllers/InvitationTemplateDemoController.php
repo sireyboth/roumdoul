@@ -80,6 +80,7 @@ class InvitationTemplateDemoController extends Controller
             str_contains($kind, 'kathin') || str_contains($kind, 'kak-thern') || str_contains($kind, 'ceremony') => $this->kathinaDemoFields(),
             str_contains($kind, 'anniversary') => $this->anniversaryDemoFields(),
             str_contains($kind, 'birthday') => $this->birthdayDemoFields(),
+            str_contains($kind, 'christmas') => $this->christmasDemoFields(),
             default => $this->khmerWeddingDemoFields() + $this->kathinaDemoFields() + [
                 'sender_name' => 'Alex',
                 'celebrant_name' => 'Bella',
@@ -159,12 +160,12 @@ class InvitationTemplateDemoController extends Controller
             ]),
             'blossom-swing' => $fullWeddingSample(['accent_color' => '#d0668c', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌ផ្កាឈូកខ្ចី ក្រែម ឬ sage — សម្លៀកបំពាក់ផ្លូវការ']),
             'roumdoul-wedding' => $fullWeddingSample(['groom_name' => 'សុផា', 'bride_name' => 'ម៉ាស៊ី', 'couple_initials' => 'ស&ម', 'gift_account' => "ABA · សុផា & ម៉ាស៊ី\n000 123 456", 'accent_color' => '#e2bd6b', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌ក្រហម ក្រែម ឬមាស — សម្លៀកបំពាក់ផ្លូវការ']),
-            'rich-black-wedding' => $fullWeddingSample(['groom_name' => 'សុផា', 'bride_name' => 'ម៉ាស៊ី', 'couple_initials' => 'ស&ម', 'gift_account' => "ABA · សុផា & ម៉ាស៊ី
-000 123 456", 'accent_color' => '#e2bd6b', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌ខ្មៅ ឬមាស — សម្លៀកបំពាក់ផ្លូវការ']),
-            'violet-black-wedding' => $fullWeddingSample(['groom_name' => 'សុផា', 'bride_name' => 'ម៉ាស៊ី', 'couple_initials' => 'ស&ម', 'gift_account' => "ABA · សុផា & ម៉ាស៊ី
-000 123 456", 'accent_color' => '#e2bd6b', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌ស្វាយ ស្វាយខ្ចី ឬមាស — សម្លៀកបំពាក់ផ្លូវការ']),
-            'olive-green-wedding' => $fullWeddingSample(['groom_name' => 'សុផា', 'bride_name' => 'ម៉ាស៊ី', 'couple_initials' => 'ស&ម', 'gift_account' => "ABA · សុផា & ម៉ាស៊ី
-000 123 456", 'accent_color' => '#e2bd6b', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌បៃតង មាស ឬក្រែម — សម្លៀកបំពាក់ផ្លូវការ']),
+            'rich-black-wedding' => $fullWeddingSample(['groom_name' => 'សុផា', 'bride_name' => 'ម៉ាស៊ី', 'couple_initials' => 'ស&ម', 'gift_account' => 'ABA · សុផា & ម៉ាស៊ី
+000 123 456', 'accent_color' => '#e2bd6b', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌ខ្មៅ ឬមាស — សម្លៀកបំពាក់ផ្លូវការ']),
+            'violet-black-wedding' => $fullWeddingSample(['groom_name' => 'សុផា', 'bride_name' => 'ម៉ាស៊ី', 'couple_initials' => 'ស&ម', 'gift_account' => 'ABA · សុផា & ម៉ាស៊ី
+000 123 456', 'accent_color' => '#e2bd6b', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌ស្វាយ ស្វាយខ្ចី ឬមាស — សម្លៀកបំពាក់ផ្លូវការ']),
+            'olive-green-wedding' => $fullWeddingSample(['groom_name' => 'សុផា', 'bride_name' => 'ម៉ាស៊ី', 'couple_initials' => 'ស&ម', 'gift_account' => 'ABA · សុផា & ម៉ាស៊ី
+000 123 456', 'accent_color' => '#e2bd6b', 'closing_line' => 'Happily ever after', 'dress_code' => 'ពណ៌បៃតង មាស ឬក្រែម — សម្លៀកបំពាក់ផ្លូវការ']),
             // Green Wedding (wisteria night garden): every field filled
             'green-wedding' => $fullWeddingSample(['accent_color' => '#e2c27d', 'closing_line' => 'Forever & always', 'dress_code' => 'ពណ៌បៃតងចាស់ ស ឬ មាស — សម្លៀកបំពាក់ផ្លូវការ']),
             // Royal Blue Wedding (blue & white floral stage): every field filled
@@ -172,7 +173,7 @@ class InvitationTemplateDemoController extends Controller
             // First Love Wedding (clone of Royal Blue): every field filled
             'first-love-wedding' => $fullWeddingSample(['accent_color' => '#3a64d8', 'closing_line' => 'Forever & always', 'dress_code' => 'ពណ៌ខៀវចាស់ ខៀវខ្ចី ស ឬ ប្រាក់ — សម្លៀកបំពាក់ផ្លូវការ']),
             'garden-elegance-wedding' => $fullWeddingSample(['accent_color' => '#3a64d8', 'closing_line' => 'Forever & always', 'dress_code' => 'ពណ៌ខៀវចាស់ ខៀវខ្ចី ស ឬ ប្រាក់ — សម្លៀកបំពាក់ផ្លូវការ']),
-            'luxury-minimalist-wedding' =>$fullWeddingSample(['accent_color' => '#3a64d8', 'closing_line' => 'Forever & always', 'dress_code' => 'ពណ៌ខៀវចាស់ ខៀវខ្ចី ស ឬ ប្រាក់ — សម្លៀកបំពាក់ផ្លូវការ']),
+            'luxury-minimalist-wedding' => $fullWeddingSample(['accent_color' => '#3a64d8', 'closing_line' => 'Forever & always', 'dress_code' => 'ពណ៌ខៀវចាស់ ខៀវខ្ចី ស ឬ ប្រាក់ — សម្លៀកបំពាក់ផ្លូវការ']),
             // European Wedding (wisteria conservatory garden, swaying flowers + butterflies): every field filled
             'european-wedding' => $fullWeddingSample(['accent_color' => '#4a6491', 'closing_line' => 'Pour toujours · Forever', 'dress_code' => 'ពណ៌ខៀវខ្ចី ក្រែម ឬ champagne — សម្លៀកបំពាក់ផ្លូវការ', 'song_title' => 'Soft Piano · Château']),
             'kbach-chhouk' => $fullWeddingSample(['accent_color' => '#2f7a5a', 'headline' => 'សិរីមង្គលអាពាហ៍ពិពាហ៍', 'closing_line' => 'សូមអរគុណ', 'dress_code' => 'សម្លៀកបំពាក់ប្រពៃណីខ្មែរ ពណ៌ក្រែម បៃតងខ្ចី ឬមាស']),
@@ -376,6 +377,65 @@ class InvitationTemplateDemoController extends Controller
             'song_title' => 'Soft Piano · Birthday',
             'music_file' => asset('images/invitations/assets/music/royalty_free_music-soft-piano-100-bpm-121529.mp3'),
             'accent_color' => '#ff4fa0',
+        ];
+    }
+
+    /**
+     * Sample content for the Christmas templates (Starlight, /demo/christmas/...): a Christmas party with every party
+     * field, every premium extra and the guest notes filled, so each section of the design shows.
+     */
+    private function christmasDemoFields(): array
+    {
+        return [
+            'sender_name' => 'Dara & Sophea',
+            'headline' => 'Christmas | Party',
+            'host_names' => "Dara & Sophea\nក្រុមគ្រួសារ សុខ",
+            'message' => "ឆ្នាំនេះពោរពេញដោយរឿងល្អៗជាច្រើន ហើយរឿងល្អបំផុតគឺមានអ្នកនៅក្បែរ។\n\nរាត្រីណូអែលនេះ យើងចង់ជួបជុំគ្នា ញ៉ាំអាហារឆ្ងាញ់ៗ ច្រៀង ដូរកាដូ ហើយបំភ្លឺដើមណូអែលជាមួយគ្នា។ សូមមកចូលរួមណា!",
+            'reception_message' => 'សូមគោរពអញ្ជើញមកចូលរួមពិធីជប់លៀងបុណ្យណូអែល ដើម្បីអបអររដូវកាលដ៏កក់ក្ដៅ ញ៉ាំអាហារជុំគ្នា ដូរកាដូ និងបង្កើតអនុស្សាវរីយ៍ដ៏រីករាយជាមួយគ្នា។',
+            'event_date' => '2026-12-24 18:30:00',
+            'end_time' => '23:00',
+            'khmer_date' => 'ថ្ងៃព្រហស្បតិ៍ ៦កើត ខែបុស្ស ឆ្នាំម្សាញ់ ព.ស. ២៥៧០',
+            'venue_name' => 'The Pine Lodge',
+            'venue_address' => 'Street 278, BKK1, Phnom Penh',
+            'map_url' => 'https://www.google.com/maps/@11.5524,104.9241,17z',
+            'cover_image' => 'https://picsum.photos/seed/starlight-cover/800/800',
+            'background_image' => 'https://picsum.photos/seed/starlight-end/800/1000',
+            'photo_gallery' => collect(range(1, 8))
+                ->map(fn ($i) => "https://picsum.photos/seed/starlight{$i}/600/600")
+                ->all(),
+            'photo_captions' => "Christmas 2025\nGingerbread night\nSecret Santa\nOur first tree\nSnow in Seoul\nCookies & cocoa\nFamily photo\nNew Year's Eve",
+            'story_chapters' => [
+                ['title' => 'ឆ្នាំថ្មី | មករា', 'text' => 'ចាប់ផ្ដើមឆ្នាំជាមួយការធ្វើដំណើរទៅកែប និងគោលដៅថ្មីៗ។'],
+                ['title' => 'ផ្ទះថ្មី | មេសា', 'text' => 'យើងបានផ្លាស់មកផ្ទះថ្មី ដែលមានកន្លែងសម្រាប់ដើមណូអែលធំមួយ។'],
+                ['title' => 'ដំណើរកម្សាន្ត | សីហា', 'text' => 'ថតរូបរាប់រយសន្លឹក ហើយសើចរហូតឈឺពោះ។'],
+                ['title' => 'រាត្រីណូអែល | ធ្នូ', 'text' => 'ហើយឥឡូវ ដល់ពេលអបអរជាមួយមនុស្សដែលយើងស្រឡាញ់ — គឺអ្នក!'],
+            ],
+            'event_schedule' => [
+                ['time' => '06:30 PM', 'label' => 'ទទួលភ្ញៀវ & hot cocoa'],
+                ['time' => '07:00 PM', 'label' => 'អាហារពេលល្ងាចណូអែល'],
+                ['time' => '08:30 PM', 'label' => 'Secret Santa — ដូរកាដូ'],
+                ['time' => '09:30 PM', 'label' => 'ច្រៀង Carols & បំភ្លឺដើមណូអែល'],
+                ['time' => '10:30 PM', 'label' => 'ថតរូបជុំគ្នា'],
+            ],
+            'countdown_enabled' => true,
+            'rsvp_enabled' => true,
+            'rsvp_message' => 'តើអ្នកនឹងមកចូលរួមពិធីជប់លៀងណូអែលជាមួយយើងដែរឬទេ?',
+            'rsvp_deadline' => '2026-12-23',
+            'qr_code' => 'https://api.qrserver.com/v1/create-qr-code/?size=480x480&margin=10&data=ROUMDOUL-DEMO-CHRISTMAS',
+            'gift_account' => "ABA · DARA & SOPHEA\n000 246 810",
+            'gift_message' => 'វត្តមានរបស់អ្នកគឺជាកាដូដ៏ល្អបំផុតហើយ។ បើចង់ផ្ញើកាដូពីចម្ងាយ សូមស្កេន QR ខាងក្រោម។',
+            'contact_phone' => '012 345 678',
+            'cta_label' => 'Christmas playlist',
+            'cta_url' => 'https://open.spotify.com',
+            'dress_code_colors' => ['#B3121F', '#1E7A55', '#F3E9D2'],
+            'dress_code' => 'ក្រហម បៃតង ឬស — Christmas sweater ក៏បាន 🎄',
+            'what_to_bring' => 'កាដូតូចមួយ (តម្លៃក្រោម $10) សម្រាប់ Secret Santa 🎁',
+            'thanks_message' => 'អរគុណដែលបាននៅក្បែរយើងពេញមួយឆ្នាំនេះ។ សូមឲ្យរដូវកាលនេះពោរពេញដោយពន្លឺ ក្ដីកក់ក្ដៅ និងស្នាមញញឹម។',
+            'apology_message' => 'សូមអភ័យទោស ដែលមិនបានជូនលិខិតអញ្ជើញដោយផ្ទាល់ដៃ។ សូមទទួលយកកាដូតូចមួយនេះជំនួសវិញណា ♥',
+            'closing_line' => 'Merry Christmas & Happy New Year',
+            'song_title' => 'Soft Piano · Christmas Eve',
+            'music_file' => asset('images/invitations/assets/music/royalty_free_music-soft-piano-100-bpm-121529.mp3'),
+            'accent_color' => '#d9b45a',
         ];
     }
 

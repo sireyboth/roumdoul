@@ -165,6 +165,7 @@ class AccentAndDressCodeTest extends TestCase
             'kbach-meas' => 'wedding/kbach-meas', 'love-bubble' => 'wedding/love-bubble', 'memory-hall' => 'wedding/memory-hall',
             'paper-bloom' => 'wedding/paper-bloom', 'vellum-garden' => 'wedding/vellum-garden', 'river-love' => 'anniversary-category/river-love',
             'rose-bloom' => 'anniversary-category/rose-bloom', 'chrome-bow' => 'birthday/chrome-bow',
+            'starlight' => 'christmas/starlight',
         ];
         $this->assertSame(array_keys($paths), array_keys(AccentFamilies::ALL));
 

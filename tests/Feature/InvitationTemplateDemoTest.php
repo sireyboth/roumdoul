@@ -192,6 +192,46 @@ class InvitationTemplateDemoTest extends TestCase
         $response->assertDontSee('kt-gate', false);
     }
 
+    public function test_the_christmas_starlight_demo_renders_every_section(): void
+    {
+        $response = $this->get('/demo/christmas/starlight');
+
+        $response->assertOk();
+        $response->assertSee('Merry Christmas');
+        $response->assertSee('Dara &amp; Sophea', false);
+        $response->assertSee('sl-wreath', false);                       // cover photo
+        $response->assertSee('ក្រុមគ្រួសារ សុខ');                         // hosts
+        $response->assertSee('id="sl-count"', false);                   // countdown
+        $response->assertSee('Secret Santa — ដូរកាដូ');                  // schedule
+        $response->assertSee('data-door', false);                       // story → advent doors
+        $response->assertSee('Snow in Seoul');                          // gallery captions
+        $response->assertSee('The Pine Lodge');
+        $response->assertSee('id="sl-map"', false);
+        $response->assertSee('--c:#b3121f', false);                     // dress-code swatches
+        $response->assertSee('sl-rsvp-opts', false);
+        $response->assertSee('000246810', false);                        // gift: copy account number
+        $response->assertSee('Christmas playlist');
+        $response->assertSee('Merry Christmas &amp; Happy New Year', false);
+        $response->assertSee('jingle.wav', false);
+        $response->assertSee('christmas-starlight', false);              // the 3D scene (Vite entry)
+    }
+
+    public function test_the_christmas_starlight_template_hides_sections_with_no_customer_data(): void
+    {
+        $html = view('invitations.show', [
+            'view' => 'invitations.templates.christmas.starlight',
+            'recipientName' => 'Bella',
+            'invitation' => null,
+            'fields' => ['event_date' => '2030-12-24 18:00:00'],
+        ])->render();
+
+        $this->assertStringContainsString('Merry Christmas', $html);    // default headline + closing line
+        $this->assertStringContainsString('Bella', $html);
+        foreach (['class="sl-wreath"', 'id="sl-count"', 'data-door', 'class="sl-bauble"', 'id="sl-map"', 'class="sl-swatches"', 'id="sl-rsvp-opts"', 'class="sl-qr"', 'class="sl-contacts"', 'class="sl-hosts"', 'class="sl-sched"', 'sl-finale-photo'] as $part) {
+            $this->assertStringNotContainsString($part, $html, $part);
+        }
+    }
+
     public function test_the_kathina_template_hides_sections_with_no_customer_data(): void
     {
         $template = InvitationTemplate::factory()->create([
