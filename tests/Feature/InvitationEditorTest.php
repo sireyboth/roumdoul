@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Controllers\InvitationEditorController;
 use App\Models\Customer;
 use App\Models\Invitation;
 use App\Models\InvitationTemplate;
@@ -9,6 +10,7 @@ use App\Support\Invitations\EditorSchema;
 use App\Support\Invitations\EditorStrings;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use ReflectionMethod;
 use Tests\TestCase;
 
 /**
@@ -35,9 +37,15 @@ class InvitationEditorTest extends TestCase
     private function save(Invitation $i, array $values, ?string $version = null)
     {
         $i = $i->fresh();
-        $version ??= md5(json_encode($i->field_values ?? [], JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR));
+        $version ??= $this->version($i->field_values ?? []);
 
         return $this->actingAs($i->customer, 'customer')->patchJson($this->editorUrl($i, '/values'), ['values' => $values, 'version' => $version]);
+    }
+
+    /** The fingerprint the server gives the editor for these stored values. */
+    private function version(array $values): string
+    {
+        return (new ReflectionMethod(InvitationEditorController::class, 'version'))->invoke(new InvitationEditorController, $values);
     }
 
     private function config(Invitation $i): array
@@ -202,7 +210,7 @@ class InvitationEditorTest extends TestCase
     public function test_autosave_refuses_to_overwrite_newer_data(): void
     {
         $i = $this->invitation(self::WEDDING, ['venue_name' => 'one']);
-        $first = md5(json_encode($i->field_values, JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR));
+        $first = $this->version($i->field_values);
 
         $this->save($i, ['venue_name' => 'two'], $first)->assertOk();
         // a second window still holding the first version
@@ -219,6 +227,20 @@ class InvitationEditorTest extends TestCase
         $this->save($i, ['venue_name' => 'b'], $v1)->assertOk();
 
         $this->assertSame('b', $i->fresh()->field_values['venue_name']);
+    }
+
+    public function test_the_database_reordering_keys_is_not_a_change(): void
+    {
+        $i = $this->invitation(array_merge(self::WEDDING, ['story_chapters']), [
+            'venue_name' => 'one', 'bride_name' => 'b', 'story_chapters' => [['title' => 't', 'text' => 'x']],
+        ]);
+        $version = $this->config($i)['version'];
+
+        // what MySQL's JSON column does: same values, object keys in another order
+        $i->update(['field_values' => ['story_chapters' => [['text' => 'x', 'title' => 't']], 'bride_name' => 'b', 'venue_name' => 'one']]);
+
+        $this->save($i, ['venue_name' => 'two'], $version)->assertOk();
+        $this->assertSame('two', $i->fresh()->field_values['venue_name']);
     }
 
     public function test_a_field_the_template_does_not_use_cannot_be_saved(): void

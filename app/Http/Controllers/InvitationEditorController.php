@@ -293,10 +293,24 @@ class InvitationEditorController extends Controller
         return $keys->unique()->values()->all();
     }
 
-    /** A short fingerprint of the stored values: changes whenever anything (this editor, another tab) saves. */
+    /**
+     * A short fingerprint of the stored values: changes whenever anything (this editor, another tab) saves.
+     * Key order is ignored: MySQL's JSON column re-sorts object keys, so the same values come back in another
+     * order than they were written and must not count as a change.
+     */
     private function version(array $values): string
     {
-        return md5(json_encode($values, JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR));
+        return md5(json_encode($this->sortKeys($values), JSON_UNESCAPED_UNICODE | JSON_PARTIAL_OUTPUT_ON_ERROR));
+    }
+
+    /** Sorts object keys at every depth; lists (gallery, schedule rows…) keep their order. */
+    private function sortKeys(array $values): array
+    {
+        if (! array_is_list($values)) {
+            ksort($values, SORT_STRING);
+        }
+
+        return array_map(fn ($v) => is_array($v) ? $this->sortKeys($v) : $v, $values);
     }
 
     private function isEmpty(mixed $value): bool
